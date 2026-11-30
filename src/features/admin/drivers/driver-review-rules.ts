@@ -1,10 +1,12 @@
 import { AdminAccess } from "@/features/access/admin-access";
+import { mayAdmin } from "@/features/access/may-admin";
 import {
 	DOCUMENT_NOT_SUBMITTED,
 	DocumentDisplayStatus,
 	DriverDetail,
 	DriverDocument,
 } from "./driver-detail";
+import { DriverStatus } from "./driver-summary";
 
 export const KNOWN_DOCUMENT_KEYS = [
 	"NATIONAL_ID_FRONT",
@@ -42,6 +44,8 @@ export type OfferedDocument = {
 	readonly displayName: DocumentDisplayName;
 	readonly status: DocumentDisplayStatus;
 	readonly content: DocumentContent;
+	/** Whether this Admin may approve or reject the Document now. */
+	readonly canReview: boolean;
 };
 
 /** Why the Consent card warns, or null when Consent is current. */
@@ -51,6 +55,8 @@ export type ConsentNotice = "consentMissing" | "consentOutdated" | null;
 export type DriverReviewRules = {
 	readonly documents: readonly OfferedDocument[];
 	readonly consentNotice: ConsentNotice;
+	/** The Driver was asked for changes; the other Documents can still be reviewed. */
+	readonly changesRequested: boolean;
 };
 
 const knownDocumentKeys: ReadonlySet<string> = new Set(KNOWN_DOCUMENT_KEYS);
@@ -93,6 +99,12 @@ function fieldText(value: unknown): string | null {
 	return text.trim().length > 0 ? text : null;
 }
 
+/** Driver statuses in which the backend accepts a Document decision. */
+const DOCUMENT_REVIEW_STATUSES: ReadonlySet<DriverStatus> = new Set([
+	"PENDING_REVIEW",
+	"NEEDS_CHANGES",
+]);
+
 function consentNotice(driver: DriverDetail): ConsentNotice {
 	if (driver.consent.current) {
 		return null;
@@ -108,15 +120,20 @@ function consentNotice(driver: DriverDetail): ConsentNotice {
  */
 export function driverReviewRules(
 	driver: DriverDetail,
-	_access: AdminAccess | null,
+	access: AdminAccess | null,
 ): DriverReviewRules {
+	const mayReviewDocuments =
+		mayAdmin(access, "documents:review") &&
+		DOCUMENT_REVIEW_STATUSES.has(driver.status);
 	return {
 		documents: driver.documents.map((document) => ({
 			document,
 			displayName: documentDisplayName(document),
 			status: document.status ?? DOCUMENT_NOT_SUBMITTED,
 			content: documentContent(document),
+			canReview: mayReviewDocuments && document.status === "PENDING",
 		})),
 		consentNotice: consentNotice(driver),
+		changesRequested: driver.status === "NEEDS_CHANGES",
 	};
 }

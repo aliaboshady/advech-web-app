@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import useRequest from "@/hooks/useRequest";
+import { isErrorResponse } from "@/lib/utils";
 import { BackendResponse, ErrorResponse } from "@/types";
 import { getDriver } from "./api/get-driver";
 import { DriverDetail } from "./driver-detail";
@@ -14,9 +15,17 @@ export function useDriverDetail(driverId: string) {
 		string,
 		BackendResponse<DriverDetail>
 	>(getDriver, { showErrorToast: false });
+	/** Fetches the Driver again. If they are gone, the page shows not found. */
 	const reload = async (): Promise<void> => {
-		const result = await request(driverId);
-		setDriver(result.data ?? null);
+		try {
+			const result = await request(driverId);
+			setDriver(result.data ?? null);
+		} catch (error) {
+			if (isErrorResponse(error) && error.code === "DRIVER_NOT_FOUND") {
+				setDriver(null);
+			}
+			throw error;
+		}
 	};
 	useEffect(() => {
 		let isCurrent = true;

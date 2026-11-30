@@ -298,3 +298,88 @@ describe("driverReviewRules: Document content", () => {
 		});
 	});
 });
+
+const documentReviewer: AdminAccess = {
+	isSuperAdmin: false,
+	roles: [],
+	permissions: ["drivers:read", "documents:review"],
+};
+
+describe("driverReviewRules: Document review", () => {
+	it.each([
+		["REGISTERED", false],
+		["IN_PROGRESS", false],
+		["PENDING_REVIEW", true],
+		["NEEDS_CHANGES", true],
+		["APPROVED", false],
+		["REJECTED", false],
+		["SUSPENDED", false],
+	] as const)("in %s, a pending Document can be reviewed: %s", (status, canReview) => {
+		const rules = driverReviewRules(aDriver({ status }), documentReviewer);
+		expect(rules.documents[0].canReview).toBe(canReview);
+	});
+
+	it.each([
+		["APPROVED", false],
+		["REJECTED", false],
+		[null, false],
+		["PENDING", true],
+	] as const)("a Document whose status is %s can be reviewed: %s", (documentStatus, canReview) => {
+		const rules = driverReviewRules(
+			aDriver({ documents: [aDocument({ status: documentStatus })] }),
+			documentReviewer,
+		);
+		expect(rules.documents[0].canReview).toBe(canReview);
+	});
+
+	it.each<[string, boolean, AdminAccess | null]>([
+		["without documents:review", false, reviewer],
+		[
+			"with only drivers:approve",
+			false,
+			{ ...reviewer, permissions: ["drivers:read", "drivers:approve"] },
+		],
+		["with documents:review", true, documentReviewer],
+		[
+			"as a super Admin",
+			true,
+			{ isSuperAdmin: true, roles: [], permissions: [] },
+		],
+		["when not an Admin", false, null],
+	])("%s, review is offered: %s", (_label, canReview, access) => {
+		const rules = driverReviewRules(aDriver(), access);
+		expect(rules.documents[0].canReview).toBe(canReview);
+	});
+
+	it("keeps offering the other pending Documents after one is rejected", () => {
+		const rules = driverReviewRules(
+			aDriver({
+				status: "NEEDS_CHANGES",
+				documents: [
+					aDocument({ key: "NATIONAL_ID_FRONT", status: "REJECTED" }),
+					aDocument({ key: "NATIONAL_ID_BACK", status: "PENDING" }),
+				],
+			}),
+			documentReviewer,
+		);
+		expect(rules.documents.map((entry) => entry.canReview)).toEqual([
+			false,
+			true,
+		]);
+	});
+});
+
+describe("driverReviewRules: changes requested notice", () => {
+	it.each([
+		["REGISTERED", false],
+		["IN_PROGRESS", false],
+		["PENDING_REVIEW", false],
+		["NEEDS_CHANGES", true],
+		["APPROVED", false],
+		["REJECTED", false],
+		["SUSPENDED", false],
+	] as const)("in %s, says changes were requested: %s", (status, shown) => {
+		const rules = driverReviewRules(aDriver({ status }), reviewer);
+		expect(rules.changesRequested).toBe(shown);
+	});
+});

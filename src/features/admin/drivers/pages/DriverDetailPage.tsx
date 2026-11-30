@@ -12,6 +12,7 @@ import { DriverDetailFacts } from "../components/DriverDetailFacts";
 import { DriverDocumentList } from "../components/DriverDocumentList";
 import { DriverDetail } from "../driver-detail";
 import { driverReviewRules } from "../driver-review-rules";
+import { useDocumentReview } from "../use-document-review";
 import { DriverDetailError, useDriverDetail } from "../use-driver-detail";
 
 type DriverDetailPageProps = {
@@ -51,6 +52,13 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 	const { t, i18n } = useTranslation();
 	const { me } = useRouteContext({ from: "__root__" });
 	const detail = useDriverDetail(driverId);
+	const review = useDocumentReview({
+		driverId,
+		onUpdated: detail.setDriver,
+		onStale: async () => {
+			await detail.reload().catch(() => undefined);
+		},
+	});
 	const loadError = describeLoadError(
 		detail.error,
 		i18n.language,
@@ -96,7 +104,11 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 						driver={detail.driver}
 						consentNotice={rules.consentNotice}
 					/>
-					<DriverDocumentList documents={rules.documents} />
+					<DriverDocumentList
+						documents={rules.documents}
+						changesRequested={rules.changesRequested}
+						review={review}
+					/>
 				</>
 			) : null}
 		</PageLayout>
