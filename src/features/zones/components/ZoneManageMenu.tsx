@@ -12,11 +12,9 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Zone } from "../types";
+import { ZoneRef } from "../types";
 import { DeleteZoneDialog } from "./DeleteZoneDialog";
 import { RenameZoneDialog } from "./RenameZoneDialog";
-
-type ZoneRef = Pick<Zone, "id" | "name">;
 
 type Props = {
 	zones: readonly ZoneRef[];
@@ -24,7 +22,7 @@ type Props = {
 	currentCampaignId: string;
 	onRenamed: (zone: ZoneRef) => void;
 	/** Runs once a Zone no longer exists, to drop it from the screen. */
-	onDeleted: (zone: ZoneRef) => void;
+	onRemoved: (zone: ZoneRef) => void;
 };
 
 type Pending = { action: "rename" | "delete"; zone: ZoneRef };
@@ -34,7 +32,7 @@ export function ZoneManageMenu({
 	zones,
 	currentCampaignId,
 	onRenamed,
-	onDeleted,
+	onRemoved,
 }: Props) {
 	const { t, i18n } = useTranslation();
 	const [pending, setPending] = useState<Pending | null>(null);
@@ -88,7 +86,7 @@ export function ZoneManageMenu({
 					zone={pending.zone}
 					onClose={close}
 					onRenamed={onRenamed}
-					onNotFound={onDeleted}
+					onNotFound={onRemoved}
 				/>
 			) : null}
 			{pending?.action === "delete" ? (
@@ -100,8 +98,8 @@ export function ZoneManageMenu({
 						}
 					}}
 					item={pending.zone}
-					onDeleted={onDeleted}
-					onNotFound={onDeleted}
+					onDeleted={onRemoved}
+					onNotFound={onRemoved}
 					currentCampaignId={currentCampaignId}
 				/>
 			) : null}

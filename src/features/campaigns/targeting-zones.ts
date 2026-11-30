@@ -1,8 +1,7 @@
+import { ZoneRef } from "@/features/zones/types";
+
 /** A Zone as the Targeting step's pickers hold it. */
-export type ZoneOption = {
-	id: string;
-	name: string;
-};
+export type ZoneOption = ZoneRef;
 
 function sortedByName(zones: ZoneOption[]): ZoneOption[] {
 	return zones.sort((left, right) => left.name.localeCompare(right.name));

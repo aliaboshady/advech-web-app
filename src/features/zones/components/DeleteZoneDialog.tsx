@@ -18,15 +18,13 @@ import useRequest from "@/hooks/useRequest";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
 import { deleteZone } from "../api/delete-zone";
-import { Zone } from "../types";
+import { ZoneRef } from "../types";
 import {
 	BlockingCampaign,
 	resolveBlockingCampaigns,
 	zoneInUseCampaignIds,
 } from "../zone-delete";
 import { ZoneInUseNotice } from "./ZoneInUseNotice";
-
-type ZoneRef = Pick<Zone, "id" | "name">;
 
 export type DeleteZoneDialogProps = DropdownActionDialogProps<
 	ZoneRef,

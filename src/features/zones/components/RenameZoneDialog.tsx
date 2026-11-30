@@ -16,11 +16,9 @@ import {
 import useRequest from "@/hooks/useRequest";
 import { handleFormikError, isErrorResponse } from "@/lib/utils";
 import { updateZone } from "../api/update-zone";
-import { Zone } from "../types";
+import { ZoneRef } from "../types";
 import { toRenameZonePayload, validateZoneName } from "../zone-edit";
 import { zoneNameSchema } from "../zone-name-schema";
-
-type ZoneRef = Pick<Zone, "id" | "name">;
 
 type Props = {
 	zone: ZoneRef;

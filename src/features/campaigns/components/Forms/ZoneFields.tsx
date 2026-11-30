@@ -101,12 +101,12 @@ export function ZoneFields({
 				}}
 			/>
 			{readOnly ? null : (
-				<div className="flex flex-wrap items-center gap-4 @md/formSection:col-span-2">
+				<div className="flex flex-wrap items-center gap-stack @md/formSection:col-span-2">
 					<ZoneManageMenu
 						zones={zones}
 						currentCampaignId={campaignId}
 						onRenamed={onZoneRenamed}
-						onDeleted={onZoneDeleted}
+						onRemoved={onZoneDeleted}
 					/>
 					<Link
 						to="/zones"
