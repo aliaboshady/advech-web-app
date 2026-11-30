@@ -72,15 +72,23 @@ function toUpdatedGeometry(
 	};
 }
 
+/** What renaming a Zone would change, or null when the name is the same. */
+export function toRenameZonePayload(
+	savedName: string,
+	name: string,
+): Pick<UpdateZonePayload, "name"> | null {
+	const trimmed = name.trim();
+	return trimmed === savedName.trim() ? null : { name: trimmed };
+}
+
 /** What saving the draft would change, or null when that is nothing. */
 export function toUpdateZonePayload(
 	saved: Zone,
 	draft: ZoneEditDraft,
 ): UpdateZonePayload | null {
-	const name = draft.name.trim();
 	const geometry = toUpdatedGeometry(saved.geometry, draft.shape);
 	const changes: UpdateZonePayload = {
-		...(name === saved.name.trim() ? {} : { name }),
+		...toRenameZonePayload(saved.name, draft.name),
 		...(geometry ? { geometry } : {}),
 	};
 	return Object.keys(changes).length > 0 ? changes : null;

@@ -195,7 +195,13 @@
 			"radiusFor": "نصف قطر {{place}}",
 			"removePoint": "حذف {{place}}",
 			"meters": "م",
-			"saveZones": "حفظ المناطق ({{count}})"
+			"saveZones": "حفظ المناطق ({{count}})",
+			"manageZones": {
+				"trigger": "إدارة المناطق",
+				"rename": "إعادة تسمية",
+				"renameTitle": "إعادة تسمية {{name}}",
+				"library": "فتح مكتبة المناطق"
+			}
 		},
 		"creative": {
 			"saveAndContinue": "حفظ ومتابعة",
