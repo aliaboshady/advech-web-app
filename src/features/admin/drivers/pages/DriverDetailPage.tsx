@@ -8,10 +8,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
+import { DriverActionButtons } from "../components/DriverActionButtons";
 import { DriverDetailFacts } from "../components/DriverDetailFacts";
 import { DriverDocumentList } from "../components/DriverDocumentList";
 import { DriverDetail } from "../driver-detail";
 import { driverReviewRules } from "../driver-review-rules";
+import { useDocumentReview } from "../use-document-review";
+import { useDriverActions } from "../use-driver-actions";
 import { DriverDetailError, useDriverDetail } from "../use-driver-detail";
 
 type DriverDetailPageProps = {
@@ -51,6 +54,19 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 	const { t, i18n } = useTranslation();
 	const { me } = useRouteContext({ from: "__root__" });
 	const detail = useDriverDetail(driverId);
+	const reloadAfterStale = async (): Promise<void> => {
+		await detail.reload().catch(() => undefined);
+	};
+	const review = useDocumentReview({
+		driverId,
+		onUpdated: detail.setDriver,
+		onStale: reloadAfterStale,
+	});
+	const driverActions = useDriverActions({
+		driverId,
+		onUpdated: detail.setDriver,
+		onStale: reloadAfterStale,
+	});
 	const loadError = describeLoadError(
 		detail.error,
 		i18n.language,
@@ -95,8 +111,22 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 					<DriverDetailFacts
 						driver={detail.driver}
 						consentNotice={rules.consentNotice}
+						actions={
+							<DriverActionButtons
+								offers={rules.actions}
+								optionalDocumentPending={rules.optionalDocumentPending}
+								consentNotice={rules.consentNotice}
+								actions={driverActions}
+								isOtherDecisionPending={review.pending !== null}
+							/>
+						}
 					/>
-					<DriverDocumentList documents={rules.documents} />
+					<DriverDocumentList
+						documents={rules.documents}
+						changesRequested={rules.changesRequested}
+						review={review}
+						isOtherDecisionPending={driverActions.pending !== null}
+					/>
 				</>
 			) : null}
 		</PageLayout>

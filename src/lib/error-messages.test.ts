@@ -140,6 +140,43 @@ describe("resolveErrorMessage", () => {
 		).toBe("تغيّرت حالة هذا المعلن، لذلك لم يعد هذا الإجراء متاحاً");
 	});
 
+	it.each([
+		[
+			"DRIVER_NOT_FOUND",
+			"This Driver no longer exists",
+			"لم يعد هذا السائق موجوداً",
+		],
+		[
+			"DRIVER_DOCUMENT_NOT_FOUND",
+			"This Document is no longer on the Driver's checklist",
+			"لم يعد هذا المستند ضمن قائمة مستندات السائق",
+		],
+		[
+			"DRIVER_NOT_IN_REVIEW",
+			"This Driver is no longer waiting for Review, so their Documents cannot be reviewed",
+			"لم يعد هذا السائق بانتظار المراجعة، لذلك لا يمكن مراجعة مستنداته",
+		],
+		[
+			"DOCUMENT_NOT_REVIEWABLE",
+			"This Document has already been decided or was not submitted, so it cannot be reviewed",
+			"تم البت في هذا المستند أو لم يُرسَل بعد، لذلك لا يمكن مراجعته",
+		],
+		[
+			"INVALID_STATUS_TRANSITION",
+			"The status changed, so that action is no longer available",
+			"تغيّرت الحالة، لذلك لم يعد هذا الإجراء متاحاً",
+		],
+		[
+			"CHECKLIST_NOT_APPROVED",
+			"This Driver cannot be approved until every required Document is approved and none is rejected",
+			"لا يمكن قبول هذا السائق قبل قبول كل المستندات المطلوبة وعدم وجود أي مستند مرفوض",
+		],
+	])("maps the Driver review refusal %s in en and ar", (code, english, arabic) => {
+		const error = { code, message: "from the server" };
+		expect(resolveErrorMessage(error, "en")).toBe(english);
+		expect(resolveErrorMessage(error, "ar")).toBe(arabic);
+	});
+
 	it("maps a taken Role name and a missing Role to their messages", () => {
 		expect(
 			resolveErrorMessage(

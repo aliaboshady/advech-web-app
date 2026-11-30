@@ -1,6 +1,5 @@
 import { useFormik } from "formik";
 import { useTranslation } from "react-i18next";
-import * as Yup from "yup";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +10,10 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { REVIEW_REASON_MAX_LENGTH, reviewReasonIssue } from "../review-reason";
+import {
+	REVIEW_REASON_MAX_LENGTH,
+	reviewReasonValidationSchema,
+} from "../review-reason";
 
 type ReasonReviewAction = "reject" | "requestChanges";
 
@@ -21,20 +23,6 @@ type ReviewReasonDialogProps = {
 	readonly onClose: () => void;
 	readonly onSubmit: (reason: string) => Promise<void>;
 };
-
-const reviewReasonValidationSchema = Yup.object({
-	reason: Yup.string()
-		.test("review-reason", (value, context) => {
-			const issue = reviewReasonIssue(value ?? "");
-			if (issue === null) {
-				return true;
-			}
-			return context.createError({
-				message:
-					issue === "empty" ? "reviewReasonEmpty" : "reviewReasonTooLong",
-			});
-		}),
-});
 
 /** Required reason for reject or request changes. Reject warns that it is final. */
 export function ReviewReasonDialog({
