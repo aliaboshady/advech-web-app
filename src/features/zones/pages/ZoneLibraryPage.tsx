@@ -39,7 +39,7 @@ function formatUpdatedAt(updatedAt: string, language: string): string {
 export function ZoneLibraryPage({ zones, loadError }: Props) {
 	const { t, i18n } = useTranslation();
 	const [search, setSearch] = useState("");
-	const shown = zonesMatchingName(zones, search);
+	const visibleZones = zonesMatchingName(zones, search);
 
 	const columns: Column[] = [
 		{
@@ -108,7 +108,7 @@ export function ZoneLibraryPage({ zones, loadError }: Props) {
 			</TableCardToolbar>
 			<DataTable
 				className="rounded-none border-0"
-				items={shown}
+				items={visibleZones}
 				columns={columns}
 				emptyState={
 					zones.length === 0 ? (
