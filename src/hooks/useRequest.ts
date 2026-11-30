@@ -1,6 +1,6 @@
-import { useTopLoader } from "nextjs-toploader";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { useTopLoader } from "@/components/TopLoader";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
 import { notePermissionDenied } from "@/features/access/permission-denied-state";
 import { clearCachedOnboarding } from "@/features/onboarding/load-cached-onboarding";

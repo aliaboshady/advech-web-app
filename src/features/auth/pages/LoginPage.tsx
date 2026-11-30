@@ -6,10 +6,10 @@ import {
 } from "@tanstack/react-router";
 import { useFormik } from "formik";
 import { KeyRoundIcon, MailIcon } from "lucide-react";
-import { useTopLoader } from "nextjs-toploader";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
+import { useTopLoader } from "@/components/TopLoader";
 import { Button } from "@/components/ui/button";
 import {
 	AuthFormError,
