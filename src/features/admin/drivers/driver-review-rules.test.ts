@@ -127,6 +127,21 @@ describe("driverReviewRules: Document names", () => {
 	});
 });
 
+describe("driverReviewRules: Document status", () => {
+	it.each([
+		["PENDING", "PENDING"],
+		["APPROVED", "APPROVED"],
+		["REJECTED", "REJECTED"],
+		[null, "NOT_SUBMITTED"],
+	] as const)("shows a Document with status %s as %s", (status, shown) => {
+		const rules = driverReviewRules(
+			aDriver({ documents: [aDocument({ status })] }),
+			reviewer,
+		);
+		expect(rules.documents[0].status).toBe(shown);
+	});
+});
+
 describe("driverReviewRules: Consent notice", () => {
 	const statuses = [
 		"REGISTERED",
@@ -141,8 +156,8 @@ describe("driverReviewRules: Consent notice", () => {
 	it.each(
 		statuses,
 	)("gives no Consent notice when a %s Driver's Consent is current", (status) => {
-		expect(driverReviewRules(aDriver({ status }), reviewer).notices).toEqual(
-			[],
+		expect(driverReviewRules(aDriver({ status }), reviewer).consentNotice).toBe(
+			null,
 		);
 	});
 
@@ -161,7 +176,7 @@ describe("driverReviewRules: Consent notice", () => {
 			}),
 			reviewer,
 		);
-		expect(rules.notices).toEqual(["consentMissing"]);
+		expect(rules.consentNotice).toBe("consentMissing");
 	});
 
 	it.each(
@@ -179,7 +194,7 @@ describe("driverReviewRules: Consent notice", () => {
 			}),
 			reviewer,
 		);
-		expect(rules.notices).toEqual(["consentOutdated"]);
+		expect(rules.consentNotice).toBe("consentOutdated");
 	});
 
 	it("warns about Consent whatever the Admin's access", () => {
@@ -191,15 +206,15 @@ describe("driverReviewRules: Consent notice", () => {
 				current: false,
 			},
 		});
-		expect(driverReviewRules(driver, null).notices).toEqual([
+		expect(driverReviewRules(driver, null).consentNotice).toBe(
 			"consentOutdated",
-		]);
+		);
 		expect(
 			driverReviewRules(driver, {
 				isSuperAdmin: true,
 				roles: [],
 				permissions: [],
-			}).notices,
-		).toEqual(["consentOutdated"]);
+			}).consentNotice,
+		).toBe("consentOutdated");
 	});
 });

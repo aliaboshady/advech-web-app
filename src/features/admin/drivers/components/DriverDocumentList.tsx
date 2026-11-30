@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { FormSectionCard } from "@/components/FormSectionCard";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
-import { DOCUMENT_NOT_SUBMITTED } from "../driver-detail";
 import { DocumentDisplayName, OfferedDocument } from "../driver-review-rules";
 import { DriverFact, displayTime } from "./DriverFact";
 
@@ -61,10 +60,7 @@ function DriverDocumentItem({ entry }: { readonly entry: OfferedDocument }) {
 							: t("admin.drivers.detail.optional")}
 					</span>
 				</div>
-				<StatusBadge
-					kind="document"
-					status={document.status ?? DOCUMENT_NOT_SUBMITTED}
-				/>
+				<StatusBadge kind="document" status={entry.status} />
 			</div>
 			<div className="grid grid-cols-1 gap-stack @md/formSection:grid-cols-2">
 				<DriverFact

@@ -652,7 +652,11 @@
 				"submittedAt": "تاريخ الإرسال",
 				"reviewedAt": "تاريخ المراجعة",
 				"rejectionReason": "السبب المُرسَل إلى السائق",
-				"noDocuments": "لا توجد مستندات في القائمة."
+				"noDocuments": "لا توجد مستندات في القائمة.",
+				"usageTypes": {
+					"PERSONAL": "شخصي",
+					"RIDE_HAILING": "نقل ركاب عبر التطبيقات"
+				}
 			},
 			"documents": {
 				"statuses": {

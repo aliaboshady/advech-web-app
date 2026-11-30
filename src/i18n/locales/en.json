@@ -652,7 +652,11 @@
 				"submittedAt": "Submitted",
 				"reviewedAt": "Reviewed",
 				"rejectionReason": "Reason given to the Driver",
-				"noDocuments": "There are no Documents on the checklist."
+				"noDocuments": "There are no Documents on the checklist.",
+				"usageTypes": {
+					"PERSONAL": "Personal",
+					"RIDE_HAILING": "Ride-hailing"
+				}
 			},
 			"documents": {
 				"statuses": {

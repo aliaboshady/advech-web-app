@@ -1,5 +1,10 @@
 import { AdminAccess } from "@/features/access/admin-access";
-import { DriverDetail, DriverDocument } from "./driver-detail";
+import {
+	DOCUMENT_NOT_SUBMITTED,
+	DocumentDisplayStatus,
+	DriverDetail,
+	DriverDocument,
+} from "./driver-detail";
 
 export const KNOWN_DOCUMENT_KEYS = [
 	"NATIONAL_ID_FRONT",
@@ -23,14 +28,16 @@ export type DocumentDisplayName =
 export type OfferedDocument = {
 	readonly document: DriverDocument;
 	readonly displayName: DocumentDisplayName;
+	readonly status: DocumentDisplayStatus;
 };
 
-export type DriverNotice = "consentMissing" | "consentOutdated";
+/** Why the Consent card warns, or null when Consent is current. */
+export type ConsentNotice = "consentMissing" | "consentOutdated" | null;
 
 /** Everything the Driver page offers. The page renders this and decides nothing. */
 export type DriverReviewRules = {
 	readonly documents: readonly OfferedDocument[];
-	readonly notices: readonly DriverNotice[];
+	readonly consentNotice: ConsentNotice;
 };
 
 const knownDocumentKeys: ReadonlySet<string> = new Set(KNOWN_DOCUMENT_KEYS);
@@ -47,13 +54,13 @@ function documentDisplayName(document: DriverDocument): DocumentDisplayName {
 	return { name: name.length > 0 ? name : document.key };
 }
 
-function consentNotices(driver: DriverDetail): readonly DriverNotice[] {
+function consentNotice(driver: DriverDetail): ConsentNotice {
 	if (driver.consent.current) {
-		return [];
+		return null;
 	}
 	return driver.consent.acceptedVersion === null
-		? ["consentMissing"]
-		: ["consentOutdated"];
+		? "consentMissing"
+		: "consentOutdated";
 }
 
 /**
@@ -68,7 +75,8 @@ export function driverReviewRules(
 		documents: driver.documents.map((document) => ({
 			document,
 			displayName: documentDisplayName(document),
+			status: document.status ?? DOCUMENT_NOT_SUBMITTED,
 		})),
-		notices: consentNotices(driver),
+		consentNotice: consentNotice(driver),
 	};
 }

@@ -92,7 +92,10 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 			) : null}
 			{detail.driver && rules ? (
 				<>
-					<DriverDetailFacts driver={detail.driver} notices={rules.notices} />
+					<DriverDetailFacts
+						driver={detail.driver}
+						consentNotice={rules.consentNotice}
+					/>
 					<DriverDocumentList documents={rules.documents} />
 				</>
 			) : null}
