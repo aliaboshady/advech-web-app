@@ -12,6 +12,7 @@ import { pageWithinResults } from "@/lib/page-within-results";
 import { listCampaigns } from "../api/list-campaigns";
 import Filter from "../components/Filter";
 import Table from "../components/Table";
+import { listStatuses } from "../list-statuses";
 import { Campaign, CampaignStatus, ListCampaignsPayload } from "../types";
 
 const toCalendarDay = (date: Date) => format(date, "yyyy-MM-dd");
@@ -40,7 +41,9 @@ export function CampaignsPage() {
 		request: listCampaigns,
 		dependencies: [dateRange?.from, dateRange?.to, statuses],
 		requestExtraPayload: () => ({
-			status: statuses,
+			// The filter keeps the Advertiser's own pick; an empty pick still
+			// hides archived Campaigns.
+			status: listStatuses(statuses),
 			flightFrom: dateRange?.from && toCalendarDay(dateRange.from),
 			flightTo: dateRange?.to && toCalendarDay(dateRange.to),
 		}),

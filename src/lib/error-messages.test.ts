@@ -194,6 +194,11 @@ describe("resolveErrorMessage", () => {
 			"This Campaign still has gaps to fill before it can be submitted",
 			"لا تزال في هذه الحملة نواقص يجب إكمالها قبل إرسالها",
 		],
+		[
+			"CAMPAIGN_NOT_ARCHIVABLE",
+			"This Campaign cannot be archived: drafts are deleted instead, and archived Campaigns stay archived",
+			"لا يمكن أرشفة هذه الحملة: المسودات تُحذف بدلًا من ذلك، والحملات المؤرشفة تبقى مؤرشفة",
+		],
 	])("maps the Campaign lifecycle refusal %s in en and ar", (code, english, arabic) => {
 		const error = { code, message: "from the server" };
 		expect(resolveErrorMessage(error, "en")).toBe(english);
