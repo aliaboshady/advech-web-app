@@ -383,3 +383,195 @@ describe("driverReviewRules: changes requested notice", () => {
 		expect(rules.changesRequested).toBe(shown);
 	});
 });
+
+const driverApprover: AdminAccess = {
+	isSuperAdmin: false,
+	roles: [],
+	permissions: ["drivers:read", "drivers:approve"],
+};
+
+describe("driverReviewRules: Driver actions", () => {
+	it.each([
+		["REGISTERED", []],
+		["IN_PROGRESS", []],
+		[
+			"PENDING_REVIEW",
+			[
+				["approve", "immediate"],
+				["reject", "confirm"],
+			],
+		],
+		["NEEDS_CHANGES", []],
+		["APPROVED", [["suspend", "confirm"]]],
+		["REJECTED", []],
+		["SUSPENDED", [["unsuspend", "immediate"]]],
+	] as const)("in %s, offers %j", (status, offered) => {
+		const rules = driverReviewRules(
+			aDriver({ status, documents: [aDocument({ status: "APPROVED" })] }),
+			driverApprover,
+		);
+		expect(rules.actions.map((entry) => [entry.action, entry.prompt])).toEqual(
+			offered,
+		);
+	});
+
+	it.each<[string, AdminAccess | null, boolean]>([
+		["without drivers:approve", reviewer, false],
+		["with only documents:review", documentReviewer, false],
+		["with drivers:approve", driverApprover, true],
+		[
+			"as a super Admin",
+			{ isSuperAdmin: true, roles: [], permissions: [] },
+			true,
+		],
+		["when not an Admin", null, false],
+	])("%s, Driver actions are offered: %s", (_label, access, offered) => {
+		for (const status of ["PENDING_REVIEW", "APPROVED", "SUSPENDED"] as const) {
+			const rules = driverReviewRules(aDriver({ status }), access);
+			expect(rules.actions.length > 0).toBe(offered);
+		}
+	});
+});
+
+describe("driverReviewRules: optional Document pending notice", () => {
+	const optionalPending = [
+		aDocument({ key: "NATIONAL_ID_FRONT", status: "APPROVED" }),
+		aDocument({ key: "BANK_INFO", required: false, status: "PENDING" }),
+	];
+
+	it.each([
+		["REGISTERED", false],
+		["IN_PROGRESS", false],
+		["PENDING_REVIEW", true],
+		["NEEDS_CHANGES", false],
+		["APPROVED", false],
+		["REJECTED", false],
+		["SUSPENDED", false],
+	] as const)("in %s, warns that an optional Document is pending: %s", (status, shown) => {
+		const rules = driverReviewRules(
+			aDriver({ status, documents: optionalPending }),
+			reviewer,
+		);
+		expect(rules.optionalDocumentPending).toBe(shown);
+	});
+
+	it.each([
+		["approved", "APPROVED"],
+		["rejected", "REJECTED"],
+		["not submitted", null],
+	] as const)("does not warn when the optional Document is %s", (_label, status) => {
+		const rules = driverReviewRules(
+			aDriver({
+				documents: [aDocument({ key: "BANK_INFO", required: false, status })],
+			}),
+			reviewer,
+		);
+		expect(rules.optionalDocumentPending).toBe(false);
+	});
+
+	it("does not warn about a pending required Document", () => {
+		const rules = driverReviewRules(
+			aDriver({ documents: [aDocument({ status: "PENDING" })] }),
+			reviewer,
+		);
+		expect(rules.optionalDocumentPending).toBe(false);
+	});
+});
+
+describe("driverReviewRules: approve blockers", () => {
+	function blockersOf(documents: DriverDocument[]): string[] {
+		const rules = driverReviewRules(
+			aDriver({ status: "PENDING_REVIEW", documents }),
+			driverApprover,
+		);
+		const approve = rules.actions.find((entry) => entry.action === "approve");
+		return approve?.blockedBy.map((entry) => entry.document.key) ?? [];
+	}
+
+	it("lets approve through when every required Document is approved", () => {
+		expect(
+			blockersOf([
+				aDocument({ key: "NATIONAL_ID_FRONT", status: "APPROVED" }),
+				aDocument({ key: "NATIONAL_ID_BACK", status: "APPROVED" }),
+			]),
+		).toEqual([]);
+	});
+
+	it.each([
+		["pending", "PENDING"],
+		["not submitted", null],
+		["rejected", "REJECTED"],
+	] as const)("blocks approve on a %s required Document", (_label, status) => {
+		expect(
+			blockersOf([
+				aDocument({ key: "NATIONAL_ID_FRONT", status: "APPROVED" }),
+				aDocument({ key: "NATIONAL_ID_BACK", status }),
+			]),
+		).toEqual(["NATIONAL_ID_BACK"]);
+	});
+
+	it("blocks approve on a rejected optional Document", () => {
+		expect(
+			blockersOf([
+				aDocument({ key: "NATIONAL_ID_FRONT", status: "APPROVED" }),
+				aDocument({ key: "BANK_INFO", required: false, status: "REJECTED" }),
+			]),
+		).toEqual(["BANK_INFO"]);
+	});
+
+	it.each([
+		["pending", "PENDING"],
+		["not submitted", null],
+	] as const)("never blocks approve on a %s optional Document", (_label, status) => {
+		expect(
+			blockersOf([
+				aDocument({ key: "NATIONAL_ID_FRONT", status: "APPROVED" }),
+				aDocument({ key: "BANK_INFO", required: false, status }),
+			]),
+		).toEqual([]);
+	});
+
+	it("lists every blocking Document in the checklist's order", () => {
+		expect(
+			blockersOf([
+				aDocument({ key: "NATIONAL_ID_FRONT", status: "PENDING" }),
+				aDocument({ key: "NATIONAL_ID_BACK", status: "APPROVED" }),
+				aDocument({ key: "DRIVING_LICENSE", status: null }),
+			]),
+		).toEqual(["NATIONAL_ID_FRONT", "DRIVING_LICENSE"]);
+	});
+
+	it("does not block approve on outdated Consent", () => {
+		const rules = driverReviewRules(
+			aDriver({
+				documents: [aDocument({ status: "APPROVED" })],
+				consent: {
+					currentVersion: "2",
+					acceptedVersion: "1",
+					acceptedAt: "2026-01-01T10:00:00.000Z",
+					current: false,
+				},
+			}),
+			driverApprover,
+		);
+		expect(rules.actions[0]).toMatchObject({
+			action: "approve",
+			blockedBy: [],
+		});
+	});
+
+	it("never blocks reject, suspend or unsuspend", () => {
+		const blocking = [aDocument({ status: "REJECTED" })];
+		for (const status of ["PENDING_REVIEW", "APPROVED", "SUSPENDED"] as const) {
+			const rules = driverReviewRules(
+				aDriver({ status, documents: blocking }),
+				driverApprover,
+			);
+			for (const entry of rules.actions.filter(
+				(offer) => offer.action !== "approve",
+			)) {
+				expect(entry.blockedBy).toEqual([]);
+			}
+		}
+	});
+});

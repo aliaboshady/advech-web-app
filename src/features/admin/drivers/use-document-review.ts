@@ -11,15 +11,7 @@ import {
 	reviewDriverDocument,
 } from "./api/review-driver-document";
 import { DriverDetail } from "./driver-detail";
-
-/** Refusals meaning the Driver or Document changed: the page reloads the Driver. */
-const STALE_DRIVER_CODES: ReadonlySet<string> = new Set([
-	"DRIVER_NOT_FOUND",
-	"DRIVER_DOCUMENT_NOT_FOUND",
-	"DRIVER_NOT_IN_REVIEW",
-	"DOCUMENT_NOT_REVIEWABLE",
-	"INVALID_STATUS_TRANSITION",
-]);
+import { STALE_DRIVER_CODES } from "./stale-driver-codes";
 
 export type PendingDecision = {
 	readonly documentKey: string;

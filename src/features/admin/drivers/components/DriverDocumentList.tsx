@@ -1,11 +1,11 @@
-import { TFunction } from "i18next";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FormSectionCard } from "@/components/FormSectionCard";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { DocumentDecision } from "../api/review-driver-document";
-import { DocumentDisplayName, OfferedDocument } from "../driver-review-rules";
+import { documentName } from "../document-name";
+import { OfferedDocument } from "../driver-review-rules";
 import { DocumentReview } from "../use-document-review";
 import { DriverDocumentContent } from "./DriverDocumentContent";
 import { DriverFact, displayTime } from "./DriverFact";
@@ -16,6 +16,8 @@ type DriverDocumentListProps = {
 	readonly documents: readonly OfferedDocument[];
 	readonly changesRequested: boolean;
 	readonly review: DocumentReview;
+	/** A Driver action is sending, so no Document decision may start. */
+	readonly isOtherDecisionPending: boolean;
 };
 
 /** Every Document on the checklist, submitted or not, with its review buttons. */
@@ -23,6 +25,7 @@ export function DriverDocumentList({
 	documents,
 	changesRequested,
 	review,
+	isOtherDecisionPending,
 }: DriverDocumentListProps) {
 	const { t } = useTranslation();
 	const documentBeingRejected = documents.find(
@@ -59,6 +62,7 @@ export function DriverDocumentList({
 							key={entry.document.key}
 							entry={entry}
 							review={review}
+							isOtherDecisionPending={isOtherDecisionPending}
 						/>
 					))}
 				</ul>
@@ -78,16 +82,14 @@ export function DriverDocumentList({
 	);
 }
 
-function documentName(displayName: DocumentDisplayName, t: TFunction): string {
-	return "nameKey" in displayName ? t(displayName.nameKey) : displayName.name;
-}
-
 function DriverDocumentItem({
 	entry,
 	review,
+	isOtherDecisionPending,
 }: {
 	readonly entry: OfferedDocument;
 	readonly review: DocumentReview;
+	readonly isOtherDecisionPending: boolean;
 }) {
 	const { t } = useTranslation();
 	const { document } = entry;
@@ -142,6 +144,7 @@ function DriverDocumentItem({
 					documentKey={document.key}
 					headingId={headingId}
 					review={review}
+					isOtherDecisionPending={isOtherDecisionPending}
 				/>
 			) : null}
 		</li>
@@ -153,13 +156,15 @@ function DocumentReviewButtons({
 	documentKey,
 	headingId,
 	review,
+	isOtherDecisionPending,
 }: {
 	readonly documentKey: string;
 	readonly headingId: string;
 	readonly review: DocumentReview;
+	readonly isOtherDecisionPending: boolean;
 }) {
 	const { t } = useTranslation();
-	const isBusy = review.pending !== null;
+	const isBusy = review.pending !== null || isOtherDecisionPending;
 	const isSending = (decision: DocumentDecision): boolean =>
 		review.pending?.documentKey === documentKey &&
 		review.pending.decision === decision;

@@ -51,12 +51,27 @@ export type OfferedDocument = {
 /** Why the Consent card warns, or null when Consent is current. */
 export type ConsentNotice = "consentMissing" | "consentOutdated" | null;
 
+export type DriverAction = "approve" | "reject" | "suspend" | "unsuspend";
+
+/** What the Admin must do before the action is sent. */
+export type DriverActionPrompt = "immediate" | "confirm";
+
+export type OfferedDriverAction = {
+	readonly action: DriverAction;
+	readonly prompt: DriverActionPrompt;
+	/** Documents that disable the action until decided. Only approve is ever blocked. */
+	readonly blockedBy: readonly OfferedDocument[];
+};
+
 /** Everything the Driver page offers. The page renders this and decides nothing. */
 export type DriverReviewRules = {
+	readonly actions: readonly OfferedDriverAction[];
 	readonly documents: readonly OfferedDocument[];
 	readonly consentNotice: ConsentNotice;
 	/** The Driver was asked for changes; the other Documents can still be reviewed. */
 	readonly changesRequested: boolean;
+	/** An optional Document is still pending; it cannot be reviewed once the Driver is approved. */
+	readonly optionalDocumentPending: boolean;
 };
 
 const knownDocumentKeys: ReadonlySet<string> = new Set(KNOWN_DOCUMENT_KEYS);
@@ -105,6 +120,44 @@ const DOCUMENT_REVIEW_STATUSES: ReadonlySet<DriverStatus> = new Set([
 	"NEEDS_CHANGES",
 ]);
 
+/**
+ * Documents that stop the backend approving the Driver:
+ * every required one not yet approved, and any rejected one.
+ */
+function approveBlockers(
+	documents: readonly OfferedDocument[],
+): readonly OfferedDocument[] {
+	return documents.filter(
+		({ document }) =>
+			document.status === "REJECTED" ||
+			(document.required && document.status !== "APPROVED"),
+	);
+}
+
+/** Driver actions the backend accepts in each status. */
+function driverActions(
+	status: DriverStatus,
+	documents: readonly OfferedDocument[],
+): readonly OfferedDriverAction[] {
+	switch (status) {
+		case "PENDING_REVIEW":
+			return [
+				{
+					action: "approve",
+					prompt: "immediate",
+					blockedBy: approveBlockers(documents),
+				},
+				{ action: "reject", prompt: "confirm", blockedBy: [] },
+			];
+		case "APPROVED":
+			return [{ action: "suspend", prompt: "confirm", blockedBy: [] }];
+		case "SUSPENDED":
+			return [{ action: "unsuspend", prompt: "immediate", blockedBy: [] }];
+		default:
+			return [];
+	}
+}
+
 function consentNotice(driver: DriverDetail): ConsentNotice {
 	if (driver.consent.current) {
 		return null;
@@ -125,15 +178,26 @@ export function driverReviewRules(
 	const mayReviewDocuments =
 		mayAdmin(access, "documents:review") &&
 		DOCUMENT_REVIEW_STATUSES.has(driver.status);
-	return {
-		documents: driver.documents.map((document) => ({
+	const documents = driver.documents.map(
+		(document): OfferedDocument => ({
 			document,
 			displayName: documentDisplayName(document),
 			status: document.status ?? DOCUMENT_NOT_SUBMITTED,
 			content: documentContent(document),
 			canReview: mayReviewDocuments && document.status === "PENDING",
-		})),
+		}),
+	);
+	return {
+		actions: mayAdmin(access, "drivers:approve")
+			? driverActions(driver.status, documents)
+			: [],
+		documents,
 		consentNotice: consentNotice(driver),
 		changesRequested: driver.status === "NEEDS_CHANGES",
+		optionalDocumentPending:
+			driver.status === "PENDING_REVIEW" &&
+			driver.documents.some(
+				(document) => !document.required && document.status === "PENDING",
+			),
 	};
 }

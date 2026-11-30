@@ -9,6 +9,8 @@ import { DriverWarning } from "./DriverWarning";
 type DriverDetailFactsProps = {
 	readonly driver: DriverDetail;
 	readonly consentNotice: ConsentNotice;
+	/** The Driver actions, shown in the status card. */
+	readonly actions?: React.ReactNode;
 };
 
 const USAGE_TYPE_KEYS = {
@@ -30,6 +32,7 @@ function usageTypeKey(
 export function DriverDetailFacts({
 	driver,
 	consentNotice,
+	actions,
 }: DriverDetailFactsProps) {
 	const { t } = useTranslation();
 	const { personal, vehicle, consent } = driver;
@@ -73,6 +76,7 @@ export function DriverDetailFacts({
 					label={t("admin.drivers.detail.updatedAt")}
 					value={displayTime(driver.updatedAt)}
 				/>
+				{actions}
 			</FormSectionCard>
 			<FormSectionCard
 				title={t("admin.drivers.detail.personal")}

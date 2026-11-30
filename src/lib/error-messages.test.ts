@@ -166,6 +166,11 @@ describe("resolveErrorMessage", () => {
 			"The status changed, so that action is no longer available",
 			"تغيّرت الحالة، لذلك لم يعد هذا الإجراء متاحاً",
 		],
+		[
+			"CHECKLIST_NOT_APPROVED",
+			"This Driver cannot be approved until every required Document is approved and none is rejected",
+			"لا يمكن قبول هذا السائق قبل قبول كل المستندات المطلوبة وعدم وجود أي مستند مرفوض",
+		],
 	])("maps the Driver review refusal %s in en and ar", (code, english, arabic) => {
 		const error = { code, message: "from the server" };
 		expect(resolveErrorMessage(error, "en")).toBe(english);
