@@ -1,0 +1,142 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
+import ConfirmationDialog from "@/components/Dialogs/ConfirmationDialog";
+import { DropdownActionDialogProps } from "@/components/Table/DropdownActions";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { getCampaign } from "@/features/campaigns/api/get-campaign";
+import { isNotApproved } from "@/features/onboarding/onboarding-errors";
+import useRequest from "@/hooks/useRequest";
+import { resolveErrorMessage } from "@/lib/error-messages";
+import { isErrorResponse } from "@/lib/utils";
+import { deleteZone } from "../api/delete-zone";
+import { Zone } from "../types";
+import {
+	BlockingCampaign,
+	resolveBlockingCampaigns,
+	zoneInUseCampaignIds,
+} from "../zone-delete";
+import { ZoneInUseNotice } from "./ZoneInUseNotice";
+
+type ZoneRef = Pick<Zone, "id" | "name">;
+
+export type DeleteZoneDialogProps = DropdownActionDialogProps<
+	ZoneRef,
+	{
+		/** Runs once the Zone is deleted, to drop it from the screen. */
+		onDeleted: (zone: ZoneRef) => void;
+		/** Runs when the Zone was already gone, so the screen can reload. */
+		onNotFound?: (zone: ZoneRef) => void;
+		/** The Campaign open on this screen, if any; see `ZoneInUseNotice`. */
+		currentCampaignId?: string;
+	}
+>;
+
+/**
+ * Deletes a Zone after a destructive confirmation. When a Campaign still
+ * targets it, the dialog switches to name those Campaigns instead.
+ */
+export function DeleteZoneDialog({
+	open,
+	setOpen,
+	item: zone,
+	onDeleted,
+	onNotFound,
+	currentCampaignId,
+}: DeleteZoneDialogProps) {
+	const { t, i18n } = useTranslation();
+	const [blocking, setBlocking] = useState<BlockingCampaign[] | null>(null);
+	const { request } = useRequest(deleteZone, { showErrorToast: false });
+
+	if (!zone) {
+		return null;
+	}
+
+	const close = (value: boolean) => {
+		setOpen(value);
+		if (!value) {
+			setBlocking(null);
+		}
+	};
+
+	// ConfirmationDialog awaits this and must never see it reject.
+	const confirm = async () => {
+		try {
+			await request(zone.id);
+			toast.success(t("zones.delete.success", { name: zone.name }));
+			onDeleted(zone);
+			close(false);
+		} catch (error) {
+			const campaignIds = zoneInUseCampaignIds(error);
+			if (campaignIds.length > 0) {
+				setBlocking(await resolveBlockingCampaigns(campaignIds, getCampaign));
+				return;
+			}
+			showRefusal(error, i18n.language);
+			if (isErrorResponse(error) && error.code === "ZONE_NOT_FOUND") {
+				onNotFound?.(zone);
+			}
+			close(false);
+		}
+	};
+
+	if (blocking) {
+		return (
+			<Dialog open={open} onOpenChange={close}>
+				{/* The notice below describes the dialog; it holds a list, so it can't sit in DialogDescription's <p>. */}
+				<DialogContent
+					aria-describedby={undefined}
+					className="w-[calc(100%-2rem)] rounded-lg sm:max-w-md"
+				>
+					<DialogHeader>
+						<DialogTitle>
+							{t("zones.delete.inUse.title", { name: zone.name })}
+						</DialogTitle>
+					</DialogHeader>
+					<ZoneInUseNotice
+						campaigns={blocking}
+						currentCampaignId={currentCampaignId}
+					/>
+					<DialogFooter>
+						<DialogClose asChild>
+							<Button variant="secondary">{t("common.close")}</Button>
+						</DialogClose>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+		);
+	}
+
+	return (
+		<ConfirmationDialog
+			open={open}
+			setOpen={close}
+			item={zone}
+			onAction={confirm}
+			closeOnAction={false}
+			title={t("zones.delete.title", { name: zone.name })}
+			description={t("zones.delete.description")}
+			confirmLabel={t("zones.delete.confirm")}
+			destructive
+		/>
+	);
+}
+
+function showRefusal(error: unknown, language: string): void {
+	if (error instanceof Error) {
+		toast.error(error.message);
+		return;
+	}
+	// useRequest already sends a not-approved Advertiser to the right screen.
+	if (isErrorResponse(error) && !isNotApproved(error)) {
+		toast.error(resolveErrorMessage(error, language));
+	}
+}

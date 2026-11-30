@@ -311,6 +311,18 @@
 				"title": "Zones unlock after approval",
 				"description": "Once your Advertiser is approved, you can save Zones from a Campaign's Targeting step and see them here."
 			}
+		},
+		"delete": {
+			"title": "Delete {{name}}?",
+			"description": "Deleting a Zone is permanent and can't be undone.",
+			"confirm": "Delete Zone",
+			"success": "{{name}} was deleted",
+			"inUse": {
+				"title": "{{name}} is still in use",
+				"description": "These Campaigns still target this Zone. Remove the Zone from each Campaign's Targeting, or archive the Campaign, then delete the Zone again.",
+				"unnamedCampaign": "Campaign",
+				"thisCampaign": "Remove it from this Campaign's Targeting and save first"
+			}
 		}
 	},
 	"common": {
@@ -403,6 +415,9 @@
 		"INTEREST_NOT_AVAILABLE": "One or more of those Interests is not available",
 		"VENUE_TYPE_NOT_AVAILABLE": "One or more of those Venue Types is not available",
 		"TARGETING_ZONE_NOT_FOUND": "One or more of those Zones is not in your library",
+		"ZONE_NOT_FOUND": "That Zone no longer exists",
+		"ZONE_UPDATE_EMPTY": "Change the Zone's name or shape before saving",
+		"ZONE_IN_USE": "This Zone is still targeted by a Campaign, so it cannot be deleted",
 		"ZONE_ROLE_CONTRADICTION": "A Zone cannot be both included and excluded",
 		"ADVERTISER_NOT_FOUND": "No Advertiser is linked to this account",
 		"ADVERTISER_NOT_APPROVED": "Your Advertiser must be approved before you can do this",
