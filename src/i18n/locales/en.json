@@ -653,6 +653,12 @@
 				"reviewedAt": "Reviewed",
 				"rejectionReason": "Reason given to the Driver",
 				"noDocuments": "There are no Documents on the checklist.",
+				"fileAlt": "Uploaded file for {{name}}",
+				"enlargeFile": "Enlarge {{name}}",
+				"enlargedFileDescription": "The file as the Driver uploaded it.",
+				"openFile": "Open file",
+				"opensInNewTab": "{{name}}, opens in a new tab",
+				"noData": "No data was submitted.",
 				"usageTypes": {
 					"PERSONAL": "Personal",
 					"RIDE_HAILING": "Ride-hailing"

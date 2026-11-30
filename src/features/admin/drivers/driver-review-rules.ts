@@ -25,10 +25,23 @@ export type DocumentDisplayName =
 	| { readonly nameKey: `admin.drivers.documents.names.${KnownDocumentKey}` }
 	| { readonly name: string };
 
+/** One field of submitted form or signature data, ready to show as text. */
+export type DocumentField = {
+	readonly name: string;
+	readonly value: string | null;
+};
+
+/** What the Driver submitted: a file to view, fields to read, or nothing yet. */
+export type DocumentContent =
+	| { readonly kind: "file"; readonly url: string }
+	| { readonly kind: "fields"; readonly fields: readonly DocumentField[] }
+	| null;
+
 export type OfferedDocument = {
 	readonly document: DriverDocument;
 	readonly displayName: DocumentDisplayName;
 	readonly status: DocumentDisplayStatus;
+	readonly content: DocumentContent;
 };
 
 /** Why the Consent card warns, or null when Consent is current. */
@@ -54,6 +67,32 @@ function documentDisplayName(document: DriverDocument): DocumentDisplayName {
 	return { name: name.length > 0 ? name : document.key };
 }
 
+function documentContent(document: DriverDocument): DocumentContent {
+	if (document.url !== null && document.url.trim().length > 0) {
+		return { kind: "file", url: document.url };
+	}
+	if (document.data !== null) {
+		return {
+			kind: "fields",
+			fields: Object.entries(document.data).map(([name, value]) => ({
+				name,
+				value: fieldText(value),
+			})),
+		};
+	}
+	return null;
+}
+
+/** Any submitted value as text; nested values keep their structure as JSON. */
+function fieldText(value: unknown): string | null {
+	if (value === null || value === undefined) {
+		return null;
+	}
+	const text =
+		typeof value === "object" ? JSON.stringify(value) : String(value);
+	return text.trim().length > 0 ? text : null;
+}
+
 function consentNotice(driver: DriverDetail): ConsentNotice {
 	if (driver.consent.current) {
 		return null;
@@ -76,6 +115,7 @@ export function driverReviewRules(
 			document,
 			displayName: documentDisplayName(document),
 			status: document.status ?? DOCUMENT_NOT_SUBMITTED,
+			content: documentContent(document),
 		})),
 		consentNotice: consentNotice(driver),
 	};

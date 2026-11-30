@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { FormSectionCard } from "@/components/FormSectionCard";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import { DocumentDisplayName, OfferedDocument } from "../driver-review-rules";
+import { DriverDocumentContent } from "./DriverDocumentContent";
 import { DriverFact, displayTime } from "./DriverFact";
 
 type DriverDocumentListProps = {
@@ -72,6 +73,7 @@ function DriverDocumentItem({ entry }: { readonly entry: OfferedDocument }) {
 					value={displayTime(document.reviewedAt)}
 				/>
 			</div>
+			<DriverDocumentContent content={entry.content} documentName={name} />
 			{document.status === "REJECTED" &&
 			document.rejectionReason !== null &&
 			document.rejectionReason.trim().length > 0 ? (

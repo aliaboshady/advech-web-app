@@ -218,3 +218,83 @@ describe("driverReviewRules: Consent notice", () => {
 		).toBe("consentOutdated");
 	});
 });
+
+describe("driverReviewRules: Document content", () => {
+	it("offers an uploaded file by its link", () => {
+		const rules = driverReviewRules(
+			aDriver({
+				documents: [aDocument({ url: "https://files.example/front.jpg" })],
+			}),
+			reviewer,
+		);
+		expect(rules.documents[0].content).toEqual({
+			kind: "file",
+			url: "https://files.example/front.jpg",
+		});
+	});
+
+	it("offers nothing for a Document that was not submitted", () => {
+		const rules = driverReviewRules(
+			aDriver({
+				documents: [aDocument({ status: null, url: null, urlExpiresAt: null })],
+			}),
+			reviewer,
+		);
+		expect(rules.documents[0].content).toBeNull();
+	});
+
+	it("offers form data as its field names and values, whatever the keys", () => {
+		const rules = driverReviewRules(
+			aDriver({
+				documents: [
+					aDocument({
+						key: "BANK_INFO",
+						kind: "STRUCTURED_FORM",
+						url: null,
+						urlExpiresAt: null,
+						data: { bankName: "CIB", "IBAN number": "EG38001900050000" },
+					}),
+				],
+			}),
+			reviewer,
+		);
+		expect(rules.documents[0].content).toEqual({
+			kind: "fields",
+			fields: [
+				{ name: "bankName", value: "CIB" },
+				{ name: "IBAN number", value: "EG38001900050000" },
+			],
+		});
+	});
+
+	it.each([
+		["a number", 42, "42"],
+		["a yes", true, "true"],
+		["a list", ["a", 1], '["a",1]'],
+		[
+			"a nested object",
+			{ street: "Tahrir", no: 3 },
+			'{"street":"Tahrir","no":3}',
+		],
+		["nothing", null, null],
+		["a blank text", "   ", null],
+	])("shows %s in form data as text", (_label, value, shown) => {
+		const rules = driverReviewRules(
+			aDriver({
+				documents: [
+					aDocument({
+						kind: "SIGNATURE",
+						url: null,
+						urlExpiresAt: null,
+						data: { field: value },
+					}),
+				],
+			}),
+			reviewer,
+		);
+		expect(rules.documents[0].content).toEqual({
+			kind: "fields",
+			fields: [{ name: "field", value: shown }],
+		});
+	});
+});
