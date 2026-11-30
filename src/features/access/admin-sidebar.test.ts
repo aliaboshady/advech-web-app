@@ -111,7 +111,7 @@ describe("visibleAdminSidebarEntries", () => {
 		).toBe(false);
 	});
 
-	it("lists home, Advertiser review, the Lookup screens, Roles and invites", () => {
+	it("lists home, Advertiser review, Drivers, the Lookup screens, Roles and invites", () => {
 		const superAdmin = {
 			isSuperAdmin: true,
 			roles: [{ id: "role-super-admin", name: "Super admin" }],
@@ -122,6 +122,7 @@ describe("visibleAdminSidebarEntries", () => {
 		).toEqual([
 			"home",
 			"advertisers",
+			"drivers",
 			"objectives",
 			"interests",
 			"venue-types",
@@ -136,6 +137,29 @@ describe("visibleAdminSidebarEntries", () => {
 		expect(adminMayOpenPath(superAdmin, "/admin/invites")).toBe(true);
 	});
 
+	it("shows Drivers and opens its pages only with drivers:read", () => {
+		const reader = {
+			isSuperAdmin: false,
+			roles: [{ id: "role-drivers", name: "Drivers" }],
+			permissions: ["drivers:read"],
+		};
+		const other = {
+			isSuperAdmin: false,
+			roles: [{ id: "role-documents", name: "Documents" }],
+			permissions: ["documents:review", "drivers:approve"],
+		};
+		expect(
+			visibleAdminSidebarEntries(reader).map((entry) => entry.id),
+		).toContain("drivers");
+		expect(adminMayOpenPath(reader, "/admin/drivers")).toBe(true);
+		expect(adminMayOpenPath(reader, "/admin/drivers/drv-1")).toBe(true);
+		expect(
+			visibleAdminSidebarEntries(other).map((entry) => entry.id),
+		).not.toContain("drivers");
+		expect(adminMayOpenPath(other, "/admin/drivers")).toBe(false);
+		expect(adminMayOpenPath(other, "/admin/drivers/drv-1")).toBe(false);
+	});
+
 	it("hides the Lookup screens from an Admin without lookups:manage", () => {
 		const drivers = {
 			isSuperAdmin: false,
@@ -144,7 +168,7 @@ describe("visibleAdminSidebarEntries", () => {
 		};
 		expect(
 			visibleAdminSidebarEntries(drivers).map((entry) => entry.id),
-		).toEqual(["home", "advertisers"]);
+		).toEqual(["home", "advertisers", "drivers"]);
 		expect(adminMayOpenPath(drivers, "/admin/objectives")).toBe(false);
 		expect(adminMayOpenPath(drivers, "/admin/interests")).toBe(false);
 		expect(adminMayOpenPath(drivers, "/admin/venue-types")).toBe(false);
@@ -175,7 +199,7 @@ describe("visibleAdminSidebarEntries", () => {
 			permissions: ["drivers:read"],
 		};
 		expect(visibleAdminSidebarEntries(access).map((entry) => entry.id)).toEqual(
-			["home", "advertisers"],
+			["home", "advertisers", "drivers"],
 		);
 		expect(adminMayOpenPath(access, "/admin/advertisers")).toBe(true);
 		expect(adminMayOpenPath(access, "/admin/advertisers/adv-acme")).toBe(true);
@@ -201,7 +225,7 @@ describe("visibleAdminSidebarEntries", () => {
 		};
 		expect(
 			visibleAdminSidebarEntries(missing).map((entry) => entry.id),
-		).toEqual(["home", "advertisers"]);
+		).toEqual(["home", "advertisers", "drivers"]);
 		expect(adminMayOpenPath(missing, "/admin/roles")).toBe(false);
 	});
 

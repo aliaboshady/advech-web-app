@@ -1,6 +1,7 @@
 import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
 import {
 	Building2,
+	Car,
 	ClipboardList,
 	Clock,
 	House,
@@ -27,6 +28,7 @@ import { visibleAdminSidebarEntries } from "@/features/access/admin-sidebar";
 const entryIcons: Record<string, LucideIcon> = {
 	home: House,
 	advertisers: ClipboardList,
+	drivers: Car,
 	objectives: Target,
 	interests: Sparkles,
 	"venue-types": Building2,

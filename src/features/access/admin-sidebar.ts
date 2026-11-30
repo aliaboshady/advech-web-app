@@ -9,6 +9,7 @@ import { mayAdmin } from "./may-admin";
 export type AdminSidebarLabelKey =
 	| "admin.sidebar.home"
 	| "admin.sidebar.advertisers"
+	| "admin.sidebar.drivers"
 	| "admin.sidebar.objectives"
 	| "admin.sidebar.interests"
 	| "admin.sidebar.venueTypes"
@@ -33,6 +34,12 @@ export const adminSidebarCatalog: readonly AdminSidebarEntry[] = [
 		id: "advertisers",
 		path: "/admin/advertisers",
 		labelKey: "admin.sidebar.advertisers",
+	},
+	{
+		id: "drivers",
+		path: "/admin/drivers",
+		permissionKey: "drivers:read",
+		labelKey: "admin.sidebar.drivers",
 	},
 	...lookupResources.map((resource) => ({
 		id: resource.sidebarId,

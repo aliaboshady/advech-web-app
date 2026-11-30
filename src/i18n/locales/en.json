@@ -444,6 +444,7 @@
 		"sidebar": {
 			"home": "Home",
 			"advertisers": "Advertisers",
+			"drivers": "Drivers",
 			"objectives": "Objectives",
 			"interests": "Interests",
 			"venueTypes": "Venue types",
@@ -586,6 +587,35 @@
 				"SUSPENDED": "Suspended"
 			},
 			"description": "Advertisers waiting for a decision are highlighted. Open one to review and decide."
+		},
+		"drivers": {
+			"title": "Drivers",
+			"description": "Drivers waiting for Review come first, longest untouched at the top. Open one to review it.",
+			"search": "Search by name or phone",
+			"loadError": "The Driver list could not be loaded.",
+			"unnamed": "Unnamed driver",
+			"columns": {
+				"name": "Name",
+				"phone": "Phone",
+				"location": "Governorate and city",
+				"status": "Status",
+				"updatedAt": "Last updated"
+			},
+			"statuses": {
+				"ALL": "Every status",
+				"REGISTERED": "Registered",
+				"IN_PROGRESS": "In progress",
+				"PENDING_REVIEW": "Pending review",
+				"NEEDS_CHANGES": "Needs changes",
+				"APPROVED": "Approved",
+				"REJECTED": "Rejected",
+				"SUSPENDED": "Suspended"
+			},
+			"detail": {
+				"title": "Driver",
+				"comingSoon": "The Driver page is on its way.",
+				"backToQueue": "Back to Drivers"
+			}
 		},
 		"home": {
 			"title": "Home",
