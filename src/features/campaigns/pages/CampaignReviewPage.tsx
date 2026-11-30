@@ -44,7 +44,8 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 	return (
 		<CampaignStepLayout
 			campaign={campaign}
-			activeTabId={4}
+			step="review"
+			missing={missing}
 			description={t("campaigns.review.description")}
 		>
 			<CampaignReviewSummary campaign={campaign} />

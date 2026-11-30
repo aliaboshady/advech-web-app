@@ -29,7 +29,7 @@ export function CampaignTargetingPage({
 	return (
 		<CampaignStepLayout
 			campaign={campaign}
-			activeTabId={2}
+			step="targeting"
 			description={t("campaigns.targeting.description")}
 		>
 			<CampaignEditableRegion status={campaign.status}>
