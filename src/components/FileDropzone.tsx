@@ -35,6 +35,8 @@ type Props = {
 	maxSize?: number;
 	/** A failure to show inside the dropzone, e.g. a rejected or failed upload. */
 	error?: string;
+	/** Blocks choosing a file, for a read-only Campaign. */
+	disabled?: boolean;
 };
 
 function getMediaDimensions(file: File): Promise<Dimensions> {
@@ -148,6 +150,7 @@ export default function FileUploadDropzone({
 	resolution,
 	maxSize = 5 * 1024 * 1024, // 5Mb
 	error,
+	disabled = false,
 }: Props) {
 	const { t } = useTranslation();
 	const [rejection, setRejection] = useState("");
@@ -213,7 +216,7 @@ export default function FileUploadDropzone({
 		multiple: false,
 		maxSize,
 		accept: accept ?? (type === "all" ? allAcceptedTypes : acceptByType[type]),
-		disabled: isUploading,
+		disabled: isUploading || disabled,
 	});
 
 	const shownError = error || rejection;
@@ -230,6 +233,7 @@ export default function FileUploadDropzone({
 			className={cn(
 				"flex min-h-48 w-full flex-col items-center justify-center gap-3 rounded-lg border-2 p-6 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
 				STATE_STYLES[state],
+				disabled && "cursor-not-allowed opacity-60 hover:bg-background",
 			)}
 		>
 			<input {...getInputProps()} />

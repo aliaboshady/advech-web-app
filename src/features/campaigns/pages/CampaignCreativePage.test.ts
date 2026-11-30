@@ -122,6 +122,7 @@ describe("CampaignCreativePage", () => {
 		expect(html).toContain("campaigns.creative.back");
 		expect(html).toContain("campaigns.creative.saveAndContinue");
 		expect(html).not.toContain("campaigns.identity.readOnlyTitle");
+		expect(html).not.toContain('aria-disabled="true"');
 	});
 
 	it("keeps the action bar when a Campaign is returned for changes", () => {
@@ -140,6 +141,7 @@ describe("CampaignCreativePage", () => {
 		expect(html).toContain("campaigns.creative.hint");
 		expect(html).not.toContain("campaigns.creative.saveAndContinue");
 		expect(html).not.toContain("campaigns.creative.back");
+		expect(html).toContain('aria-disabled="true"');
 	});
 
 	it("shows upload progress in the panel while the Creative is saving", () => {

@@ -184,6 +184,7 @@ export function CreativeForm({
 					accept={CREATIVE_FILE_ACCEPT}
 					maxSize={CREATIVE_VIDEO_MAX_BYTES}
 					isUploading={isSaving}
+					disabled={!isEditable}
 					error={fileError}
 				/>
 			</FormPanel>
