@@ -22,24 +22,24 @@ type DriverQueueTableProps = {
 
 const DASH = "—";
 
-function present(value: string | null): string | null {
+function nonBlank(value: string | null): string | null {
 	const trimmed = value?.trim() ?? "";
 	return trimmed.length > 0 ? trimmed : null;
 }
 
 function displayText(value: string | null): string {
-	return present(value) ?? DASH;
+	return nonBlank(value) ?? DASH;
 }
 
 function fullName(driver: DriverSummary): string | null {
-	const parts = [present(driver.firstName), present(driver.lastName)].filter(
+	const parts = [nonBlank(driver.firstName), nonBlank(driver.lastName)].filter(
 		(part) => part !== null,
 	);
 	return parts.length > 0 ? parts.join(" ") : null;
 }
 
 function displayLocation(driver: DriverSummary): string {
-	const parts = [present(driver.governorate), present(driver.city)].filter(
+	const parts = [nonBlank(driver.governorate), nonBlank(driver.city)].filter(
 		(part) => part !== null,
 	);
 	return parts.length > 0 ? parts.join(", ") : DASH;

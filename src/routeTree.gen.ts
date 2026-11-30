@@ -17,6 +17,7 @@ import { Route as OnboardingOnboardingRouteImport } from './routes/_onboarding/o
 import { Route as PrivateIndexRouteImport } from './routes/_private/index'
 import { Route as PrivateAdminRouteRouteImport } from './routes/_private/admin/route'
 import { Route as PrivateAdminIndexRouteImport } from './routes/_private/admin/index'
+import { Route as PrivateAdminDriversRouteRouteImport } from './routes/_private/admin/drivers/route'
 import { Route as PrivateAdminInterestsRouteImport } from './routes/_private/admin/interests'
 import { Route as PrivateAdminInvitesRouteImport } from './routes/_private/admin/invites'
 import { Route as PrivateAdminObjectivesRouteImport } from './routes/_private/admin/objectives'
@@ -84,6 +85,12 @@ const PrivateAdminIndexRoute = PrivateAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PrivateAdminRouteRoute,
 } as any)
+const PrivateAdminDriversRouteRoute =
+  PrivateAdminDriversRouteRouteImport.update({
+    id: '/drivers',
+    path: '/drivers',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
 const PrivateAdminInterestsRoute = PrivateAdminInterestsRouteImport.update({
   id: '/interests',
   path: '/interests',
@@ -171,14 +178,14 @@ const PrivateAdminAdvertisersIdRoute =
   } as any)
 const PrivateAdminDriversIndexRoute =
   PrivateAdminDriversIndexRouteImport.update({
-    id: '/drivers/',
-    path: '/drivers/',
-    getParentRoute: () => PrivateAdminRouteRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => PrivateAdminDriversRouteRoute,
   } as any)
 const PrivateAdminDriversIdRoute = PrivateAdminDriversIdRouteImport.update({
-  id: '/drivers/$id',
-  path: '/drivers/$id',
-  getParentRoute: () => PrivateAdminRouteRoute,
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => PrivateAdminDriversRouteRoute,
 } as any)
 const PrivateAdminRolesIndexRoute = PrivateAdminRolesIndexRouteImport.update({
   id: '/',
@@ -248,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/design-system': typeof DesignSystemRoute
   '/admin': typeof PrivateAdminRouteRouteWithChildren
   '/onboarding': typeof OnboardingOnboardingRoute
+  '/admin/drivers': typeof PrivateAdminDriversRouteRouteWithChildren
   '/admin/roles': typeof PrivateAdminRolesRouteRouteWithChildren
   '/campaigns/$id': typeof PrivateCampaignsIdRouteRouteWithChildren
   '/admin/interests': typeof PrivateAdminInterestsRoute
@@ -322,6 +330,7 @@ export interface FileRoutesById {
   '/_private/admin': typeof PrivateAdminRouteRouteWithChildren
   '/_onboarding/onboarding': typeof OnboardingOnboardingRoute
   '/_private/': typeof PrivateIndexRoute
+  '/_private/admin/drivers': typeof PrivateAdminDriversRouteRouteWithChildren
   '/_private/admin/roles': typeof PrivateAdminRolesRouteRouteWithChildren
   '/_private/campaigns/$id': typeof PrivateCampaignsIdRouteRouteWithChildren
   '/_private/admin/interests': typeof PrivateAdminInterestsRoute
@@ -360,6 +369,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/admin'
     | '/onboarding'
+    | '/admin/drivers'
     | '/admin/roles'
     | '/campaigns/$id'
     | '/admin/interests'
@@ -433,6 +443,7 @@ export interface FileRouteTypes {
     | '/_private/admin'
     | '/_onboarding/onboarding'
     | '/_private/'
+    | '/_private/admin/drivers'
     | '/_private/admin/roles'
     | '/_private/campaigns/$id'
     | '/_private/admin/interests'
@@ -528,6 +539,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof PrivateAdminIndexRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
+    '/_private/admin/drivers': {
+      id: '/_private/admin/drivers'
+      path: '/drivers'
+      fullPath: '/admin/drivers'
+      preLoaderRoute: typeof PrivateAdminDriversRouteRouteImport
       parentRoute: typeof PrivateAdminRouteRoute
     }
     '/_private/admin/interests': {
@@ -644,17 +662,17 @@ declare module '@tanstack/react-router' {
     }
     '/_private/admin/drivers/': {
       id: '/_private/admin/drivers/'
-      path: '/drivers'
+      path: '/'
       fullPath: '/admin/drivers/'
       preLoaderRoute: typeof PrivateAdminDriversIndexRouteImport
-      parentRoute: typeof PrivateAdminRouteRoute
+      parentRoute: typeof PrivateAdminDriversRouteRoute
     }
     '/_private/admin/drivers/$id': {
       id: '/_private/admin/drivers/$id'
-      path: '/drivers/$id'
+      path: '/$id'
       fullPath: '/admin/drivers/$id'
       preLoaderRoute: typeof PrivateAdminDriversIdRouteImport
-      parentRoute: typeof PrivateAdminRouteRoute
+      parentRoute: typeof PrivateAdminDriversRouteRoute
     }
     '/_private/admin/roles/': {
       id: '/_private/admin/roles/'
@@ -748,6 +766,22 @@ const OnboardingRouteRouteWithChildren = OnboardingRouteRoute._addFileChildren(
   OnboardingRouteRouteChildren,
 )
 
+interface PrivateAdminDriversRouteRouteChildren {
+  PrivateAdminDriversIdRoute: typeof PrivateAdminDriversIdRoute
+  PrivateAdminDriversIndexRoute: typeof PrivateAdminDriversIndexRoute
+}
+
+const PrivateAdminDriversRouteRouteChildren: PrivateAdminDriversRouteRouteChildren =
+  {
+    PrivateAdminDriversIdRoute: PrivateAdminDriversIdRoute,
+    PrivateAdminDriversIndexRoute: PrivateAdminDriversIndexRoute,
+  }
+
+const PrivateAdminDriversRouteRouteWithChildren =
+  PrivateAdminDriversRouteRoute._addFileChildren(
+    PrivateAdminDriversRouteRouteChildren,
+  )
+
 interface PrivateAdminRolesRouteRouteChildren {
   PrivateAdminRolesIdRoute: typeof PrivateAdminRolesIdRoute
   PrivateAdminRolesNewRoute: typeof PrivateAdminRolesNewRoute
@@ -767,6 +801,7 @@ const PrivateAdminRolesRouteRouteWithChildren =
   )
 
 interface PrivateAdminRouteRouteChildren {
+  PrivateAdminDriversRouteRoute: typeof PrivateAdminDriversRouteRouteWithChildren
   PrivateAdminRolesRouteRoute: typeof PrivateAdminRolesRouteRouteWithChildren
   PrivateAdminInterestsRoute: typeof PrivateAdminInterestsRoute
   PrivateAdminInvitesRoute: typeof PrivateAdminInvitesRoute
@@ -775,12 +810,11 @@ interface PrivateAdminRouteRouteChildren {
   PrivateAdminVenueTypesRoute: typeof PrivateAdminVenueTypesRoute
   PrivateAdminIndexRoute: typeof PrivateAdminIndexRoute
   PrivateAdminAdvertisersIdRoute: typeof PrivateAdminAdvertisersIdRoute
-  PrivateAdminDriversIdRoute: typeof PrivateAdminDriversIdRoute
   PrivateAdminAdvertisersIndexRoute: typeof PrivateAdminAdvertisersIndexRoute
-  PrivateAdminDriversIndexRoute: typeof PrivateAdminDriversIndexRoute
 }
 
 const PrivateAdminRouteRouteChildren: PrivateAdminRouteRouteChildren = {
+  PrivateAdminDriversRouteRoute: PrivateAdminDriversRouteRouteWithChildren,
   PrivateAdminRolesRouteRoute: PrivateAdminRolesRouteRouteWithChildren,
   PrivateAdminInterestsRoute: PrivateAdminInterestsRoute,
   PrivateAdminInvitesRoute: PrivateAdminInvitesRoute,
@@ -789,9 +823,7 @@ const PrivateAdminRouteRouteChildren: PrivateAdminRouteRouteChildren = {
   PrivateAdminVenueTypesRoute: PrivateAdminVenueTypesRoute,
   PrivateAdminIndexRoute: PrivateAdminIndexRoute,
   PrivateAdminAdvertisersIdRoute: PrivateAdminAdvertisersIdRoute,
-  PrivateAdminDriversIdRoute: PrivateAdminDriversIdRoute,
   PrivateAdminAdvertisersIndexRoute: PrivateAdminAdvertisersIndexRoute,
-  PrivateAdminDriversIndexRoute: PrivateAdminDriversIndexRoute,
 }
 
 const PrivateAdminRouteRouteWithChildren =
