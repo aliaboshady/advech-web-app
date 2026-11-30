@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { listZones } from "@/features/zones/api/list-zones";
 import { ZoneLibraryPage } from "@/features/zones/pages/ZoneLibraryPage";
 
@@ -15,5 +15,12 @@ export const Route = createFileRoute("/_private/zones/")({
 
 function RouteComponent() {
 	const { zones, zonesError } = Route.useRouteContext();
-	return <ZoneLibraryPage zones={zones} loadError={zonesError} />;
+	const router = useRouter();
+	return (
+		<ZoneLibraryPage
+			zones={zones}
+			loadError={zonesError}
+			reload={() => router.invalidate()}
+		/>
+	);
 }

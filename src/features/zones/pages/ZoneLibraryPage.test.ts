@@ -10,6 +10,11 @@ vi.mock("react-i18next", () => ({
 	}),
 }));
 
+// A static render never opens the row menu, so the delete flow stays closed.
+vi.mock("../components/DeleteZoneDialog", () => ({
+	DeleteZoneDialog: () => null,
+}));
+
 const { ZoneLibraryPage } = await import("./ZoneLibraryPage");
 
 const cairoTower: Zone = {
@@ -89,7 +94,11 @@ function renderPage(props: {
 	loadError?: { code: string; message: string } | null;
 }): string {
 	return renderToStaticMarkup(
-		createElement(ZoneLibraryPage, { loadError: null, ...props }),
+		createElement(ZoneLibraryPage, {
+			loadError: null,
+			reload: () => {},
+			...props,
+		}),
 	);
 }
 

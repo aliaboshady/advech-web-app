@@ -1,4 +1,4 @@
-import { SearchIcon } from "lucide-react";
+import { SearchIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import TextInput from "@/components/inputs/TextInput";
@@ -6,11 +6,16 @@ import { LoadErrorState } from "@/components/LoadErrorState";
 import NoDataFound from "@/components/NoDataFound";
 import { PageLayout } from "@/components/PageLayout";
 import DataTable, { Column } from "@/components/Table/DataTable";
+import { DropdownAction } from "@/components/Table/DropdownActions";
 import { TableCard, TableCardToolbar } from "@/components/TableCard";
 import { Badge } from "@/components/ui/badge";
 import { isNotApproved } from "@/features/onboarding/onboarding-errors";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { ErrorResponse } from "@/types";
+import {
+	DeleteZoneDialog,
+	DeleteZoneDialogProps,
+} from "../components/DeleteZoneDialog";
 import { Zone } from "../types";
 import {
 	formatZoneRadius,
@@ -23,6 +28,8 @@ type Props = {
 	zones: Zone[];
 	/** Why the library could not be loaded, if it could not. */
 	loadError: ErrorResponse | null;
+	/** Loads the library again, e.g. after a Zone turned out to be gone already. */
+	reload: () => void;
 };
 
 function formatUpdatedAt(updatedAt: string, language: string): string {
@@ -36,10 +43,27 @@ function formatUpdatedAt(updatedAt: string, language: string): string {
 }
 
 /** The Advertiser's Zone library: every Zone they own, searchable by name. */
-export function ZoneLibraryPage({ zones, loadError }: Props) {
+export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 	const { t, i18n } = useTranslation();
 	const [search, setSearch] = useState("");
-	const visibleZones = zonesMatchingName(zones, search);
+	const [deletedIds, setDeletedIds] = useState<ReadonlySet<string>>(new Set());
+	const remainingZones = zones.filter((zone) => !deletedIds.has(zone.id));
+	const visibleZones = zonesMatchingName(remainingZones, search);
+
+	const deleteProps: Omit<DeleteZoneDialogProps, "open" | "setOpen" | "item"> =
+		{
+			onDeleted: (zone) =>
+				setDeletedIds((previous) => new Set(previous).add(zone.id)),
+			onNotFound: reload,
+		};
+	const rowActions: DropdownAction<Zone>[] = [
+		{
+			label: t("common.delete"),
+			icon: <TrashIcon className="text-destructive" />,
+			dialog: DeleteZoneDialog,
+			props: deleteProps,
+		},
+	];
 
 	const columns: Column[] = [
 		{
@@ -110,8 +134,9 @@ export function ZoneLibraryPage({ zones, loadError }: Props) {
 				className="rounded-none border-0"
 				items={visibleZones}
 				columns={columns}
+				dropdownActions={rowActions}
 				emptyState={
-					zones.length === 0 ? (
+					remainingZones.length === 0 ? (
 						<NoDataFound
 							title={t("zones.library.empty.title")}
 							description={t("zones.library.empty.description")}

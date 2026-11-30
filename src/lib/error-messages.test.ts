@@ -210,6 +210,28 @@ describe("resolveErrorMessage", () => {
 		expect(resolveErrorMessage(error, "ar")).toBe(arabic);
 	});
 
+	it.each([
+		[
+			"ZONE_NOT_FOUND",
+			"That Zone no longer exists",
+			"هذه المنطقة لم تعد موجودة",
+		],
+		[
+			"ZONE_UPDATE_EMPTY",
+			"Change the Zone's name or shape before saving",
+			"غيّر اسم المنطقة أو شكلها قبل الحفظ",
+		],
+		[
+			"ZONE_IN_USE",
+			"This Zone is still targeted by a Campaign, so it cannot be deleted",
+			"لا تزال حملة تستهدف هذه المنطقة، لذلك لا يمكن حذفها",
+		],
+	])("maps the Zone refusal %s in en and ar", (code, english, arabic) => {
+		const error = { code, message: "from the server" };
+		expect(resolveErrorMessage(error, "en")).toBe(english);
+		expect(resolveErrorMessage(error, "ar")).toBe(arabic);
+	});
+
 	it("maps a taken Role name and a missing Role to their messages", () => {
 		expect(
 			resolveErrorMessage(
