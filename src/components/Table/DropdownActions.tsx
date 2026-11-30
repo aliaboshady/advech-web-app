@@ -30,6 +30,8 @@ export type DropdownAction<T = any> = {
 	onAction?: (item: T) => void;
 	dialog?: React.ComponentType<any>;
 	isDisabled?: boolean | ((item: T) => boolean);
+	/** Leaves the action out of this item's menu entirely. */
+	isHidden?: (item: T) => boolean;
 	props?: Omit<DropdownActionDialogProps<any>, "open" | "setOpen" | "item"> &
 		Record<string, any>;
 };
@@ -105,6 +107,9 @@ export default function DropdownActions({
 				<DropdownMenuContent className="w-max min-w-(--radix-dropdown-menu-trigger-width) border-border bg-popover text-popover-foreground">
 					<DropdownMenuRadioGroup>
 						{extractedActions.map((setting, settingIndex) => {
+							if (setting.isHidden?.(item)) {
+								return null;
+							}
 							const isDisabled =
 								typeof setting.isDisabled === "function"
 									? setting.isDisabled(item)

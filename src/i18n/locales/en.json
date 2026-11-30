@@ -249,6 +249,15 @@
 			"create": "Create campaign",
 			"search": "Search campaigns"
 		},
+		"lifecycle": {
+			"delete": {
+				"menuLabel": "Delete draft",
+				"title": "Delete this draft?",
+				"description": "\"{{name}}\" and its Creative will be deleted permanently. This cannot be undone.",
+				"confirm": "Delete draft",
+				"success": "Draft deleted"
+			}
+		},
 		"new": {
 			"title": "New Campaign",
 			"description": "Start with the basics. You can fill in the rest step by step.",
@@ -329,7 +338,7 @@
 		"lookupDayOutOfRange": "Choose a day from Monday to Sunday.",
 		"CAMPAIGN_NOT_FOUND": "Campaign not found",
 		"CAMPAIGN_NOT_EDITABLE": "A Campaign can only be changed while it is a draft or has been returned for changes",
-		"CAMPAIGN_NOT_DELETABLE": "Only a draft Campaign can be deleted; archive it instead",
+		"CAMPAIGN_NOT_DELETABLE": "This Campaign is no longer a draft, so it cannot be deleted",
 		"OBJECTIVE_NOT_AVAILABLE": "That Objective is not available",
 		"FLIGHT_DATES_INVALID": "The Flight must end on or after it starts",
 		"TIME_ZONE_NOT_AVAILABLE": "That time zone is not available",
