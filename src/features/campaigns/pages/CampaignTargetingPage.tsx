@@ -34,6 +34,8 @@ export function CampaignTargetingPage({
 		>
 			<CampaignEditableRegion status={campaign.status}>
 				<TargetingForm
+					// Another Campaign's Targeting is the same route: start over.
+					key={campaign.id}
 					campaign={campaign}
 					timeZones={timeZones}
 					schedulePresets={schedulePresets}

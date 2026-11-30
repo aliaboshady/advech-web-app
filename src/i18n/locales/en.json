@@ -195,7 +195,13 @@
 			"radiusFor": "Radius for {{place}}",
 			"removePoint": "Remove {{place}}",
 			"meters": "m",
-			"saveZones": "Save Zones ({{count}})"
+			"saveZones": "Save Zones ({{count}})",
+			"manageZones": {
+				"trigger": "Manage Zones",
+				"rename": "Rename",
+				"renameTitle": "Rename {{name}}",
+				"library": "Open the Zone library"
+			}
 		},
 		"creative": {
 			"saveAndContinue": "Save and continue",

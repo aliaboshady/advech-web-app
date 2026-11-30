@@ -1,9 +1,11 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Dropdown from "@/components/inputs/Dropdown";
 import { Button } from "@/components/ui/button";
 import { createZone } from "@/features/zones/api/create-zone";
 import { PointZoneMap } from "@/features/zones/components/PointZoneMap";
+import { ZoneManageMenu } from "@/features/zones/components/ZoneManageMenu";
 import {
 	DraftPoint,
 	removeDraftPoint,
@@ -12,15 +14,12 @@ import {
 import { CreatePointZonePayload, Zone } from "@/features/zones/types";
 import useRequest from "@/hooks/useRequest";
 import { BackendResponse } from "@/types";
+import { ZoneOption } from "../../targeting-zones";
 import { idsWithoutContradiction, optionsForSide } from "../../zone-role";
 import { FormField } from "./FormField";
 
-export type ZoneOption = {
-	id: string;
-	name: string;
-};
-
 type Props = {
+	campaignId: string;
 	zones: ZoneOption[];
 	inclusionZoneIds: string[];
 	exclusionZoneIds: string[];
@@ -30,13 +29,17 @@ type Props = {
 	onInclusionChange: (zoneIds: string[]) => void;
 	onExclusionChange: (zoneIds: string[]) => void;
 	onZoneCreated: (zone: ZoneOption) => void;
+	onZoneRenamed: (zone: ZoneOption) => void;
+	onZoneDeleted: (zone: ZoneOption) => void;
 };
 
 /**
- * Inclusion and exclusion pickers, plus a map whose dropped points are saved
- * as Point Zones. Renders grid children for a FormSectionCard.
+ * Inclusion and exclusion pickers, actions on the saved Zones, plus a map whose
+ * dropped points are saved as Point Zones. Renders grid children for a
+ * FormSectionCard.
  */
 export function ZoneFields({
+	campaignId,
 	zones,
 	inclusionZoneIds,
 	exclusionZoneIds,
@@ -46,6 +49,8 @@ export function ZoneFields({
 	onInclusionChange,
 	onExclusionChange,
 	onZoneCreated,
+	onZoneRenamed,
+	onZoneDeleted,
 }: Props) {
 	const { t } = useTranslation();
 	const [points, setPoints] = useState<DraftPoint[]>([]);
@@ -95,6 +100,22 @@ export function ZoneFields({
 					onExclusionChange(idsWithoutContradiction(zoneIds, inclusionZoneIds));
 				}}
 			/>
+			{readOnly ? null : (
+				<div className="flex flex-wrap items-center gap-stack @md/formSection:col-span-2">
+					<ZoneManageMenu
+						zones={zones}
+						currentCampaignId={campaignId}
+						onRenamed={onZoneRenamed}
+						onRemoved={onZoneDeleted}
+					/>
+					<Link
+						to="/zones"
+						className="text-body-md underline underline-offset-4 hover:text-muted-foreground"
+					>
+						{t("campaigns.targeting.manageZones.library")}
+					</Link>
+				</div>
+			)}
 			{readOnly ? null : (
 				<div className="flex flex-col gap-stack rounded-lg border border-border bg-background p-4 @md/formSection:col-span-2">
 					<div className="flex flex-col gap-1">

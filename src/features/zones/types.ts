@@ -26,6 +26,9 @@ export type Zone = {
 	updatedAt: string;
 };
 
+/** Just enough of a Zone to name it and act on it. */
+export type ZoneRef = Pick<Zone, "id" | "name">;
+
 export type CreatePointZonePayload = {
 	name: string;
 	geometry: PointZoneGeometry;

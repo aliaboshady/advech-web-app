@@ -4,7 +4,6 @@ import { TrashIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import * as yup from "yup";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
 import { FormSectionCard } from "@/components/FormSectionCard";
 import { PageLayout } from "@/components/PageLayout";
@@ -19,18 +18,12 @@ import {
 	validateZoneName,
 	type ZoneDraftShape,
 } from "../zone-edit";
+import { zoneNameSchema } from "../zone-name-schema";
 import { DeleteZoneDialog } from "./DeleteZoneDialog";
 import { LeaveUnsavedGuard } from "./LeaveUnsavedGuard";
 import { PointZoneEditMap } from "./PointZoneEditMap";
 import { RadiusMetersInput } from "./RadiusMetersInput";
 import { ZoneShapeMap } from "./ZoneShapeMap";
-
-const validationSchema = yup.object({
-	name: yup.string().test("zone-name", (value, context) => {
-		const message = validateZoneName(value ?? "");
-		return message ? context.createError({ message }) : true;
-	}),
-});
 
 type Props = {
 	/** The Zone as loaded; saving replaces it on screen. */
@@ -52,7 +45,7 @@ export function ZoneEditor({ zone }: Props) {
 
 	const formik = useFormik({
 		initialValues: toZoneEditDraft(zone),
-		validationSchema,
+		validationSchema: zoneNameSchema,
 		onSubmit: async (values) => {
 			const changes = toUpdateZonePayload(saved, values);
 			if (!changes) {

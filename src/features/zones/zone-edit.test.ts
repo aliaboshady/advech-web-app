@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Zone } from "./types";
 import {
+	toRenameZonePayload,
 	toUpdateZonePayload,
 	toZoneEditDraft,
 	validateZoneName,
@@ -210,5 +211,17 @@ describe("zoneBounds", () => {
 		expect(bounds.south).toBeCloseTo(-0.01, 5);
 		expect(bounds.east).toBeCloseTo(31.01, 5);
 		expect(bounds.west).toBeCloseTo(30.99, 5);
+	});
+});
+
+describe("toRenameZonePayload", () => {
+	it("sends only the trimmed new name", () => {
+		expect(toRenameZonePayload("Cairo Tower", "  Zamalek  ")).toEqual({
+			name: "Zamalek",
+		});
+	});
+
+	it("is null when the name did not change, even with extra spaces", () => {
+		expect(toRenameZonePayload("Cairo Tower", " Cairo Tower ")).toBeNull();
 	});
 });
