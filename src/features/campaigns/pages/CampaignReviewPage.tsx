@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormSectionCard } from "@/components/FormSectionCard";
-import { Button } from "@/components/ui/button";
 import { CampaignReviewSummary } from "../components/CampaignReviewSummary";
 import { CampaignStepLayout } from "../components/CampaignStepLayout";
+import { SubmitCampaignAction } from "../components/SubmitCampaignAction";
+import { WithdrawCampaignAction } from "../components/WithdrawCampaignAction";
+import { offersMove } from "../lifecycle-moves";
 import {
 	buildCampaignReviewGaps,
 	type CampaignWizardStep,
@@ -17,11 +19,27 @@ type Props = {
 	campaign: Campaign;
 };
 
+/** Gaps a refused Submission reported, for the Campaign as it was then loaded. */
+type RefusedSubmission = {
+	campaign: Campaign;
+	missing: readonly string[];
+};
+
 export function CampaignReviewPage({ id, campaign }: Props) {
 	const { t } = useTranslation();
+	const [refusedGaps, setRefusedGaps] = useState<RefusedSubmission | null>(
+		null,
+	);
+	// A refused Submission's gaps stand in for Completeness until the route
+	// loads the Campaign again (a new object).
+	const missing =
+		refusedGaps?.campaign === campaign
+			? refusedGaps.missing
+			: campaign.completeness.missing;
 	const gaps = buildCampaignReviewGaps({
 		campaignId: id,
-		missing: campaign.completeness.missing,
+		status: campaign.status,
+		missing,
 	});
 	return (
 		<CampaignStepLayout
@@ -41,21 +59,26 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 					</ul>
 				</FormSectionCard>
 			) : null}
-			<div className="flex flex-col items-end gap-2">
-				<Button
-					type="button"
-					disabled={gaps.submit.isDisabled}
-					aria-describedby="campaign-review-submit-note"
-				>
-					{t("campaigns.review.submit")}
-				</Button>
-				<p
-					id="campaign-review-submit-note"
-					className="text-body-md text-muted-foreground"
-				>
-					{t("campaigns.review.submitUnavailable")}
-				</p>
-			</div>
+			{offersMove(campaign.status, "submit") ? (
+				<SubmitCampaignAction
+					campaignId={id}
+					state={gaps.submit}
+					onRefusedWithGaps={(refusedMissing) =>
+						setRefusedGaps({ campaign, missing: refusedMissing })
+					}
+				/>
+			) : null}
+			{gaps.submit.isDisabled && gaps.submit.reason === "notEditable" ? (
+				<div className="flex flex-col items-end gap-2">
+					{offersMove(campaign.status, "withdraw") ? (
+						<WithdrawCampaignAction campaign={campaign} />
+					) : null}
+					{/* No Submit button here, so say why it is absent. */}
+					<p className="text-body-md text-muted-foreground">
+						{t("campaigns.review.submitDisabled.notEditable")}
+					</p>
+				</div>
+			) : null}
 		</CampaignStepLayout>
 	);
 }

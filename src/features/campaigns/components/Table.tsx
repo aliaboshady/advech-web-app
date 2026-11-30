@@ -1,12 +1,12 @@
-import { PencilLineIcon, TrashIcon } from "lucide-react";
+import { PencilLineIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import ConfirmationDialog from "@/components/Dialogs/ConfirmationDialog";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import DataTable, { Column } from "@/components/Table/DataTable";
 import { DropdownAction } from "@/components/Table/DropdownActions";
 import { BackendResponse, SortType } from "@/types";
 import { formatMoney } from "../format-money";
 import { Campaign } from "../types";
+import { useCampaignListMoves } from "../use-campaign-list-moves";
 
 type Props = {
 	data?: BackendResponse<Campaign[]>;
@@ -19,6 +19,8 @@ type Props = {
 	sortType?: SortType;
 	setSortType?: (val: SortType) => void;
 	loading?: boolean;
+	/** Reloads the current page after a lifecycle move or a stale refusal. */
+	reload?: () => void;
 };
 
 const Table = ({
@@ -32,8 +34,10 @@ const Table = ({
 	sortType,
 	setSortType,
 	loading,
+	reload = () => {},
 }: Props) => {
 	const { t, i18n } = useTranslation();
+	const lifecycleMoves = useCampaignListMoves(reload);
 	const items = data?.data ?? [];
 
 	const columns: Column[] = [
@@ -73,14 +77,7 @@ const Table = ({
 			icon: <PencilLineIcon className="text-muted-foreground" />,
 			href: (campaign?: Campaign) => `/campaigns/${campaign?.id}/identity`,
 		},
-		{
-			label: t("common.delete"),
-			icon: <TrashIcon className="text-destructive" />,
-			dialog: ConfirmationDialog,
-			props: {
-				onAction: async () => {},
-			},
-		},
+		...lifecycleMoves,
 	];
 
 	return (

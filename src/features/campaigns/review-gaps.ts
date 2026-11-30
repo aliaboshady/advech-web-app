@@ -1,9 +1,13 @@
+import { offersMove } from "./lifecycle-moves";
+import type { CampaignStatus } from "./types";
+
 export type CampaignWizardStep = "identity" | "targeting" | "creative";
 
 export type MissingLabelKey =
 	| "campaigns.review.missing.name"
 	| "campaigns.review.missing.objective"
 	| "campaigns.review.missing.flight"
+	| "campaigns.review.missing.flightStartInPast"
 	| "campaigns.review.missing.totalBudget"
 	| "campaigns.review.missing.timeZone"
 	| "campaigns.review.missing.dayparting"
@@ -18,11 +22,16 @@ export type MissingRequirementItem = {
 	href: string | null;
 };
 
+/** Why Submit is off: the status does not allow it, or gaps remain. */
+export type SubmitDisabledReason = "notEditable" | "hasGaps";
+
+export type SubmitState =
+	| { readonly isDisabled: false }
+	| { readonly isDisabled: true; readonly reason: SubmitDisabledReason };
+
 export type CampaignReviewGaps = {
 	missing: MissingRequirementItem[];
-	submit: {
-		readonly isDisabled: true;
-	};
+	submit: SubmitState;
 };
 
 type Requirement = {
@@ -37,6 +46,11 @@ const REQUIREMENTS: Record<string, Requirement> = {
 		labelKey: "campaigns.review.missing.objective",
 	},
 	flight: { step: "identity", labelKey: "campaigns.review.missing.flight" },
+	// Only a refused Submission reports this; Completeness never does.
+	flightStartInPast: {
+		step: "identity",
+		labelKey: "campaigns.review.missing.flightStartInPast",
+	},
 	totalBudget: {
 		step: "identity",
 		labelKey: "campaigns.review.missing.totalBudget",
@@ -62,17 +76,35 @@ const REQUIREMENTS: Record<string, Requirement> = {
 
 type BuildCampaignReviewGapsInput = {
 	campaignId: string;
+	status: CampaignStatus;
+	/** Completeness gaps, or the gaps a refused Submission reported. */
 	missing: readonly string[];
 };
 
-/** Maps Completeness gaps to the wizard step that fills each one. Submit stays off. */
+/**
+ * Maps gaps to the wizard step that fills each one, and works out whether
+ * Submit is on: only for a submittable status with no gaps left.
+ */
 export function buildCampaignReviewGaps(
 	input: BuildCampaignReviewGapsInput,
 ): CampaignReviewGaps {
 	return {
 		missing: input.missing.map((code) => toMissingItem(input.campaignId, code)),
-		submit: { isDisabled: true },
+		submit: submitState(input.status, input.missing),
 	};
+}
+
+function submitState(
+	status: CampaignStatus,
+	missing: readonly string[],
+): SubmitState {
+	if (!offersMove(status, "submit")) {
+		return { isDisabled: true, reason: "notEditable" };
+	}
+	if (missing.length > 0) {
+		return { isDisabled: true, reason: "hasGaps" };
+	}
+	return { isDisabled: false };
 }
 
 function toMissingItem(

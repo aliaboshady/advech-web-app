@@ -211,7 +211,13 @@
 		"review": {
 			"missingTitle": "Still missing",
 			"submit": "Submit",
-			"submitUnavailable": "Submission is not available yet.",
+			"submitting": "Submitting…",
+			"submitted": "Campaign submitted for review",
+			"withdraw": "Withdraw",
+			"submitDisabled": {
+				"hasGaps": "Fill in what is still missing before you submit.",
+				"notEditable": "Only a draft or a Campaign returned for changes can be submitted."
+			},
 			"file": "File",
 			"dimensions": "Dimensions",
 			"length": "Length",
@@ -224,6 +230,7 @@
 				"name": "Add a Campaign name",
 				"objective": "Choose an Objective",
 				"flight": "Set the Flight",
+				"flightStartInPast": "Move the Flight start to today or later",
 				"totalBudget": "Set the total Budget",
 				"timeZone": "Choose a time zone",
 				"dayparting": "Set the Dayparting",
@@ -248,6 +255,30 @@
 			"description": "Create, edit and track your Campaigns.",
 			"create": "Create campaign",
 			"search": "Search campaigns"
+		},
+		"lifecycle": {
+			"statusNow": "Its status is now {{status}}.",
+			"withdraw": {
+				"menuLabel": "Withdraw from review",
+				"title": "Withdraw this Campaign from review?",
+				"description": "\"{{name}}\" will leave the review queue and return to draft. You can then edit it and submit it again.",
+				"confirm": "Withdraw",
+				"success": "Campaign withdrawn and back to draft"
+			},
+			"archive": {
+				"menuLabel": "Archive",
+				"title": "Archive this Campaign?",
+				"description": "\"{{name}}\" will leave your campaigns list. You can still find it by filtering for Archived. Archiving cannot be undone.",
+				"confirm": "Archive",
+				"success": "Campaign archived"
+			},
+			"delete": {
+				"menuLabel": "Delete draft",
+				"title": "Delete this draft?",
+				"description": "\"{{name}}\" and its Creative will be deleted permanently. This cannot be undone.",
+				"confirm": "Delete draft",
+				"success": "Draft deleted"
+			}
 		},
 		"new": {
 			"title": "New Campaign",
@@ -329,7 +360,11 @@
 		"lookupDayOutOfRange": "Choose a day from Monday to Sunday.",
 		"CAMPAIGN_NOT_FOUND": "Campaign not found",
 		"CAMPAIGN_NOT_EDITABLE": "A Campaign can only be changed while it is a draft or has been returned for changes",
-		"CAMPAIGN_NOT_DELETABLE": "Only a draft Campaign can be deleted; archive it instead",
+		"CAMPAIGN_NOT_DELETABLE": "This Campaign is no longer a draft, so it cannot be deleted",
+		"CAMPAIGN_NOT_SUBMITTABLE": "This Campaign can no longer be submitted because its status changed",
+		"CAMPAIGN_INCOMPLETE": "This Campaign still has gaps to fill before it can be submitted",
+		"CAMPAIGN_NOT_ARCHIVABLE": "This Campaign cannot be archived: drafts are deleted instead, and archived Campaigns stay archived",
+		"CAMPAIGN_NOT_WITHDRAWABLE": "This Campaign is no longer pending review, so it cannot be withdrawn",
 		"OBJECTIVE_NOT_AVAILABLE": "That Objective is not available",
 		"FLIGHT_DATES_INVALID": "The Flight must end on or after it starts",
 		"TIME_ZONE_NOT_AVAILABLE": "That time zone is not available",

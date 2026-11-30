@@ -177,6 +177,39 @@ describe("resolveErrorMessage", () => {
 		expect(resolveErrorMessage(error, "ar")).toBe(arabic);
 	});
 
+	it.each([
+		[
+			"CAMPAIGN_NOT_DELETABLE",
+			"This Campaign is no longer a draft, so it cannot be deleted",
+			"لم تعد هذه الحملة مسودة، لذلك لا يمكن حذفها",
+		],
+		["CAMPAIGN_NOT_FOUND", "Campaign not found", "الحملة غير موجودة"],
+		[
+			"CAMPAIGN_NOT_SUBMITTABLE",
+			"This Campaign can no longer be submitted because its status changed",
+			"لم يعد من الممكن تقديم هذه الحملة للمراجعة لأن حالتها تغيّرت",
+		],
+		[
+			"CAMPAIGN_INCOMPLETE",
+			"This Campaign still has gaps to fill before it can be submitted",
+			"لا تزال في هذه الحملة نواقص يجب إكمالها قبل تقديمها للمراجعة",
+		],
+		[
+			"CAMPAIGN_NOT_ARCHIVABLE",
+			"This Campaign cannot be archived: drafts are deleted instead, and archived Campaigns stay archived",
+			"لا يمكن أرشفة هذه الحملة: المسودات تُحذف بدلًا من ذلك، والحملات المؤرشفة تبقى مؤرشفة",
+		],
+		[
+			"CAMPAIGN_NOT_WITHDRAWABLE",
+			"This Campaign is no longer pending review, so it cannot be withdrawn",
+			"لم تعد هذه الحملة قيد المراجعة، لذلك لا يمكن سحبها",
+		],
+	])("maps the Campaign lifecycle refusal %s in en and ar", (code, english, arabic) => {
+		const error = { code, message: "from the server" };
+		expect(resolveErrorMessage(error, "en")).toBe(english);
+		expect(resolveErrorMessage(error, "ar")).toBe(arabic);
+	});
+
 	it("maps a taken Role name and a missing Role to their messages", () => {
 		expect(
 			resolveErrorMessage(

@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Campaign } from "../types";
+import type { Campaign, CampaignStatus } from "../types";
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
@@ -14,6 +14,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("@tanstack/react-router", () => ({
 	useRouter: () => ({
 		navigate: () => Promise.resolve(),
+		invalidate: () => Promise.resolve(),
 	}),
 	Link: ({
 		to,
@@ -36,12 +37,26 @@ vi.mock("@tanstack/react-router", () => ({
 		),
 }));
 
+// A static render never sends the Submission.
+vi.mock("@/hooks/useRequest", () => ({
+	default: () => ({ request: () => Promise.resolve({}) }),
+}));
+vi.mock("../api/submit-campaign", () => ({
+	submitCampaign: () => Promise.resolve({}),
+}));
+vi.mock("../api/withdraw-campaign", () => ({
+	withdrawCampaign: () => Promise.resolve({}),
+}));
+
 const { CampaignReviewPage } = await import("./CampaignReviewPage");
 
-function campaignWith(missing: string[]): Campaign {
+function campaignWith(
+	missing: string[],
+	status: CampaignStatus = "DRAFT",
+): Campaign {
 	return {
 		id: "camp-1",
-		status: "DRAFT",
+		status,
 		name: "Ramadan brand push",
 		objective: { id: "awareness", name: "Awareness" },
 		flight: { startDate: "2026-10-01", endDate: "2026-10-31" },
@@ -114,16 +129,99 @@ describe("CampaignReviewPage", () => {
 		expect(html).not.toContain('href="/campaigns/camp-1/notARequirement"');
 	});
 
-	it("renders a disabled submit with a note when nothing is missing", () => {
-		const html = renderToStaticMarkup(
-			createElement(CampaignReviewPage, {
-				id: "camp-1",
-				campaign: campaignWith([]),
-			}),
-		);
-		expect(html).toContain("disabled");
-		expect(html).toContain("campaigns.review.submit");
-		expect(html).toContain("campaigns.review.submitUnavailable");
+	it("enables Submit with no note for an editable Campaign with no gaps", () => {
+		const html = renderPage(campaignWith([]));
+		const button = submitButton(html);
+		expect(button).not.toMatch(DISABLED);
+		expect(button).not.toContain("aria-describedby");
+		expect(html).not.toContain("campaigns.review.submitDisabled");
 		expect(html).not.toContain("campaigns.review.missingTitle");
 	});
+
+	it("disables Submit and says gaps remain while Completeness lists any", () => {
+		const html = renderPage(campaignWith(["flight"]));
+		const button = submitButton(html);
+		expect(button).toMatch(DISABLED);
+		const noteId = describedBy(button);
+		expect(noteText(html, noteId)).toBe(
+			"campaigns.review.submitDisabled.hasGaps",
+		);
+	});
+
+	it.each([
+		["DRAFT", "submit"],
+		["NEEDS_CHANGES", "submit"],
+		["PENDING_REVIEW", "withdraw"],
+		["APPROVED", null],
+		["SCHEDULED", null],
+		["LIVE", null],
+		["COMPLETED", null],
+		["REJECTED", null],
+		["PAUSED", null],
+		["ARCHIVED", null],
+	] as const)("for a %s Campaign offers %s as its lifecycle button", (status, button) => {
+		const html = renderPage(campaignWith([], status));
+		expect(html.includes(SUBMIT_BUTTON_TEXT)).toBe(button === "submit");
+		expect(html.includes(WITHDRAW_BUTTON_TEXT)).toBe(button === "withdraw");
+	});
+
+	it.each([
+		"PENDING_REVIEW",
+		"APPROVED",
+		"LIVE",
+		"ARCHIVED",
+	] as const)("says why a %s Campaign cannot be submitted", (status) => {
+		const html = renderPage(campaignWith([], status));
+		expect(html).toContain("campaigns.review.submitDisabled.notEditable");
+	});
+
+	it("does not show the not-editable note for an editable Campaign", () => {
+		for (const status of ["DRAFT", "NEEDS_CHANGES"] as const) {
+			expect(renderPage(campaignWith([], status))).not.toContain(
+				"campaigns.review.submitDisabled.notEditable",
+			);
+		}
+	});
+
+	it("no longer says Submission is unavailable", () => {
+		for (const campaign of [
+			campaignWith([]),
+			campaignWith(["flight"]),
+			campaignWith([], "LIVE"),
+		]) {
+			expect(renderPage(campaign)).not.toContain(
+				"campaigns.review.submitUnavailable",
+			);
+		}
+	});
 });
+
+const DISABLED = /\sdisabled=""/;
+const SUBMIT_BUTTON_TEXT = ">campaigns.review.submit</button>";
+const WITHDRAW_BUTTON_TEXT = ">campaigns.review.withdraw</button>";
+
+function renderPage(campaign: Campaign): string {
+	return renderToStaticMarkup(
+		createElement(CampaignReviewPage, { id: campaign.id, campaign }),
+	);
+}
+
+function submitButton(html: string): string {
+	const match = html.match(/<button[^>]*>campaigns\.review\.submit<\/button>/);
+	if (!match) {
+		throw new Error("No Submit button rendered");
+	}
+	return match[0];
+}
+
+function describedBy(button: string): string {
+	const match = button.match(/aria-describedby="([^"]+)"/);
+	if (!match) {
+		throw new Error("Submit is not linked to a note");
+	}
+	return match[1];
+}
+
+function noteText(html: string, id: string): string | undefined {
+	return html.match(new RegExp(`id="${id}"[^>]*>([^<]*)<`))?.[1];
+}
