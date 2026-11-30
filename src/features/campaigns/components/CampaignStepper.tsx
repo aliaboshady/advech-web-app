@@ -12,8 +12,7 @@ type Props = {
 
 const CIRCLE_CLASSES = {
 	done: "border-success bg-success text-success-foreground",
-	current:
-		"border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--background))] text-foreground",
+	current: "border-primary bg-primary/10 text-foreground",
 	"has-gaps": "border-warning bg-warning-soft text-warning-soft-foreground",
 	locked:
 		"border-dashed border-muted-foreground bg-background text-muted-foreground",
@@ -29,17 +28,20 @@ export function CampaignStepper({ steps, campaignId }: Props) {
 				{steps.map(({ step, state }, index) => {
 					const content = (
 						<>
-							<span
-								className={cn(
-									"flex size-10 items-center justify-center rounded-full border-2 text-body-md font-semibold",
-									CIRCLE_CLASSES[state],
-								)}
-							>
-								{state === "done" ? (
-									<CheckIcon aria-hidden="true" className="size-5" />
-								) : (
-									index + 1
-								)}
+							{/* Opaque backing, so the connector does not show through a tint. */}
+							<span className="rounded-full bg-background">
+								<span
+									className={cn(
+										"flex size-10 items-center justify-center rounded-full border-2 text-body-md font-semibold",
+										CIRCLE_CLASSES[state],
+									)}
+								>
+									{state === "done" ? (
+										<CheckIcon aria-hidden="true" className="size-5" />
+									) : (
+										index + 1
+									)}
+								</span>
 							</span>
 							<span
 								className={cn(
