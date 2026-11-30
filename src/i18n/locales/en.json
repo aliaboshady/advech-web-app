@@ -71,7 +71,8 @@
 		"dashboard": "Dashboard",
 		"campaigns": "Campaigns",
 		"billing": "Billing",
-		"settings": "Settings"
+		"settings": "Settings",
+		"zones": "Zones"
 	},
 	"home": {
 		"welcome": "Welcome to Advech",
@@ -284,6 +285,32 @@
 			"title": "New Campaign",
 			"description": "Start with the basics. You can fill in the rest step by step.",
 			"breadcrumb": "New"
+		}
+	},
+	"zones": {
+		"kind": {
+			"point": "Point",
+			"polygon": "Polygon"
+		},
+		"library": {
+			"description": "Every Zone you have saved, ready to use in any Campaign's Targeting.",
+			"search": "Search Zones by name",
+			"name": "Name",
+			"kind": "Kind",
+			"radius": "Radius",
+			"updatedAt": "Last updated",
+			"empty": {
+				"title": "No Zones yet",
+				"description": "Zones are created from a Campaign's Targeting step. Drop a point on its map and save it as a Zone."
+			},
+			"noMatch": {
+				"title": "No Zones match",
+				"description": "No Zone name contains that search. Try another name."
+			},
+			"notApproved": {
+				"title": "Zones unlock after approval",
+				"description": "Once your Advertiser is approved, you can save Zones from a Campaign's Targeting step and see them here."
+			}
 		}
 	},
 	"common": {

@@ -1,0 +1,129 @@
+import { SearchIcon } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import TextInput from "@/components/inputs/TextInput";
+import { LoadErrorState } from "@/components/LoadErrorState";
+import NoDataFound from "@/components/NoDataFound";
+import { PageLayout } from "@/components/PageLayout";
+import DataTable, { Column } from "@/components/Table/DataTable";
+import { TableCard, TableCardToolbar } from "@/components/TableCard";
+import { Badge } from "@/components/ui/badge";
+import { isNotApproved } from "@/features/onboarding/onboarding-errors";
+import { resolveErrorMessage } from "@/lib/error-messages";
+import { ErrorResponse } from "@/types";
+import { Zone } from "../types";
+import {
+	formatZoneRadius,
+	zoneKindLabelKey,
+	zonesMatchingName,
+} from "../zone-library";
+
+type Props = {
+	/** The whole library, ordered by name. */
+	zones: Zone[];
+	/** Why the library could not be loaded, if it could not. */
+	loadError: ErrorResponse | null;
+};
+
+function formatUpdatedAt(updatedAt: string, language: string): string {
+	const parsed = new Date(updatedAt);
+	if (Number.isNaN(parsed.getTime())) {
+		return updatedAt;
+	}
+	return new Intl.DateTimeFormat(language, { dateStyle: "medium" }).format(
+		parsed,
+	);
+}
+
+/** The Advertiser's Zone library: every Zone they own, searchable by name. */
+export function ZoneLibraryPage({ zones, loadError }: Props) {
+	const { t, i18n } = useTranslation();
+	const [search, setSearch] = useState("");
+	const visibleZones = zonesMatchingName(zones, search);
+
+	const columns: Column[] = [
+		{
+			header: () => t("zones.library.name"),
+			value: (zone: Zone) => zone.name,
+		},
+		{
+			header: () => t("zones.library.kind"),
+			value: (zone: Zone) => (
+				<Badge variant="secondary">{t(zoneKindLabelKey(zone.kind))}</Badge>
+			),
+		},
+		{
+			header: () => t("zones.library.radius"),
+			value: (zone: Zone) =>
+				zone.geometry.type === "Point"
+					? formatZoneRadius(zone.geometry.radiusMeters, i18n.language)
+					: "—",
+		},
+		{
+			header: () => t("zones.library.updatedAt"),
+			value: (zone: Zone) => formatUpdatedAt(zone.updatedAt, i18n.language),
+		},
+	];
+
+	const layout = (children: React.ReactNode) => (
+		<PageLayout
+			title={t("sidebar.zones")}
+			description={t("zones.library.description")}
+		>
+			{children}
+		</PageLayout>
+	);
+
+	// Not approved yet is a state to explain, not an error to retry.
+	if (loadError && isNotApproved(loadError)) {
+		return layout(
+			<TableCard>
+				<NoDataFound
+					title={t("zones.library.notApproved.title")}
+					description={t("zones.library.notApproved.description")}
+				/>
+			</TableCard>,
+		);
+	}
+	if (loadError) {
+		return layout(
+			<TableCard>
+				<LoadErrorState
+					description={resolveErrorMessage(loadError, i18n.language)}
+				/>
+			</TableCard>,
+		);
+	}
+
+	return layout(
+		<TableCard>
+			<TableCardToolbar>
+				<TextInput
+					className="w-full @lg/pageLayout:w-1/2"
+					placeholder={t("zones.library.search")}
+					value={search}
+					setValue={setSearch}
+					icon={<SearchIcon size={15} className="text-muted-foreground" />}
+				/>
+			</TableCardToolbar>
+			<DataTable
+				className="rounded-none border-0"
+				items={visibleZones}
+				columns={columns}
+				emptyState={
+					zones.length === 0 ? (
+						<NoDataFound
+							title={t("zones.library.empty.title")}
+							description={t("zones.library.empty.description")}
+						/>
+					) : (
+						<NoDataFound
+							title={t("zones.library.noMatch.title")}
+							description={t("zones.library.noMatch.description")}
+						/>
+					)
+				}
+			/>
+		</TableCard>,
+	);
+}

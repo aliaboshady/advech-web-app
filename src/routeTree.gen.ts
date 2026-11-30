@@ -27,6 +27,7 @@ import { Route as PrivateAdminVenueTypesRouteImport } from './routes/_private/ad
 import { Route as PrivateCampaignsIndexRouteImport } from './routes/_private/campaigns/index'
 import { Route as PrivateCampaignsIdRouteRouteImport } from './routes/_private/campaigns/$id/route'
 import { Route as PrivateCampaignsNewRouteImport } from './routes/_private/campaigns/new'
+import { Route as PrivateZonesIndexRouteImport } from './routes/_private/zones/index'
 import { Route as PublicAuthConfirmPasswordResetRouteImport } from './routes/_public/auth/confirm-password-reset'
 import { Route as PublicAuthLoginRouteImport } from './routes/_public/auth/login'
 import { Route as PublicAuthRequestPasswordResetRouteImport } from './routes/_public/auth/request-password-reset'
@@ -135,6 +136,11 @@ const PrivateCampaignsIdRouteRoute = PrivateCampaignsIdRouteRouteImport.update({
 const PrivateCampaignsNewRoute = PrivateCampaignsNewRouteImport.update({
   id: '/campaigns/new',
   path: '/campaigns/new',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateZonesIndexRoute = PrivateZonesIndexRouteImport.update({
+  id: '/zones/',
+  path: '/zones/',
   getParentRoute: () => PrivateRouteRoute,
 } as any)
 const PublicAuthConfirmPasswordResetRoute =
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/auth/verify-email': typeof PublicAuthVerifyEmailRoute
   '/admin/': typeof PrivateAdminIndexRoute
   '/campaigns/': typeof PrivateCampaignsIndexRoute
+  '/zones/': typeof PrivateZonesIndexRoute
   '/admin/advertisers/$id': typeof PrivateAdminAdvertisersIdRoute
   '/admin/drivers/$id': typeof PrivateAdminDriversIdRoute
   '/admin/roles/$id': typeof PrivateAdminRolesIdRoute
@@ -305,6 +312,7 @@ export interface FileRoutesByTo {
   '/auth/verify-email': typeof PublicAuthVerifyEmailRoute
   '/admin': typeof PrivateAdminIndexRoute
   '/campaigns': typeof PrivateCampaignsIndexRoute
+  '/zones': typeof PrivateZonesIndexRoute
   '/admin/advertisers/$id': typeof PrivateAdminAdvertisersIdRoute
   '/admin/drivers/$id': typeof PrivateAdminDriversIdRoute
   '/admin/roles/$id': typeof PrivateAdminRolesIdRoute
@@ -346,6 +354,7 @@ export interface FileRoutesById {
   '/_public/auth/verify-email': typeof PublicAuthVerifyEmailRoute
   '/_private/admin/': typeof PrivateAdminIndexRoute
   '/_private/campaigns/': typeof PrivateCampaignsIndexRoute
+  '/_private/zones/': typeof PrivateZonesIndexRoute
   '/_private/admin/advertisers/$id': typeof PrivateAdminAdvertisersIdRoute
   '/_private/admin/drivers/$id': typeof PrivateAdminDriversIdRoute
   '/_private/admin/roles/$id': typeof PrivateAdminRolesIdRoute
@@ -385,6 +394,7 @@ export interface FileRouteTypes {
     | '/auth/verify-email'
     | '/admin/'
     | '/campaigns/'
+    | '/zones/'
     | '/admin/advertisers/$id'
     | '/admin/drivers/$id'
     | '/admin/roles/$id'
@@ -419,6 +429,7 @@ export interface FileRouteTypes {
     | '/auth/verify-email'
     | '/admin'
     | '/campaigns'
+    | '/zones'
     | '/admin/advertisers/$id'
     | '/admin/drivers/$id'
     | '/admin/roles/$id'
@@ -459,6 +470,7 @@ export interface FileRouteTypes {
     | '/_public/auth/verify-email'
     | '/_private/admin/'
     | '/_private/campaigns/'
+    | '/_private/zones/'
     | '/_private/admin/advertisers/$id'
     | '/_private/admin/drivers/$id'
     | '/_private/admin/roles/$id'
@@ -609,6 +621,13 @@ declare module '@tanstack/react-router' {
       path: '/campaigns/new'
       fullPath: '/campaigns/new'
       preLoaderRoute: typeof PrivateCampaignsNewRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/zones/': {
+      id: '/_private/zones/'
+      path: '/zones'
+      fullPath: '/zones/'
+      preLoaderRoute: typeof PrivateZonesIndexRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
     '/_public/auth/confirm-password-reset': {
@@ -855,6 +874,7 @@ interface PrivateRouteRouteChildren {
   PrivateCampaignsIdRouteRoute: typeof PrivateCampaignsIdRouteRouteWithChildren
   PrivateCampaignsNewRoute: typeof PrivateCampaignsNewRoute
   PrivateCampaignsIndexRoute: typeof PrivateCampaignsIndexRoute
+  PrivateZonesIndexRoute: typeof PrivateZonesIndexRoute
 }
 
 const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
@@ -863,6 +883,7 @@ const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivateCampaignsIdRouteRoute: PrivateCampaignsIdRouteRouteWithChildren,
   PrivateCampaignsNewRoute: PrivateCampaignsNewRoute,
   PrivateCampaignsIndexRoute: PrivateCampaignsIndexRoute,
+  PrivateZonesIndexRoute: PrivateZonesIndexRoute,
 }
 
 const PrivateRouteRouteWithChildren = PrivateRouteRoute._addFileChildren(

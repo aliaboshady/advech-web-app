@@ -44,6 +44,8 @@ type Props = {
 	className?: string;
 	/** Extra classes for one row, e.g. to make rows that need action stand out. */
 	rowClassName?: (item: any) => string | undefined;
+	/** Shown instead of the default `NoDataFound` when there are no rows. */
+	emptyState?: React.ReactNode;
 };
 
 const DataTable = ({
@@ -64,6 +66,7 @@ const DataTable = ({
 	loading,
 	className,
 	rowClassName,
+	emptyState,
 }: Props) => {
 	const { t } = useTranslation();
 	const [selectedAll, setSelectedAll] = useState<"indeterminate" | boolean>(
@@ -253,7 +256,7 @@ const DataTable = ({
 					</TableBody>
 				</Table>
 
-				{!loading && isEmpty && <NoDataFound />}
+				{!loading && isEmpty && (emptyState ?? <NoDataFound />)}
 			</div>
 
 			<div className="w-full p-4 flex justify-center sm:justify-end items-center">
