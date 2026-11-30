@@ -653,6 +653,12 @@
 				"reviewedAt": "تاريخ المراجعة",
 				"rejectionReason": "السبب المُرسَل إلى السائق",
 				"noDocuments": "لا توجد مستندات في القائمة.",
+				"fileAlt": "الملف المرفوع لـ {{name}}",
+				"enlargeFile": "تكبير {{name}}",
+				"enlargedFileDescription": "الملف كما رفعه السائق.",
+				"openFile": "فتح الملف",
+				"opensInNewTab": "{{name}}، يُفتح في علامة تبويب جديدة",
+				"noData": "لم تُرسَل أي بيانات.",
 				"usageTypes": {
 					"PERSONAL": "شخصي",
 					"RIDE_HAILING": "نقل ركاب عبر التطبيقات"

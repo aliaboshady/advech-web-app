@@ -19,6 +19,8 @@ interface FetchOptions extends RequestInit {
 	refreshTokens?: boolean;
 	allowUnauthenticated?: boolean;
 	skipParseJson?: boolean;
+	/** Keeps the request and response out of the dev console, for sensitive data such as signed file links. */
+	skipDevLog?: boolean;
 }
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -82,6 +84,7 @@ export async function apiClient<T>(
 		refreshTokens: shouldRefreshTokens = true,
 		allowUnauthenticated = false,
 		skipParseJson = false,
+		skipDevLog = false,
 		...fetchOptions
 	} = options;
 
@@ -129,8 +132,9 @@ export async function apiClient<T>(
 	};
 
 	try {
-		if (ENV === ENV_MODES.dev)
-			console.log("🔵 ⬅️ Request:", endpoint, finalOptions);
+		const shouldLog = ENV === ENV_MODES.dev && !skipDevLog;
+
+		if (shouldLog) console.log("🔵 ⬅️ Request:", endpoint, finalOptions);
 
 		let response = await fetch(`${API_URL}/${endpoint}`, finalOptions);
 
@@ -170,7 +174,7 @@ export async function apiClient<T>(
 
 		const json = await response.json();
 
-		if (ENV === ENV_MODES.dev) console.log("🟢 ➡️ Response:", endpoint, json);
+		if (shouldLog) console.log("🟢 ➡️ Response:", endpoint, json);
 
 		return json as T;
 	} catch (error) {
