@@ -5,6 +5,8 @@ import { FormSectionCard } from "@/components/FormSectionCard";
 import { CampaignReviewSummary } from "../components/CampaignReviewSummary";
 import { CampaignStepLayout } from "../components/CampaignStepLayout";
 import { SubmitCampaignAction } from "../components/SubmitCampaignAction";
+import { WithdrawCampaignAction } from "../components/WithdrawCampaignAction";
+import { offeredLifecycleMoves } from "../lifecycle-moves";
 import {
 	buildCampaignReviewGaps,
 	type CampaignWizardStep,
@@ -37,6 +39,10 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 		status: campaign.status,
 		missing,
 	});
+	const offers = (move: "submit" | "withdraw") =>
+		offeredLifecycleMoves(campaign.status).some(
+			(offered) => offered.move === move,
+		);
 	return (
 		<CampaignStepLayout
 			campaign={campaign}
@@ -55,13 +61,26 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 					</ul>
 				</FormSectionCard>
 			) : null}
-			<SubmitCampaignAction
-				campaignId={id}
-				state={gaps.submit}
-				onRefusedWithGaps={(refusedMissing) =>
-					setRefused({ campaign, missing: refusedMissing })
-				}
-			/>
+			{offers("submit") ? (
+				<SubmitCampaignAction
+					campaignId={id}
+					state={gaps.submit}
+					onRefusedWithGaps={(refusedMissing) =>
+						setRefused({ campaign, missing: refusedMissing })
+					}
+				/>
+			) : null}
+			{gaps.submit.isDisabled && gaps.submit.reason === "notEditable" ? (
+				<div className="flex flex-col items-end gap-2">
+					{offers("withdraw") ? (
+						<WithdrawCampaignAction campaign={campaign} />
+					) : null}
+					{/* No Submit button here, so say why it is absent. */}
+					<p className="text-body-md text-muted-foreground">
+						{t("campaigns.review.submitDisabled.notEditable")}
+					</p>
+				</div>
+			) : null}
 		</CampaignStepLayout>
 	);
 }

@@ -213,6 +213,7 @@
 			"submit": "Submit",
 			"submitting": "Submitting…",
 			"submitted": "Campaign submitted for review",
+			"withdraw": "Withdraw",
 			"submitDisabled": {
 				"hasGaps": "Fill in what is still missing before you submit.",
 				"notEditable": "Only a draft or a Campaign returned for changes can be submitted."
@@ -256,6 +257,13 @@
 			"search": "Search campaigns"
 		},
 		"lifecycle": {
+			"withdraw": {
+				"menuLabel": "Withdraw from review",
+				"title": "Withdraw this Campaign from review?",
+				"description": "\"{{name}}\" will leave the review queue and return to draft. You can then edit it and submit it again.",
+				"confirm": "Withdraw",
+				"success": "Campaign withdrawn and back to draft"
+			},
 			"archive": {
 				"menuLabel": "Archive",
 				"title": "Archive this Campaign?",
@@ -355,6 +363,7 @@
 		"CAMPAIGN_NOT_SUBMITTABLE": "This Campaign can no longer be submitted because its status changed",
 		"CAMPAIGN_INCOMPLETE": "This Campaign still has gaps to fill before it can be submitted",
 		"CAMPAIGN_NOT_ARCHIVABLE": "This Campaign cannot be archived: drafts are deleted instead, and archived Campaigns stay archived",
+		"CAMPAIGN_NOT_WITHDRAWABLE": "This Campaign is no longer pending review, so it cannot be withdrawn",
 		"OBJECTIVE_NOT_AVAILABLE": "That Objective is not available",
 		"FLIGHT_DATES_INVALID": "The Flight must end on or after it starts",
 		"TIME_ZONE_NOT_AVAILABLE": "That time zone is not available",

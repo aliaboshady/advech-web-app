@@ -199,6 +199,11 @@ describe("resolveErrorMessage", () => {
 			"This Campaign cannot be archived: drafts are deleted instead, and archived Campaigns stay archived",
 			"لا يمكن أرشفة هذه الحملة: المسودات تُحذف بدلًا من ذلك، والحملات المؤرشفة تبقى مؤرشفة",
 		],
+		[
+			"CAMPAIGN_NOT_WITHDRAWABLE",
+			"This Campaign is no longer pending review, so it cannot be withdrawn",
+			"لم تعد هذه الحملة قيد المراجعة، لذلك لا يمكن سحبها",
+		],
 	])("maps the Campaign lifecycle refusal %s in en and ar", (code, english, arabic) => {
 		const error = { code, message: "from the server" };
 		expect(resolveErrorMessage(error, "en")).toBe(english);

@@ -44,6 +44,9 @@ vi.mock("@/hooks/useRequest", () => ({
 vi.mock("../api/submit-campaign", () => ({
 	submitCampaign: () => Promise.resolve({}),
 }));
+vi.mock("../api/withdraw-campaign", () => ({
+	withdrawCampaign: () => Promise.resolve({}),
+}));
 
 const { CampaignReviewPage } = await import("./CampaignReviewPage");
 
@@ -145,13 +148,39 @@ describe("CampaignReviewPage", () => {
 		);
 	});
 
-	it("disables Submit and says why for a Campaign that is not editable", () => {
-		const html = renderPage(campaignWith([], "PENDING_REVIEW"));
-		const button = submitButton(html);
-		expect(button).toMatch(DISABLED);
-		expect(noteText(html, describedBy(button))).toBe(
-			"campaigns.review.submitDisabled.notEditable",
-		);
+	it.each([
+		["DRAFT", "submit"],
+		["NEEDS_CHANGES", "submit"],
+		["PENDING_REVIEW", "withdraw"],
+		["APPROVED", null],
+		["SCHEDULED", null],
+		["LIVE", null],
+		["COMPLETED", null],
+		["REJECTED", null],
+		["PAUSED", null],
+		["ARCHIVED", null],
+	] as const)("for a %s Campaign offers %s as its lifecycle button", (status, button) => {
+		const html = renderPage(campaignWith([], status));
+		expect(html.includes(SUBMIT_BUTTON_TEXT)).toBe(button === "submit");
+		expect(html.includes(WITHDRAW_BUTTON_TEXT)).toBe(button === "withdraw");
+	});
+
+	it.each([
+		"PENDING_REVIEW",
+		"APPROVED",
+		"LIVE",
+		"ARCHIVED",
+	] as const)("says why a %s Campaign cannot be submitted", (status) => {
+		const html = renderPage(campaignWith([], status));
+		expect(html).toContain("campaigns.review.submitDisabled.notEditable");
+	});
+
+	it("does not show the not-editable note for an editable Campaign", () => {
+		for (const status of ["DRAFT", "NEEDS_CHANGES"] as const) {
+			expect(renderPage(campaignWith([], status))).not.toContain(
+				"campaigns.review.submitDisabled.notEditable",
+			);
+		}
 	});
 
 	it("no longer says Submission is unavailable", () => {
@@ -168,6 +197,8 @@ describe("CampaignReviewPage", () => {
 });
 
 const DISABLED = /\sdisabled=""/;
+const SUBMIT_BUTTON_TEXT = ">campaigns.review.submit</button>";
+const WITHDRAW_BUTTON_TEXT = ">campaigns.review.withdraw</button>";
 
 function renderPage(campaign: Campaign): string {
 	return renderToStaticMarkup(

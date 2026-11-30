@@ -1,5 +1,5 @@
 import { TFunction } from "i18next";
-import { ArchiveIcon, TrashIcon } from "lucide-react";
+import { ArchiveIcon, TrashIcon, Undo2Icon } from "lucide-react";
 import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
@@ -12,6 +12,7 @@ import useRequest from "@/hooks/useRequest";
 import { BackendResponse } from "@/types";
 import { archiveCampaign } from "../api/archive-campaign";
 import { deleteCampaign } from "../api/delete-campaign";
+import { withdrawCampaign } from "../api/withdraw-campaign";
 import {
 	CampaignLifecycleMove,
 	MovePrompt,
@@ -37,6 +38,20 @@ type ListMove = {
  * Each row shows only the moves `offeredLifecycleMoves` allows for its status.
  */
 const LIST_MOVES: readonly ListMove[] = [
+	{
+		move: "withdraw",
+		icon: <Undo2Icon />,
+		send: withdrawCampaign,
+		menuLabel: (t) => t("campaigns.lifecycle.withdraw.menuLabel"),
+		confirmation: (t, campaign) => ({
+			title: t("campaigns.lifecycle.withdraw.title"),
+			description: t("campaigns.lifecycle.withdraw.description", {
+				name: campaign.name,
+			}),
+			confirm: t("campaigns.lifecycle.withdraw.confirm"),
+		}),
+		success: (t) => t("campaigns.lifecycle.withdraw.success"),
+	},
 	{
 		move: "archive",
 		icon: <ArchiveIcon />,

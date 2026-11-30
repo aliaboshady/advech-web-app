@@ -8,8 +8,9 @@ import useRequest from "@/hooks/useRequest";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
 import { submitCampaign } from "../api/submit-campaign";
-import { isStaleCampaignRefusal, submissionGaps } from "../lifecycle-refusal";
+import { submissionGaps } from "../lifecycle-refusal";
 import type { SubmitState } from "../review-gaps";
+import { useRecoverFromCampaignRefusal } from "./use-recover-from-campaign-refusal";
 
 const NOTE_ID = "campaign-review-submit-note";
 
@@ -34,6 +35,7 @@ export function SubmitCampaignAction({
 	// The gaps list replaces the generic toast for CAMPAIGN_INCOMPLETE,
 	// so this request shows its own messages.
 	const { request } = useRequest(submitCampaign, { showErrorToast: false });
+	const recover = useRecoverFromCampaignRefusal();
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const inFlight = useRef(false);
 
@@ -64,11 +66,7 @@ export function SubmitCampaignAction({
 				return;
 			}
 			showRefusal(error);
-			if (isErrorResponse(error) && error.code === "CAMPAIGN_NOT_FOUND") {
-				await router.navigate({ to: "/campaigns" });
-			} else if (isStaleCampaignRefusal(error)) {
-				await router.invalidate();
-			}
+			await recover(error);
 		} finally {
 			inFlight.current = false;
 			setIsSubmitting(false);
