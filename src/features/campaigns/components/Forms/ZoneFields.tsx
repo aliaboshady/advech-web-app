@@ -99,7 +99,7 @@ export function ZoneFields({
 					className="h-110 rounded-none border-0 border-b"
 				/>
 			)}
-			<div className="flex flex-col gap-5 p-5">
+			<div className="flex flex-col gap-stack p-5">
 				<div className="flex flex-wrap items-start justify-between gap-4">
 					<div className="flex min-w-0 flex-col gap-1">
 						<h2 className="flex items-center gap-2 text-headline-md">

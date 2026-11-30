@@ -182,7 +182,6 @@
 			"daysLabel": "الأيام",
 			"timeZoneHint": "تُقرأ فترات اليوم حسب هذه المنطقة الزمنية.",
 			"sections": {
-				"timing": "الوقت والأيام",
 				"timingDescription": "متى يُعرض الإعلان، حسب المنطقة الزمنية للحملة.",
 				"audience": "الجمهور",
 				"audienceDescription": "الفئة العمرية والاهتمامات.",
@@ -191,13 +190,11 @@
 				"zonesDescription": "اختر أين تعمل الحملة وأين يجب ألا تعمل. احفظ منطقة جديدة في مكتبتك من الخريطة.",
 				"venueTypesDescription": "أنواع الأماكن التي يُعرض الإعلان بالقرب منها."
 			},
-			"newZones": "مناطق جديدة",
 			"pointsCount": "النقاط: {{count}}",
 			"radiusFor": "نصف قطر {{place}}",
 			"removePoint": "حذف {{place}}",
 			"meters": "م",
 			"saveZones": "حفظ المناطق ({{count}})",
-			"activeHours": "ساعات العرض",
 			"notSet": "غير محدد",
 			"noZonesYet": "لا توجد مناطق بعد. ضع نقطة على الخريطة واحفظها لإضافة منطقة.",
 			"anyAge": "أي عمر",

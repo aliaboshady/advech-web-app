@@ -3,10 +3,7 @@ import { useTranslation } from "react-i18next";
 import TextInput from "@/components/inputs/TextInput";
 import { ToggleChip } from "@/components/inputs/ToggleChip";
 import { SchedulePresetOption } from "@/features/lookups/types";
-import {
-	DaypartingKind,
-	TargetingFormValues,
-} from "../../build-campaign-targeting-payload";
+import { TargetingFormValues } from "../../build-campaign-targeting-payload";
 import { FormField } from "./FormField";
 
 const WEEKDAYS = [
@@ -26,20 +23,28 @@ type Props = {
 	fieldError: (name: keyof TargetingFormValues) => string;
 };
 
-function chooseDaypartingKind(
+function choosePreset(
 	formik: FormikProps<TargetingFormValues>,
-	kind: Exclude<DaypartingKind, "">,
+	code: string,
 ): void {
-	if (formik.values.daypartingKind === kind) {
+	formik.setValues({
+		...formik.values,
+		daypartingKind: "preset",
+		daypartingEdited: true,
+		schedulePresetCode: code,
+		daypartName: "",
+	});
+}
+
+function chooseCustomWindow(formik: FormikProps<TargetingFormValues>): void {
+	if (formik.values.daypartingKind === "custom") {
 		return;
 	}
 	formik.setValues({
 		...formik.values,
-		daypartingKind: kind,
+		daypartingKind: "custom",
 		daypartingEdited: true,
-		daypartName: kind === "preset" ? "" : formik.values.daypartName,
-		schedulePresetCode:
-			kind === "custom" ? "" : formik.values.schedulePresetCode,
+		schedulePresetCode: "",
 	});
 }
 
@@ -58,7 +63,7 @@ function markCustom(
 
 /**
  * Dayparting as a grid of preset chips plus "Custom window"; the custom window
- * opens days, times and a name. Ends with the active window. Preset and custom
+ * opens days, times and a name. Ends with the window the Campaign will keep. Preset and custom
  * are never sent together.
  */
 export function DaypartingFields({
@@ -72,17 +77,21 @@ export function DaypartingFields({
 	const selectedPreset = schedulePresets.find(
 		(preset) => preset.id === formik.values.schedulePresetCode,
 	);
-	const summary =
-		kind === "preset" && selectedPreset ? selectedPreset : formik.values;
-	const summaryDays = summary.days
+	// The Campaign keeps its own copy of the window (GLOSSARY: Dayparting), so
+	// show that; only a preset picked in this session shows the preset's window.
+	const shownWindow =
+		kind === "preset" && formik.values.daypartingEdited && selectedPreset
+			? selectedPreset
+			: formik.values;
+	const shownDays = shownWindow.days
 		.map((day) => {
 			const weekday = WEEKDAYS.find((item) => item.day === day);
 			return weekday ? t(weekday.labelKey) : "";
 		})
 		.filter((label) => label.length > 0)
 		.join(", ");
-	const hasWindow = Boolean(
-		kind && summaryDays && summary.startTime && summary.endTime,
+	const hasDaypartingWindow = Boolean(
+		kind && shownDays && shownWindow.startTime && shownWindow.endTime,
 	);
 	return (
 		<>
@@ -98,15 +107,7 @@ export function DaypartingFields({
 							selected={kind === "preset" && preset.id === selectedPreset?.id}
 							disabled={readOnly}
 							className="rounded-md"
-							onClick={() => {
-								formik.setValues({
-									...formik.values,
-									daypartingKind: "preset",
-									daypartingEdited: true,
-									schedulePresetCode: preset.id,
-									daypartName: "",
-								});
-							}}
+							onClick={() => choosePreset(formik, preset.id)}
 						>
 							{preset.name}
 						</ToggleChip>
@@ -115,7 +116,7 @@ export function DaypartingFields({
 						selected={kind === "custom"}
 						disabled={readOnly}
 						className="rounded-md"
-						onClick={() => chooseDaypartingKind(formik, "custom")}
+						onClick={() => chooseCustomWindow(formik)}
 					>
 						{t("campaigns.targeting.customWindow")}
 					</ToggleChip>
@@ -197,14 +198,14 @@ export function DaypartingFields({
 			) : null}
 			<div className="flex items-start justify-between gap-4 border-t border-border pt-4 text-body-md">
 				<span className="text-muted-foreground">
-					{t("campaigns.targeting.activeHours")}
+					{t("campaigns.targeting.window")}
 				</span>
-				{hasWindow ? (
+				{hasDaypartingWindow ? (
 					<span className="text-end">
 						<span className="block tabular-nums">
-							{summary.startTime} – {summary.endTime}
+							{shownWindow.startTime} – {shownWindow.endTime}
 						</span>
-						<span className="block text-muted-foreground">{summaryDays}</span>
+						<span className="block text-muted-foreground">{shownDays}</span>
 					</span>
 				) : (
 					<span className="text-muted-foreground">

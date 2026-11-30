@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { SELECTED_CHOICE_CLASSES } from "@/components/inputs/ToggleChip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -16,12 +17,8 @@ export function ChoiceButton({ selected, className, ...props }: Props) {
 			type="button"
 			variant="outline"
 			aria-pressed={selected}
-			className={cn(selected && SELECTED_CLASSES, className)}
+			className={cn(selected && SELECTED_CHOICE_CLASSES, className)}
 			{...props}
 		/>
 	);
 }
-
-/** Soft orange selection: tint, orange border, normal text. Both themes. */
-export const SELECTED_CLASSES =
-	"border-primary bg-primary/10 text-foreground hover:bg-primary/15 dark:bg-primary/10 dark:hover:bg-primary/15 aria-expanded:bg-primary/15";

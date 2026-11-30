@@ -326,9 +326,7 @@ export function TargetingForm({
 								<span className="flex items-center gap-3 text-body-md">
 									<span
 										className={
-											hasAge
-												? "tabular-nums text-primary"
-												: "text-muted-foreground"
+											hasAge ? "tabular-nums" : "text-muted-foreground"
 										}
 									>
 										{hasAge
@@ -336,9 +334,11 @@ export function TargetingForm({
 											: t("campaigns.targeting.anyAge")}
 									</span>
 									{hasAge && !isReadOnly ? (
-										<button
+										<Button
 											type="button"
-											className="text-muted-foreground hover:text-foreground"
+											variant="ghost"
+											size="xs"
+											className="text-muted-foreground"
 											onClick={() => {
 												formik.setValues({
 													...formik.values,
@@ -348,7 +348,7 @@ export function TargetingForm({
 											}}
 										>
 											{t("campaigns.targeting.clear")}
-										</button>
+										</Button>
 									) : null}
 								</span>
 							}
@@ -360,13 +360,20 @@ export function TargetingForm({
 								minStepsBetweenThumbs={1}
 								value={ageRange}
 								disabled={isReadOnly}
-								aria-label={t("campaigns.targeting.ageRange")}
+								thumbLabels={[
+									t("campaigns.targeting.minAge"),
+									t("campaigns.targeting.maxAge"),
+								]}
 								className="py-2"
 								onValueChange={([min, max]) => {
+									// Write only the bound that moved: a blank side stays blank
+									// (no limit) until its own thumb is dragged.
 									formik.setValues({
 										...formik.values,
-										minAge: String(min),
-										maxAge: String(max),
+										minAge:
+											min === ageRange[0] ? formik.values.minAge : String(min),
+										maxAge:
+											max === ageRange[1] ? formik.values.maxAge : String(max),
 									});
 								}}
 							/>
@@ -474,7 +481,10 @@ type ChipGroupProps = {
 	onChange: (codes: string[]) => void;
 };
 
-/** Lookup items as toggle chips; the selection keeps the lookup order. */
+/**
+ * Lookup items as toggle chips. An added code goes at the end (click order);
+ * saved codes no longer in the lookups are kept.
+ */
 function ChipGroup({
 	items,
 	selected,
@@ -496,11 +506,7 @@ function ChipGroup({
 								onChange(
 									isSelected
 										? selected.filter((code) => code !== item.id)
-										: items
-												.map((option) => option.id)
-												.filter(
-													(code) => code === item.id || selected.includes(code),
-												),
+										: [...selected, item.id],
 								);
 							}}
 						>

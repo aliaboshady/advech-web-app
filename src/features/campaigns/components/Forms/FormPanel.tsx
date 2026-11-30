@@ -24,7 +24,7 @@ export function FormPanel({
 	return (
 		<section
 			className={cn(
-				"flex min-w-0 flex-col gap-5 rounded-xl border border-border bg-card p-5 text-card-foreground",
+				"flex min-w-0 flex-col gap-stack rounded-xl border border-border bg-card p-5 text-card-foreground",
 				className,
 			)}
 		>

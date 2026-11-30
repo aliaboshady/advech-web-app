@@ -2,12 +2,20 @@ import { Check } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Soft orange selection shared by every selectable choice (chips, option
+ * buttons): tint, orange border, normal text, in both themes.
+ */
+export const SELECTED_CHOICE_CLASSES =
+	"border-primary bg-primary/10 text-foreground hover:bg-primary/15 dark:bg-primary/10 dark:hover:bg-primary/15";
+
 type Props = Omit<ComponentProps<"button">, "type"> & {
 	selected: boolean;
 };
 
 /**
- * A pill that toggles one option of a group (interests, Zones, presets).
+ * A chip that toggles one option of a group (interests, Zones, presets).
+ * Pill by default; pass `rounded-md` for a grid of equal tiles.
  * Selected: soft orange tint, orange border and a check (DESIGN.md "Orange rule").
  */
 export function ToggleChip({ selected, className, children, ...props }: Props) {
@@ -18,7 +26,7 @@ export function ToggleChip({ selected, className, children, ...props }: Props) {
 			className={cn(
 				"inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-body-md transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
 				selected
-					? "border-primary bg-primary/10 text-foreground hover:bg-primary/15"
+					? SELECTED_CHOICE_CLASSES
 					: "border-border bg-secondary/50 text-muted-foreground hover:bg-accent hover:text-foreground",
 				className,
 			)}
