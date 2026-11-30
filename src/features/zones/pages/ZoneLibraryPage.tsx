@@ -1,4 +1,5 @@
-import { SearchIcon, TrashIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { PencilIcon, SearchIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import TextInput from "@/components/inputs/TextInput";
@@ -58,6 +59,11 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 		};
 	const rowActions: DropdownAction<Zone>[] = [
 		{
+			label: t("common.edit"),
+			icon: <PencilIcon />,
+			href: (zone) => `/zones/${zone?.id}`,
+		},
+		{
 			label: t("common.delete"),
 			icon: <TrashIcon className="text-destructive" />,
 			dialog: DeleteZoneDialog,
@@ -68,7 +74,15 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 	const columns: Column[] = [
 		{
 			header: () => t("zones.library.name"),
-			value: (zone: Zone) => zone.name,
+			value: (zone: Zone) => (
+				<Link
+					to="/zones/$id"
+					params={{ id: zone.id }}
+					className="underline underline-offset-4 hover:text-muted-foreground"
+				>
+					{zone.name}
+				</Link>
+			),
 		},
 		{
 			header: () => t("zones.library.kind"),

@@ -28,6 +28,7 @@ import { Route as PrivateCampaignsIndexRouteImport } from './routes/_private/cam
 import { Route as PrivateCampaignsIdRouteRouteImport } from './routes/_private/campaigns/$id/route'
 import { Route as PrivateCampaignsNewRouteImport } from './routes/_private/campaigns/new'
 import { Route as PrivateZonesIndexRouteImport } from './routes/_private/zones/index'
+import { Route as PrivateZonesIdRouteImport } from './routes/_private/zones/$id'
 import { Route as PublicAuthConfirmPasswordResetRouteImport } from './routes/_public/auth/confirm-password-reset'
 import { Route as PublicAuthLoginRouteImport } from './routes/_public/auth/login'
 import { Route as PublicAuthRequestPasswordResetRouteImport } from './routes/_public/auth/request-password-reset'
@@ -141,6 +142,11 @@ const PrivateCampaignsNewRoute = PrivateCampaignsNewRouteImport.update({
 const PrivateZonesIndexRoute = PrivateZonesIndexRouteImport.update({
   id: '/zones/',
   path: '/zones/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateZonesIdRoute = PrivateZonesIdRouteImport.update({
+  id: '/zones/$id',
+  path: '/zones/$id',
   getParentRoute: () => PrivateRouteRoute,
 } as any)
 const PublicAuthConfirmPasswordResetRoute =
@@ -270,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/admin/schedule-presets': typeof PrivateAdminSchedulePresetsRoute
   '/admin/venue-types': typeof PrivateAdminVenueTypesRoute
   '/campaigns/new': typeof PrivateCampaignsNewRoute
+  '/zones/$id': typeof PrivateZonesIdRoute
   '/auth/confirm-password-reset': typeof PublicAuthConfirmPasswordResetRoute
   '/auth/login': typeof PublicAuthLoginRoute
   '/auth/request-password-reset': typeof PublicAuthRequestPasswordResetRoute
@@ -305,6 +312,7 @@ export interface FileRoutesByTo {
   '/admin/schedule-presets': typeof PrivateAdminSchedulePresetsRoute
   '/admin/venue-types': typeof PrivateAdminVenueTypesRoute
   '/campaigns/new': typeof PrivateCampaignsNewRoute
+  '/zones/$id': typeof PrivateZonesIdRoute
   '/auth/confirm-password-reset': typeof PublicAuthConfirmPasswordResetRoute
   '/auth/login': typeof PublicAuthLoginRoute
   '/auth/request-password-reset': typeof PublicAuthRequestPasswordResetRoute
@@ -347,6 +355,7 @@ export interface FileRoutesById {
   '/_private/admin/schedule-presets': typeof PrivateAdminSchedulePresetsRoute
   '/_private/admin/venue-types': typeof PrivateAdminVenueTypesRoute
   '/_private/campaigns/new': typeof PrivateCampaignsNewRoute
+  '/_private/zones/$id': typeof PrivateZonesIdRoute
   '/_public/auth/confirm-password-reset': typeof PublicAuthConfirmPasswordResetRoute
   '/_public/auth/login': typeof PublicAuthLoginRoute
   '/_public/auth/request-password-reset': typeof PublicAuthRequestPasswordResetRoute
@@ -387,6 +396,7 @@ export interface FileRouteTypes {
     | '/admin/schedule-presets'
     | '/admin/venue-types'
     | '/campaigns/new'
+    | '/zones/$id'
     | '/auth/confirm-password-reset'
     | '/auth/login'
     | '/auth/request-password-reset'
@@ -422,6 +432,7 @@ export interface FileRouteTypes {
     | '/admin/schedule-presets'
     | '/admin/venue-types'
     | '/campaigns/new'
+    | '/zones/$id'
     | '/auth/confirm-password-reset'
     | '/auth/login'
     | '/auth/request-password-reset'
@@ -463,6 +474,7 @@ export interface FileRouteTypes {
     | '/_private/admin/schedule-presets'
     | '/_private/admin/venue-types'
     | '/_private/campaigns/new'
+    | '/_private/zones/$id'
     | '/_public/auth/confirm-password-reset'
     | '/_public/auth/login'
     | '/_public/auth/request-password-reset'
@@ -628,6 +640,13 @@ declare module '@tanstack/react-router' {
       path: '/zones'
       fullPath: '/zones/'
       preLoaderRoute: typeof PrivateZonesIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/zones/$id': {
+      id: '/_private/zones/$id'
+      path: '/zones/$id'
+      fullPath: '/zones/$id'
+      preLoaderRoute: typeof PrivateZonesIdRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
     '/_public/auth/confirm-password-reset': {
@@ -873,6 +892,7 @@ interface PrivateRouteRouteChildren {
   PrivateIndexRoute: typeof PrivateIndexRoute
   PrivateCampaignsIdRouteRoute: typeof PrivateCampaignsIdRouteRouteWithChildren
   PrivateCampaignsNewRoute: typeof PrivateCampaignsNewRoute
+  PrivateZonesIdRoute: typeof PrivateZonesIdRoute
   PrivateCampaignsIndexRoute: typeof PrivateCampaignsIndexRoute
   PrivateZonesIndexRoute: typeof PrivateZonesIndexRoute
 }
@@ -882,6 +902,7 @@ const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivateIndexRoute: PrivateIndexRoute,
   PrivateCampaignsIdRouteRoute: PrivateCampaignsIdRouteRouteWithChildren,
   PrivateCampaignsNewRoute: PrivateCampaignsNewRoute,
+  PrivateZonesIdRoute: PrivateZonesIdRoute,
   PrivateCampaignsIndexRoute: PrivateCampaignsIndexRoute,
   PrivateZonesIndexRoute: PrivateZonesIndexRoute,
 }

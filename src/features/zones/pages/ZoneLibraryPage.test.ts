@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Zone } from "../types";
@@ -8,6 +8,23 @@ vi.mock("react-i18next", () => ({
 		t: (key: string) => key,
 		i18n: { language: "en", dir: () => "ltr" },
 	}),
+}));
+
+vi.mock("@tanstack/react-router", () => ({
+	Link: ({
+		to,
+		params,
+		children,
+	}: {
+		to: string;
+		params?: { id: string };
+		children: ReactNode;
+	}) =>
+		createElement(
+			"a",
+			{ href: params ? to.replace("$id", params.id) : to },
+			children,
+		),
 }));
 
 // A static render never opens the row menu, so the delete flow stays closed.
@@ -37,6 +54,16 @@ describe("ZoneLibraryPage", () => {
 		expect(row).toContain("zones.kind.point");
 		expect(row).toContain("1.5 km");
 		expect(row).toContain("Nov 20, 2026");
+	});
+
+	it("links each Zone's name to its edit screen", () => {
+		const html = renderPage({ zones: [cairoTower, downtown] });
+		expect(rowContaining(html, "Cairo Tower")).toContain(
+			'href="/zones/zone-tower"',
+		);
+		expect(rowContaining(html, "Downtown")).toContain(
+			'href="/zones/zone-downtown"',
+		);
 	});
 
 	it("shows a Polygon Zone's kind and no radius", () => {

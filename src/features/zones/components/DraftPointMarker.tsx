@@ -1,10 +1,10 @@
-import { AdvancedMarker, Circle } from "@vis.gl/react-google-maps";
-import { MapPinIcon } from "lucide-react";
+import { AdvancedMarker } from "@vis.gl/react-google-maps";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { DraftPoint, draftPointLabel } from "../draft-point";
 import { MAP_CONTROL_ATTRIBUTE, RadiusMetersInput } from "./RadiusMetersInput";
+import { ZonePinIcon, ZoneRadiusCircle } from "./ZonePointShape";
 
 const HIGHLIGHTED_Z_INDEX = 1000;
 
@@ -85,26 +85,18 @@ export function DraftPointMarker({
 							onRemove();
 						}}
 					>
-						<MapPinIcon
-							aria-hidden
-							className={twMerge(
-								"text-white drop-shadow-md transition-all duration-150",
-								isHighlighted ? "size-11" : "size-8",
-							)}
-							style={{ fill: overlayColor }}
-							strokeWidth={2.5}
+						<ZonePinIcon
+							overlayColor={overlayColor}
+							isHighlighted={isHighlighted}
 						/>
 					</button>
 				</div>
 			</AdvancedMarker>
-			<Circle
+			<ZoneRadiusCircle
 				center={position}
-				radius={point.radiusMeters}
-				fillColor={overlayColor}
-				fillOpacity={isHighlighted ? 0.4 : 0.2}
-				strokeColor={overlayColor}
-				strokeOpacity={isHighlighted ? 1 : 0.8}
-				strokeWeight={isHighlighted ? 3 : 2}
+				radiusMeters={point.radiusMeters}
+				overlayColor={overlayColor}
+				isHighlighted={isHighlighted}
 			/>
 		</>
 	);

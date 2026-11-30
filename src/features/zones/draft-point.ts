@@ -5,8 +5,8 @@ import {
 import { CreatePointZonePayload } from "./types";
 
 export const DEFAULT_RADIUS_METERS = 5000;
-const ZONE_NAME_MIN_LENGTH = 2;
-const ZONE_NAME_MAX_LENGTH = 120;
+export const ZONE_NAME_MIN_LENGTH = 2;
+export const ZONE_NAME_MAX_LENGTH = 120;
 const COORDINATE_DIGITS = 5;
 
 /** A point dropped on the map. Saving it creates one Point Zone. */

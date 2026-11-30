@@ -30,3 +30,8 @@ export type CreatePointZonePayload = {
 	name: string;
 	geometry: PointZoneGeometry;
 };
+
+/** The `PATCH zones/:id` body: only what changed. */
+export type UpdateZonePayload = {
+	name?: string;
+};
