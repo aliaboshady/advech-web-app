@@ -327,6 +327,12 @@
 		"edit": {
 			"appliesToCampaigns": "Changes apply to every Campaign that targets this Zone.",
 			"details": "Zone details",
+			"radius": "Radius",
+			"map": {
+				"movePin": "Pin for {{place}}. Drag it, or click the map, to move it.",
+				"searchHint": "Click the map or a place on it to move the pin.",
+				"markResult": "Move the pin here"
+			},
 			"save": "Save changes",
 			"discard": "Discard",
 			"saved": "{{name}} was saved",

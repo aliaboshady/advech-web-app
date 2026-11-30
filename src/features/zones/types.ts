@@ -34,4 +34,6 @@ export type CreatePointZonePayload = {
 /** The `PATCH zones/:id` body: only what changed. */
 export type UpdateZonePayload = {
 	name?: string;
+	/** Only a Point Zone is redrawn on the web. */
+	geometry?: PointZoneGeometry;
 };
