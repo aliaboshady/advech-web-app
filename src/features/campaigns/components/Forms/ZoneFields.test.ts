@@ -64,6 +64,7 @@ function render(props: { readOnly: boolean; zones?: typeof zones }): string {
 			readOnly: props.readOnly,
 			inclusionError: "",
 			exclusionError: "",
+			zonesError: "",
 			onInclusionChange: () => {},
 			onExclusionChange: () => {},
 			onZoneCreated: () => {},

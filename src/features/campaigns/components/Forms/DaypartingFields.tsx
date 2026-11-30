@@ -1,13 +1,9 @@
 import { FormikProps } from "formik";
 import { useTranslation } from "react-i18next";
-import Dropdown from "@/components/inputs/Dropdown";
 import TextInput from "@/components/inputs/TextInput";
+import { ToggleChip } from "@/components/inputs/ToggleChip";
 import { SchedulePresetOption } from "@/features/lookups/types";
-import {
-	DaypartingKind,
-	TargetingFormValues,
-} from "../../build-campaign-targeting-payload";
-import { ChoiceButton } from "./ChoiceButton";
+import { TargetingFormValues } from "../../build-campaign-targeting-payload";
 import { FormField } from "./FormField";
 
 const WEEKDAYS = [
@@ -27,20 +23,28 @@ type Props = {
 	fieldError: (name: keyof TargetingFormValues) => string;
 };
 
-function chooseDaypartingKind(
+function choosePreset(
 	formik: FormikProps<TargetingFormValues>,
-	kind: Exclude<DaypartingKind, "">,
+	code: string,
 ): void {
-	if (formik.values.daypartingKind === kind) {
+	formik.setValues({
+		...formik.values,
+		daypartingKind: "preset",
+		daypartingEdited: true,
+		schedulePresetCode: code,
+		daypartName: "",
+	});
+}
+
+function chooseCustomWindow(formik: FormikProps<TargetingFormValues>): void {
+	if (formik.values.daypartingKind === "custom") {
 		return;
 	}
 	formik.setValues({
 		...formik.values,
-		daypartingKind: kind,
+		daypartingKind: "custom",
 		daypartingEdited: true,
-		daypartName: kind === "preset" ? "" : formik.values.daypartName,
-		schedulePresetCode:
-			kind === "custom" ? "" : formik.values.schedulePresetCode,
+		schedulePresetCode: "",
 	});
 }
 
@@ -57,7 +61,11 @@ function markCustom(
 	});
 }
 
-/** Preset or custom Dayparting. The two are never sent together. */
+/**
+ * Dayparting as a grid of preset chips plus "Custom window"; the custom window
+ * opens days, times and a name. Ends with the window the Campaign will keep. Preset and custom
+ * are never sent together.
+ */
 export function DaypartingFields({
 	formik,
 	schedulePresets,
@@ -69,88 +77,67 @@ export function DaypartingFields({
 	const selectedPreset = schedulePresets.find(
 		(preset) => preset.id === formik.values.schedulePresetCode,
 	);
-	const summary =
+	// The Campaign keeps its own copy of the window (GLOSSARY: Dayparting), so
+	// show that; only a preset picked in this session shows the preset's window.
+	const shownWindow =
 		kind === "preset" && formik.values.daypartingEdited && selectedPreset
 			? selectedPreset
 			: formik.values;
-	const summaryLabels = summary.days
+	const shownDays = shownWindow.days
 		.map((day) => {
 			const weekday = WEEKDAYS.find((item) => item.day === day);
 			return weekday ? t(weekday.labelKey) : "";
 		})
 		.filter((label) => label.length > 0)
 		.join(", ");
-	const windowHint =
-		summaryLabels && summary.startTime && summary.endTime
-			? `${t("campaigns.targeting.window")}: ${summaryLabels} ${summary.startTime}–${summary.endTime}`
-			: undefined;
+	const hasDaypartingWindow = Boolean(
+		kind && shownDays && shownWindow.startTime && shownWindow.endTime,
+	);
 	return (
-		<FormField
-			wide
-			label={t("campaigns.targeting.dayparting")}
-			error={fieldError("daypartingKind")}
-			className="gap-stack"
-		>
-			<div className="flex flex-wrap gap-2">
-				<ChoiceButton
-					selected={kind === "preset"}
-					disabled={readOnly}
-					onClick={() => chooseDaypartingKind(formik, "preset")}
-				>
-					{t("campaigns.targeting.schedulePreset")}
-				</ChoiceButton>
-				<ChoiceButton
-					selected={kind === "custom"}
-					disabled={readOnly}
-					onClick={() => chooseDaypartingKind(formik, "custom")}
-				>
-					{t("campaigns.targeting.customWindow")}
-				</ChoiceButton>
-			</div>
-			{kind === "preset" ? (
-				<FormField
-					label={t("campaigns.targeting.schedulePreset")}
-					hint={windowHint}
-					error={fieldError("schedulePresetCode")}
-					className="md:max-w-md"
-				>
-					<Dropdown
-						items={schedulePresets.map((preset) => ({
-							value: preset.id,
-							label: preset.name,
-						}))}
-						selected={formik.values.schedulePresetCode}
-						setSelected={(code: string) => {
-							formik.setValues({
-								...formik.values,
-								daypartingKind: "preset",
-								daypartingEdited: true,
-								schedulePresetCode: code,
-								daypartName: "",
-							});
-						}}
+		<>
+			<FormField
+				caps
+				label={t("campaigns.targeting.schedulePreset")}
+				error={fieldError("daypartingKind") || fieldError("schedulePresetCode")}
+			>
+				<div className="grid grid-cols-2 gap-2">
+					{schedulePresets.map((preset) => (
+						<ToggleChip
+							key={preset.id}
+							selected={kind === "preset" && preset.id === selectedPreset?.id}
+							disabled={readOnly}
+							className="rounded-md"
+							onClick={() => choosePreset(formik, preset.id)}
+						>
+							{preset.name}
+						</ToggleChip>
+					))}
+					<ToggleChip
+						selected={kind === "custom"}
 						disabled={readOnly}
-						placeholder={t("campaigns.targeting.schedulePreset")}
-						error={fieldError("schedulePresetCode")}
-						hideErrorMessage
-						className="w-full text-body-md!"
-					/>
-				</FormField>
-			) : null}
+						className="rounded-md"
+						onClick={() => chooseCustomWindow(formik)}
+					>
+						{t("campaigns.targeting.customWindow")}
+					</ToggleChip>
+				</div>
+			</FormField>
 			{kind === "custom" ? (
 				<div className="flex flex-col gap-stack">
 					<FormField
+						caps
 						label={t("campaigns.targeting.daysLabel")}
 						error={fieldError("days")}
 					>
-						<div className="flex flex-wrap gap-2">
+						<div className="flex flex-wrap gap-1.5">
 							{WEEKDAYS.map((weekday) => {
 								const isSelected = formik.values.days.includes(weekday.day);
 								return (
-									<ChoiceButton
+									<ToggleChip
 										key={weekday.day}
 										selected={isSelected}
 										disabled={readOnly}
+										className="px-2.5"
 										onClick={() => {
 											const selected = isSelected
 												? formik.values.days.filter(
@@ -163,12 +150,12 @@ export function DaypartingFields({
 										}}
 									>
 										{t(weekday.labelKey)}
-									</ChoiceButton>
+									</ToggleChip>
 								);
 							})}
 						</div>
 					</FormField>
-					<div className="grid gap-stack md:grid-cols-2">
+					<div className="grid grid-cols-2 gap-stack">
 						<TextInput
 							name="startTime"
 							type="time"
@@ -206,10 +193,26 @@ export function DaypartingFields({
 							markCustom(formik, { daypartName: event.target.value });
 						}}
 						error={fieldError("daypartName")}
-						className="md:max-w-md"
 					/>
 				</div>
 			) : null}
-		</FormField>
+			<div className="flex items-start justify-between gap-4 border-t border-border pt-4 text-body-md">
+				<span className="text-muted-foreground">
+					{t("campaigns.targeting.window")}
+				</span>
+				{hasDaypartingWindow ? (
+					<span className="text-end">
+						<span className="block tabular-nums">
+							{shownWindow.startTime} – {shownWindow.endTime}
+						</span>
+						<span className="block text-muted-foreground">{shownDays}</span>
+					</span>
+				) : (
+					<span className="text-muted-foreground">
+						{t("campaigns.targeting.notSet")}
+					</span>
+				)}
+			</div>
+		</>
 	);
 }

@@ -9,6 +9,7 @@ import type { Place } from "@/components/GoogleMaps/GoogleMaps";
 import { SearchBox } from "@/components/GoogleMaps/SearchBox";
 import { SearchController } from "@/components/GoogleMaps/SearchController";
 import { useMapTheme } from "@/components/GoogleMaps/use-map-theme";
+import { cn } from "@/lib/utils";
 import {
 	addDraftPoint,
 	DEFAULT_RADIUS_METERS,
@@ -27,6 +28,8 @@ const CAIRO_CENTER = { lat: 30.0444, lng: 31.2357 };
 type Props = {
 	points: DraftPoint[];
 	setPoints: Dispatch<SetStateAction<DraftPoint[]>>;
+	/** Overrides the frame (height, border, radius). */
+	className?: string;
 };
 
 /**
@@ -34,7 +37,7 @@ type Props = {
  * a search result. Each point has its own radius, editable on the pin or in
  * the points list.
  */
-export function PointZoneMap({ points, setPoints }: Props) {
+export function PointZoneMap({ points, setPoints, className }: Props) {
 	const { t } = useTranslation();
 	const { colorScheme, overlayColor } = useMapTheme();
 	const [focusedPlace, setFocusedPlace] = useState<Place | null>(null);
@@ -128,7 +131,12 @@ export function PointZoneMap({ points, setPoints }: Props) {
 			apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}
 			libraries={["places"]}
 		>
-			<div className="@container/map relative h-100 w-full overflow-hidden rounded-lg border border-border">
+			<div
+				className={cn(
+					"@container/map relative h-100 w-full overflow-hidden rounded-lg border border-border",
+					className,
+				)}
+			>
 				<div className="absolute inset-s-3 inset-e-3 top-3 z-20 @md/map:w-fit">
 					<SearchBox
 						onSelect={setFocusedPlace}

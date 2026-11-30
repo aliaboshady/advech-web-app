@@ -1,8 +1,32 @@
 import { type ClassValue, clsx } from "clsx";
 import { FormikHelpers } from "formik";
 import { DateTime } from "luxon";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import { ErrorResponse } from "@/types";
+
+/**
+ * tailwind-merge taught the app's type scale (DESIGN.md "Type"). Without it,
+ * `text-label-caps` and `text-body-md` look like colours, so a colour class
+ * next to them silently drops the type style.
+ */
+const twMerge = extendTailwindMerge({
+	extend: {
+		classGroups: {
+			"font-size": [
+				{
+					text: [
+						"display",
+						"headline-lg",
+						"headline-md",
+						"body-lg",
+						"body-md",
+						"label-caps",
+					],
+				},
+			],
+		},
+	},
+});
 
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));

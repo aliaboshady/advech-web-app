@@ -15,6 +15,10 @@ type Props = {
 	required?: boolean;
 	/** Span both columns of the section. */
 	wide?: boolean;
+	/** Small uppercase mono label (`text-label-caps`), as in panels. */
+	caps?: boolean;
+	/** Shown at the end of the label row, e.g. the current value. */
+	aside?: ReactNode;
 	className?: string;
 	children: ReactNode;
 };
@@ -30,10 +34,28 @@ export function FormField({
 	error,
 	required = false,
 	wide = false,
+	caps = false,
+	aside,
 	className,
 	children,
 }: Props) {
 	const { t } = useTranslation();
+	const labelElement = (
+		<Label
+			htmlFor={htmlFor}
+			className={caps ? "text-label-caps text-muted-foreground" : undefined}
+		>
+			{label}
+			{required ? (
+				<>
+					<span aria-hidden="true" className="text-destructive">
+						*
+					</span>
+					<span className="sr-only">{t("common.required")}</span>
+				</>
+			) : null}
+		</Label>
+	);
 	return (
 		<div
 			className={twMerge(
@@ -42,17 +64,14 @@ export function FormField({
 				className,
 			)}
 		>
-			<Label htmlFor={htmlFor}>
-				{label}
-				{required ? (
-					<>
-						<span aria-hidden="true" className="text-destructive">
-							*
-						</span>
-						<span className="sr-only">{t("common.required")}</span>
-					</>
-				) : null}
-			</Label>
+			{aside ? (
+				<div className="flex items-center justify-between gap-3">
+					{labelElement}
+					{aside}
+				</div>
+			) : (
+				labelElement
+			)}
 			{children}
 			{error ? (
 				<FieldMessage message={error} />

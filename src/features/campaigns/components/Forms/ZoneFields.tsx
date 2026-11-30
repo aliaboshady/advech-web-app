@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { MapPin } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import Dropdown from "@/components/inputs/Dropdown";
+import { ToggleChip } from "@/components/inputs/ToggleChip";
 import { Button } from "@/components/ui/button";
 import { createZone } from "@/features/zones/api/create-zone";
 import { PointZoneMap } from "@/features/zones/components/PointZoneMap";
@@ -16,6 +17,7 @@ import useRequest from "@/hooks/useRequest";
 import { BackendResponse } from "@/types";
 import { ZoneOption } from "../../targeting-zones";
 import { idsWithoutContradiction, optionsForSide } from "../../zone-role";
+import { FieldMessage } from "./FieldMessage";
 import { FormField } from "./FormField";
 
 type Props = {
@@ -26,6 +28,8 @@ type Props = {
 	readOnly: boolean;
 	inclusionError: string;
 	exclusionError: string;
+	/** Cross-field Zone error (e.g. a Zone on both sides), shown under the pickers. */
+	zonesError: string;
 	onInclusionChange: (zoneIds: string[]) => void;
 	onExclusionChange: (zoneIds: string[]) => void;
 	onZoneCreated: (zone: ZoneOption) => void;
@@ -34,9 +38,10 @@ type Props = {
 };
 
 /**
- * Inclusion and exclusion pickers, actions on the saved Zones, plus a map whose
- * dropped points are saved as Point Zones. Renders grid children for a
- * FormSectionCard.
+ * The Zones card of the Targeting step: the map on top, where dropped points
+ * (each with its own radius) are saved as Point Zones, then the Zone library
+ * as chips to include or exclude, with actions on the saved Zones. A Zone is
+ * never on both sides.
  */
 export function ZoneFields({
 	campaignId,
@@ -46,6 +51,7 @@ export function ZoneFields({
 	readOnly,
 	inclusionError,
 	exclusionError,
+	zonesError,
 	onInclusionChange,
 	onExclusionChange,
 	onZoneCreated,
@@ -78,60 +84,46 @@ export function ZoneFields({
 			setIsSaving(false);
 		}
 	};
+	const toggle = (
+		selected: string[],
+		otherSide: string[],
+		zoneId: string,
+		onChange: (zoneIds: string[]) => void,
+	): void => {
+		const next = selected.includes(zoneId)
+			? selected.filter((id) => id !== zoneId)
+			: [...selected, zoneId];
+		onChange(idsWithoutContradiction(next, otherSide));
+	};
 	return (
-		<>
-			<ZoneSideSelect
-				label={t("campaigns.targeting.inclusionZones")}
-				zones={optionsForSide(zones, inclusionZoneIds, exclusionZoneIds)}
-				selected={inclusionZoneIds}
-				readOnly={readOnly}
-				error={inclusionError}
-				onChange={(zoneIds) => {
-					onInclusionChange(idsWithoutContradiction(zoneIds, exclusionZoneIds));
-				}}
-			/>
-			<ZoneSideSelect
-				label={t("campaigns.targeting.exclusionZones")}
-				zones={optionsForSide(zones, exclusionZoneIds, inclusionZoneIds)}
-				selected={exclusionZoneIds}
-				readOnly={readOnly}
-				error={exclusionError}
-				onChange={(zoneIds) => {
-					onExclusionChange(idsWithoutContradiction(zoneIds, inclusionZoneIds));
-				}}
-			/>
+		<section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
 			{readOnly ? null : (
-				<div className="flex flex-wrap items-center gap-stack @md/formSection:col-span-2">
-					<ZoneManageMenu
-						zones={zones}
-						currentCampaignId={campaignId}
-						onRenamed={onZoneRenamed}
-						onRemoved={onZoneDeleted}
-					/>
-					<Link
-						to="/zones"
-						className="text-body-md underline underline-offset-4 hover:text-muted-foreground"
-					>
-						{t("campaigns.targeting.manageZones.library")}
-					</Link>
-				</div>
+				<PointZoneMap
+					points={points}
+					setPoints={setPoints}
+					className="h-110 rounded-none border-0 border-b"
+				/>
 			)}
-			{readOnly ? null : (
-				<div className="flex flex-col gap-stack rounded-lg border border-border bg-background p-4 @md/formSection:col-span-2">
-					<div className="flex flex-col gap-1">
-						<h3 className="text-body-lg font-medium">
-							{t("campaigns.targeting.newZones")}
-						</h3>
-						<p className="text-body-md text-muted-foreground">
-							{t("campaigns.targeting.zonePointHint")}
+			<div className="flex flex-col gap-stack p-5">
+				<div className="flex flex-wrap items-start justify-between gap-4">
+					<div className="flex min-w-0 flex-col gap-1">
+						<h2 className="flex items-center gap-2 text-headline-md">
+							<MapPin
+								aria-hidden="true"
+								className="size-5 text-muted-foreground"
+							/>
+							{t("campaigns.targeting.zones")}
+						</h2>
+						<p className="max-w-xl text-body-md text-muted-foreground">
+							{readOnly
+								? t("campaigns.targeting.sections.zonesDescription")
+								: t("campaigns.targeting.zonePointHint")}
 						</p>
 					</div>
-					<PointZoneMap points={points} setPoints={setPoints} />
-					<div>
+					{readOnly ? null : (
 						<Button
 							type="button"
 							variant="secondary"
-							className="w-full @sm/formSection:w-fit"
 							disabled={isSaving || points.length === 0}
 							onClick={() => {
 								void saveZones();
@@ -139,48 +131,98 @@ export function ZoneFields({
 						>
 							{t("campaigns.targeting.saveZones", { count: points.length })}
 						</Button>
-					</div>
+					)}
 				</div>
-			)}
-		</>
+				<ZoneChips
+					label={t("campaigns.targeting.inclusionZones")}
+					zones={optionsForSide(zones, inclusionZoneIds, exclusionZoneIds)}
+					selected={inclusionZoneIds}
+					readOnly={readOnly}
+					error={inclusionError}
+					onToggle={(zoneId) =>
+						toggle(
+							inclusionZoneIds,
+							exclusionZoneIds,
+							zoneId,
+							onInclusionChange,
+						)
+					}
+				/>
+				<ZoneChips
+					label={t("campaigns.targeting.exclusionZones")}
+					zones={optionsForSide(zones, exclusionZoneIds, inclusionZoneIds)}
+					selected={exclusionZoneIds}
+					readOnly={readOnly}
+					error={exclusionError}
+					onToggle={(zoneId) =>
+						toggle(
+							exclusionZoneIds,
+							inclusionZoneIds,
+							zoneId,
+							onExclusionChange,
+						)
+					}
+				/>
+				{zonesError ? <FieldMessage message={zonesError} /> : null}
+				{readOnly ? null : (
+					<div className="flex flex-wrap items-center gap-stack">
+						<ZoneManageMenu
+							zones={zones}
+							currentCampaignId={campaignId}
+							onRenamed={onZoneRenamed}
+							onRemoved={onZoneDeleted}
+						/>
+						<Link
+							to="/zones"
+							className="text-body-md underline underline-offset-4 hover:text-muted-foreground"
+						>
+							{t("campaigns.targeting.manageZones.library")}
+						</Link>
+					</div>
+				)}
+			</div>
+		</section>
 	);
 }
 
-type ZoneSideSelectProps = {
+type ZoneChipsProps = {
 	label: string;
 	zones: ZoneOption[];
 	selected: string[];
 	readOnly: boolean;
 	error: string;
-	onChange: (zoneIds: string[]) => void;
+	onToggle: (zoneId: string) => void;
 };
 
-function ZoneSideSelect({
+function ZoneChips({
 	label,
 	zones,
 	selected,
 	readOnly,
 	error,
-	onChange,
-}: ZoneSideSelectProps) {
+	onToggle,
+}: ZoneChipsProps) {
+	const { t } = useTranslation();
 	return (
-		<FormField label={label} error={error}>
-			<Dropdown
-				multiSelect
-				multiSelectExpandMode="showSome"
-				showNoneOption
-				noneOptionValue="campaigns.targeting.clear"
-				items={zones.map((zone) => ({ value: zone.id, label: zone.name }))}
-				selected={selected}
-				setSelected={(zoneIds: string[]) => {
-					onChange(zoneIds);
-				}}
-				disabled={readOnly}
-				placeholder={label}
-				error={error}
-				hideErrorMessage
-				className="w-full text-body-md!"
-			/>
+		<FormField caps label={label} error={error}>
+			{zones.length === 0 ? (
+				<p className="text-body-md text-muted-foreground">
+					{t("campaigns.targeting.noZonesYet")}
+				</p>
+			) : (
+				<div className="flex flex-wrap gap-2">
+					{zones.map((zone) => (
+						<ToggleChip
+							key={zone.id}
+							selected={selected.includes(zone.id)}
+							disabled={readOnly}
+							onClick={() => onToggle(zone.id)}
+						>
+							{zone.name}
+						</ToggleChip>
+					))}
+				</div>
+			)}
 		</FormField>
 	);
 }

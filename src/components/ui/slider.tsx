@@ -10,8 +10,12 @@ function isRtlDocument() {
 function Slider({
 	className,
 	dir = isRtlDocument() ? "rtl" : "ltr",
+	thumbLabels,
 	...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & {
+	/** Accessible name per thumb, e.g. minimum and maximum of a range. */
+	thumbLabels?: string[];
+}) {
 	return (
 		<SliderPrimitive.Root
 			data-slot="slider"
@@ -34,6 +38,7 @@ function Slider({
 			{(props.value ?? props.defaultValue ?? [0]).map((_, index) => (
 				<SliderPrimitive.Thumb
 					key={index}
+					aria-label={thumbLabels?.[index]}
 					data-slot="slider-thumb"
 					className="border-primary bg-background ring-ring/50 block size-4 shrink-0 rounded-full border shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden data-disabled:pointer-events-none"
 				/>

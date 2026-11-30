@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { SELECTED_CHOICE_CLASSES } from "@/components/inputs/ToggleChip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -7,8 +8,8 @@ type Props = Omit<ComponentProps<typeof Button>, "variant"> & {
 };
 
 /**
- * A button that picks one option (or toggles one). Selected is neutral
- * emphasis, not orange: orange is reserved for the step's primary action.
+ * A button that picks one option (or toggles one). Selected uses the soft
+ * orange selection style (tint, orange border); see DESIGN.md "Orange rule".
  */
 export function ChoiceButton({ selected, className, ...props }: Props) {
 	return (
@@ -16,7 +17,7 @@ export function ChoiceButton({ selected, className, ...props }: Props) {
 			type="button"
 			variant="outline"
 			aria-pressed={selected}
-			className={cn(selected && "border-foreground bg-accent", className)}
+			className={cn(selected && SELECTED_CHOICE_CLASSES, className)}
 			{...props}
 		/>
 	);

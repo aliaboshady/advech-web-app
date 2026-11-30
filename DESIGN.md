@@ -23,7 +23,7 @@ Muted text is at least 4.5:1 on every surface in both themes. The landing page's
 
 ## Orange rule
 
-Orange (`primary`, `ring`, `glow`) is for primary actions, focus rings and live status only. Hover on links and nav items uses neutral emphasis (`accent`), never orange. Secondary and outline buttons are neutral.
+Orange (`primary`, `ring`, `glow`) is for primary actions, focus rings, live status and selected choices. A selected choice (a chip, preset or option button) uses the soft selection style: `bg-primary/10`, `border-primary`, normal text, plus a check on chips (`ToggleChip` in `src/components/inputs`, `ChoiceButton` in the Campaign forms). Hover on links and nav items uses neutral emphasis (`accent`), never orange. Secondary and outline buttons are neutral.
 
 ## Status colours
 
@@ -65,7 +65,7 @@ Under `prefers-reduced-motion` the glow becomes transparent and transitions are 
 - Glass is used by the sidebar and navbar only. Active and hover sidebar entries use `sidebar-accent`, not orange.
 - Spacing scale (one scale for the whole app): `p-page` page gutter (1rem, 1.5rem from `md`), `gap-section` between sections of a page (1.5rem, 2rem from `md`), `gap-stack` between related items inside a section (1rem). Tokens: `--page-gutter`, `--section-gap`, `--stack-gap`.
 - `PageLayout` takes `title` or `breadcrumbs`, `description` and `actions`.
-- `TableCard` (+ `TableCardHeader`, `TableCardToolbar`, `TableCardFooter`) frames a table; `FormSectionCard` frames a group of fields. Both are flat.
+- `TableCard` (+ `TableCardHeader`, `TableCardToolbar`, `TableCardFooter`) frames a table; `FormSectionCard` frames a group of fields; `FormPanel` (Campaign steps) is a roomier panel with a `text-headline-md` title and fields stacked under `text-label-caps` labels (`FormField caps`). All are flat.
 - Auth pages (everything before sign-in) use `AuthShell` (`src/features/auth/components/AuthShell.tsx`): canvas, wordmark `Logo`, one card, one primary action, language/theme toggles below. Links use `authLinkClass` (neutral, never orange); server errors use `AuthFormError` (destructive-soft tokens).
 - Empty state is `NoDataFound` (title, description, optional action); loading rows are `TableSkeletonRows`; `DataTable` uses both.
 
@@ -79,7 +79,7 @@ Under `prefers-reduced-motion` the glow becomes transparent and transitions are 
 ## Don't
 
 - Don't use raw palette classes, hex colours or arbitrary sizes in feature code.
-- Don't use orange for hover, decoration, borders or non-live status.
+- Don't use orange for hover, decoration or non-live status, or for borders other than a selected choice.
 - Don't use mono for body text, or put glow or glass on tables, forms or dialog bodies.
 - Don't copy landing-page hero treatments, large gradients or marketing spacing.
 - Don't add design terms to `GLOSSARY.md` (domain terms only).
