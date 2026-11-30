@@ -6,5 +6,6 @@ export const Route = createFileRoute("/_private/admin/drivers/$id")({
 });
 
 function DriverDetailRoute() {
-	return <DriverDetailPage />;
+	const { id } = Route.useParams();
+	return <DriverDetailPage driverId={id} />;
 }
