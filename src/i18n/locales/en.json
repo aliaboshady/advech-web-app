@@ -323,6 +323,24 @@
 				"unnamedCampaign": "Campaign",
 				"thisCampaign": "Remove it from this Campaign's Targeting and save first"
 			}
+		},
+		"edit": {
+			"appliesToCampaigns": "Changes apply to every Campaign that targets this Zone.",
+			"details": "Zone details",
+			"save": "Save changes",
+			"discard": "Discard",
+			"saved": "{{name}} was saved",
+			"polygonReadOnly": "Polygon Zones can't be redrawn here. You can still rename or delete this one.",
+			"backToZones": "Back to Zones",
+			"notFound": {
+				"title": "Zone not found",
+				"description": "It may have been deleted, or the link is wrong."
+			},
+			"leave": {
+				"title": "Leave without saving?",
+				"description": "Your changes to this Zone will be lost.",
+				"confirm": "Leave"
+			}
 		}
 	},
 	"common": {
