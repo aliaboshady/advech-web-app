@@ -5,10 +5,25 @@ export type PointZoneGeometry = {
 	radiusMeters: number;
 };
 
-/** A Zone from the Advertiser's library. The picker only needs id and name. */
+/** GeoJSON Polygon: one closed ring of `[longitude, latitude]` positions. */
+export type PolygonZoneGeometry = {
+	type: "Polygon";
+	coordinates: [Array<[number, number]>];
+};
+
+export type ZoneGeometry = PointZoneGeometry | PolygonZoneGeometry;
+
+/** `CIRCLE` for a Point Zone, `POLYGON` for a Polygon Zone; it follows the geometry. */
+export type ZoneKind = "CIRCLE" | "POLYGON";
+
+/** A Zone from the Advertiser's library, as the backend returns it. */
 export type Zone = {
 	id: string;
 	name: string;
+	kind: ZoneKind;
+	geometry: ZoneGeometry;
+	createdAt: string;
+	updatedAt: string;
 };
 
 export type CreatePointZonePayload = {

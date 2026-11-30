@@ -1,6 +1,7 @@
 import {
 	LayoutDashboardIcon,
 	LucideIcon,
+	MapPinnedIcon,
 	MegaphoneIcon,
 	ReceiptIcon,
 	SettingsIcon,
@@ -36,6 +37,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 			name: t("sidebar.campaigns"),
 			url: "/campaigns",
 			icon: MegaphoneIcon,
+		},
+		{
+			name: t("sidebar.zones"),
+			url: "/zones",
+			icon: MapPinnedIcon,
 		},
 		{
 			name: t("sidebar.billing"),
