@@ -200,7 +200,13 @@
 			"anyAge": "أي عمر",
 			"ageRange": "الفئة العمرية",
 			"fewerCars": "سيارات أقل",
-			"moreCars": "سيارات أكثر"
+			"moreCars": "سيارات أكثر",
+			"manageZones": {
+				"trigger": "إدارة المناطق",
+				"rename": "إعادة تسمية",
+				"renameTitle": "إعادة تسمية {{name}}",
+				"library": "فتح مكتبة المناطق"
+			}
 		},
 		"creative": {
 			"saveAndContinue": "حفظ ومتابعة",

@@ -23,6 +23,13 @@ import { isCampaignEditable } from "../../is-campaign-editable";
 import { TARGETING_ERROR_FIELDS } from "../../targeting-error-fields";
 import { targetingValidationSchema } from "../../targeting-validation";
 import {
+	mergeZoneOptions,
+	renameZoneOption,
+	withoutZone,
+	withoutZoneId,
+	ZoneOption,
+} from "../../targeting-zones";
+import {
 	Campaign,
 	CampaignDayparting,
 	CampaignZone,
@@ -36,7 +43,7 @@ import { DaypartingFields } from "./DaypartingFields";
 import { FieldMessage } from "./FieldMessage";
 import { FormField } from "./FormField";
 import { FormPanel } from "./FormPanel";
-import { ZoneFields, ZoneOption } from "./ZoneFields";
+import { ZoneFields } from "./ZoneFields";
 
 const TARGETING_FIELD_NAMES: Record<string, string> = {
 	"dayparting.days": "days",
@@ -91,24 +98,6 @@ function initialDaypartingKind(
 
 function zoneIdsByRole(zones: CampaignZone[], role: ZoneRole): string[] {
 	return zones.filter((zone) => zone.role === role).map((zone) => zone.id);
-}
-
-function mergeZoneOptions(
-	library: readonly ZoneOption[],
-	saved: readonly ZoneOption[],
-): ZoneOption[] {
-	const byId = new Map<string, ZoneOption>();
-	for (const zone of library) {
-		byId.set(zone.id, { id: zone.id, name: zone.name });
-	}
-	for (const zone of saved) {
-		if (!byId.has(zone.id)) {
-			byId.set(zone.id, { id: zone.id, name: zone.name });
-		}
-	}
-	return [...byId.values()].sort((left, right) =>
-		left.name.localeCompare(right.name),
-	);
 }
 
 function toTargetingFormValues(
@@ -237,6 +226,7 @@ export function TargetingForm({
 			<div className="grid items-start gap-section lg:grid-cols-5">
 				<div className="flex min-w-0 flex-col gap-section lg:col-span-3">
 					<ZoneFields
+						campaignId={campaign.id}
 						zones={zoneLibrary}
 						inclusionZoneIds={formik.values.inclusionZoneIds}
 						exclusionZoneIds={formik.values.exclusionZoneIds}
@@ -253,9 +243,23 @@ export function TargetingForm({
 							formik.setFieldValue("exclusionZonesEdited", true);
 						}}
 						onZoneCreated={(zone) => {
+							// Merging the Campaign's saved Zones again would bring back a
+							// deleted Zone or an old name.
 							setZoneLibrary((current) =>
-								mergeZoneOptions([...current, zone], campaign.targeting.zones),
+								mergeZoneOptions([...current, zone], []),
 							);
+						}}
+						onZoneRenamed={(zone) => {
+							setZoneLibrary((current) => renameZoneOption(current, zone));
+						}}
+						onZoneDeleted={({ id }) => {
+							setZoneLibrary((current) => withoutZone(current, id));
+							// Only the selections change; every other unsaved edit stays.
+							void formik.setValues((current) => ({
+								...current,
+								inclusionZoneIds: withoutZoneId(current.inclusionZoneIds, id),
+								exclusionZoneIds: withoutZoneId(current.exclusionZoneIds, id),
+							}));
 						}}
 					/>
 					<FormPanel

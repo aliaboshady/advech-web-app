@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,6 +6,7 @@ import { ToggleChip } from "@/components/inputs/ToggleChip";
 import { Button } from "@/components/ui/button";
 import { createZone } from "@/features/zones/api/create-zone";
 import { PointZoneMap } from "@/features/zones/components/PointZoneMap";
+import { ZoneManageMenu } from "@/features/zones/components/ZoneManageMenu";
 import {
 	DraftPoint,
 	removeDraftPoint,
@@ -13,16 +15,13 @@ import {
 import { CreatePointZonePayload, Zone } from "@/features/zones/types";
 import useRequest from "@/hooks/useRequest";
 import { BackendResponse } from "@/types";
+import { ZoneOption } from "../../targeting-zones";
 import { idsWithoutContradiction, optionsForSide } from "../../zone-role";
 import { FieldMessage } from "./FieldMessage";
 import { FormField } from "./FormField";
 
-export type ZoneOption = {
-	id: string;
-	name: string;
-};
-
 type Props = {
+	campaignId: string;
 	zones: ZoneOption[];
 	inclusionZoneIds: string[];
 	exclusionZoneIds: string[];
@@ -34,14 +33,18 @@ type Props = {
 	onInclusionChange: (zoneIds: string[]) => void;
 	onExclusionChange: (zoneIds: string[]) => void;
 	onZoneCreated: (zone: ZoneOption) => void;
+	onZoneRenamed: (zone: ZoneOption) => void;
+	onZoneDeleted: (zone: ZoneOption) => void;
 };
 
 /**
  * The Zones card of the Targeting step: the map on top, where dropped points
  * (each with its own radius) are saved as Point Zones, then the Zone library
- * as chips to include or exclude. A Zone is never on both sides.
+ * as chips to include or exclude, with actions on the saved Zones. A Zone is
+ * never on both sides.
  */
 export function ZoneFields({
+	campaignId,
 	zones,
 	inclusionZoneIds,
 	exclusionZoneIds,
@@ -52,6 +55,8 @@ export function ZoneFields({
 	onInclusionChange,
 	onExclusionChange,
 	onZoneCreated,
+	onZoneRenamed,
+	onZoneDeleted,
 }: Props) {
 	const { t } = useTranslation();
 	const [points, setPoints] = useState<DraftPoint[]>([]);
@@ -159,6 +164,22 @@ export function ZoneFields({
 					}
 				/>
 				{zonesError ? <FieldMessage message={zonesError} /> : null}
+				{readOnly ? null : (
+					<div className="flex flex-wrap items-center gap-stack">
+						<ZoneManageMenu
+							zones={zones}
+							currentCampaignId={campaignId}
+							onRenamed={onZoneRenamed}
+							onRemoved={onZoneDeleted}
+						/>
+						<Link
+							to="/zones"
+							className="text-body-md underline underline-offset-4 hover:text-muted-foreground"
+						>
+							{t("campaigns.targeting.manageZones.library")}
+						</Link>
+					</div>
+				)}
 			</div>
 		</section>
 	);

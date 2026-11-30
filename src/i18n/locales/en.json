@@ -200,7 +200,13 @@
 			"anyAge": "Any age",
 			"ageRange": "Age range",
 			"fewerCars": "Fewer cars",
-			"moreCars": "More cars"
+			"moreCars": "More cars",
+			"manageZones": {
+				"trigger": "Manage Zones",
+				"rename": "Rename",
+				"renameTitle": "Rename {{name}}",
+				"library": "Open the Zone library"
+			}
 		},
 		"creative": {
 			"saveAndContinue": "Save and continue",
