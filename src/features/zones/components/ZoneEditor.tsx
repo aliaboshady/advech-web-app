@@ -124,7 +124,7 @@ export function ZoneEditor({ zone }: Props) {
 				</FormSectionCard>
 			</form>
 
-			<div className="flex flex-col gap-2">
+			<div className="flex flex-col gap-stack">
 				<ZoneShapeMap geometry={saved.geometry} name={saved.name} />
 				{saved.geometry.type === "Polygon" ? (
 					<p className="text-body-md text-muted-foreground">

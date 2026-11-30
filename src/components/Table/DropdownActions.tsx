@@ -115,9 +115,24 @@ export default function DropdownActions({
 									? setting.isDisabled(item)
 									: (setting.isDisabled ?? false);
 
+							const content = (
+								<>
+									{loading[settingIndex] ? (
+										<LoaderIcon className="animate-spin fill-primary" />
+									) : (
+										setting?.icon
+									)}
+									{setting?.label}
+								</>
+							);
+							// The item itself must be the link: Enter clicks the item, so
+							// an anchor inside it would never be followed.
+							const isLink = Boolean(setting.href) && !isDisabled;
+
 							return (
 								<DropdownMenuItem
 									key={settingIndex}
+									asChild={isLink}
 									className="rtl:justify-end whitespace-nowrap"
 									disabled={loading[settingIndex] || isDisabled}
 									onClick={
@@ -135,31 +150,18 @@ export default function DropdownActions({
 													: undefined
 									}
 								>
-									{setting?.href ? (
+									{isLink ? (
 										<Link
 											to={
-												typeof setting?.href === "string"
-													? setting?.href
-													: setting?.href(item)
+												typeof setting.href === "string"
+													? setting.href
+													: setting.href?.(item)
 											}
-											className="flex flex-row gap-1.5 whitespace-nowrap"
 										>
-											{loading[settingIndex] ? (
-												<LoaderIcon className="animate-spin fill-primary" />
-											) : (
-												setting?.icon
-											)}
-											{setting?.label}
+											{content}
 										</Link>
 									) : (
-										<>
-											{loading[settingIndex] ? (
-												<LoaderIcon className="animate-spin fill-primary" />
-											) : (
-												setting?.icon
-											)}
-											{setting?.label}
-										</>
+										content
 									)}
 								</DropdownMenuItem>
 							);

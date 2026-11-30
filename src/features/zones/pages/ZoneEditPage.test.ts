@@ -28,6 +28,7 @@ vi.mock("@/hooks/useRequest", () => ({
 	}),
 }));
 vi.mock("../api/update-zone", () => ({ updateZone: () => {} }));
+vi.mock("@/lib/tokenUtils", () => ({ getAccessToken: () => "token" }));
 vi.mock("../components/DeleteZoneDialog", () => ({
 	DeleteZoneDialog: () => null,
 }));
