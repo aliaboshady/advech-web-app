@@ -1,0 +1,33 @@
+import { Check } from "lucide-react";
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/utils";
+
+type Props = Omit<ComponentProps<"button">, "type"> & {
+	selected: boolean;
+};
+
+/**
+ * A pill that toggles one option of a group (interests, Zones, presets).
+ * Selected: soft orange tint, orange border and a check (DESIGN.md "Orange rule").
+ */
+export function ToggleChip({ selected, className, children, ...props }: Props) {
+	return (
+		<button
+			type="button"
+			aria-pressed={selected}
+			className={cn(
+				"inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-body-md transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+				selected
+					? "border-primary bg-primary/10 text-foreground hover:bg-primary/15"
+					: "border-border bg-secondary/50 text-muted-foreground hover:bg-accent hover:text-foreground",
+				className,
+			)}
+			{...props}
+		>
+			{selected ? (
+				<Check aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+			) : null}
+			{children}
+		</button>
+	);
+}

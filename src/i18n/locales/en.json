@@ -183,19 +183,27 @@
 			"timeZoneHint": "Dayparting is read in this time zone.",
 			"sections": {
 				"timing": "Time and days",
-				"timingDescription": "Time zone and Dayparting.",
+				"timingDescription": "When the ad plays, in the Campaign's time zone.",
 				"audience": "Audience",
-				"audienceDescription": "Age range, interests and venue types.",
+				"audienceDescription": "Age range and interests.",
 				"delivery": "Delivery",
 				"deliveryDescription": "Cars count and Delivery mode. They are stored, not enforced.",
-				"zonesDescription": "Choose where the Campaign runs and where it must not. Save a new Zone to your library from the map."
+				"zonesDescription": "Choose where the Campaign runs and where it must not. Save a new Zone to your library from the map.",
+				"venueTypesDescription": "Kinds of places the ad should play near."
 			},
 			"newZones": "New Zones",
 			"pointsCount": "Points: {{count}}",
 			"radiusFor": "Radius for {{place}}",
 			"removePoint": "Remove {{place}}",
 			"meters": "m",
-			"saveZones": "Save Zones ({{count}})"
+			"saveZones": "Save Zones ({{count}})",
+			"activeHours": "Active hours",
+			"notSet": "Not set",
+			"noZonesYet": "No Zones yet. Drop a point on the map and save it to add one.",
+			"anyAge": "Any age",
+			"ageRange": "Age range",
+			"fewerCars": "Fewer cars",
+			"moreCars": "More cars"
 		},
 		"creative": {
 			"saveAndContinue": "Save and continue",

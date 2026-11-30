@@ -1,11 +1,13 @@
 import { useRouter } from "@tanstack/react-router";
 import { FormikProps, useFormik } from "formik";
+import { Car, Clock, Minus, Plus, Store, Users } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormSectionCard } from "@/components/FormSectionCard";
 import Dropdown from "@/components/inputs/Dropdown";
-import TextInput from "@/components/inputs/TextInput";
+import { ToggleChip } from "@/components/inputs/ToggleChip";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import { LookupItem, SchedulePresetOption } from "@/features/lookups/types";
 import { Zone } from "@/features/zones/types";
 import useRequest from "@/hooks/useRequest";
@@ -33,6 +35,7 @@ import { ChoiceButton } from "./ChoiceButton";
 import { DaypartingFields } from "./DaypartingFields";
 import { FieldMessage } from "./FieldMessage";
 import { FormField } from "./FormField";
+import { FormPanel } from "./FormPanel";
 import { ZoneFields, ZoneOption } from "./ZoneFields";
 
 const TARGETING_FIELD_NAMES: Record<string, string> = {
@@ -40,6 +43,23 @@ const TARGETING_FIELD_NAMES: Record<string, string> = {
 	"dayparting.startTime": "startTime",
 	"dayparting.endTime": "endTime",
 };
+
+const AGE_MIN = 13;
+const AGE_MAX = 99;
+const CARS_MIN = 1;
+
+function wholeNumberOr(value: string, fallback: number): number {
+	return /^\d+$/.test(value.trim()) ? Number(value.trim()) : fallback;
+}
+
+/** Slider thumbs for the age fields; a blank side sits at its end of the range. */
+function ageSliderValue(minAge: string, maxAge: string): [number, number] {
+	const clamp = (age: number) => Math.min(AGE_MAX, Math.max(AGE_MIN, age));
+	return [
+		clamp(wholeNumberOr(minAge, AGE_MIN)),
+		clamp(wholeNumberOr(maxAge, AGE_MAX)),
+	];
+}
 
 type Props = {
 	campaign: Campaign;
@@ -202,149 +222,228 @@ export function TargetingForm({
 		timeZones,
 		campaign.targeting.timeZone,
 	);
+	const ageRange = ageSliderValue(formik.values.minAge, formik.values.maxAge);
+	const hasAge = Boolean(formik.values.minAge || formik.values.maxAge);
+	const carsCount = wholeNumberOr(formik.values.carsCount, 0);
+	const setCarsCount = (count: number): void => {
+		formik.setFieldValue("carsCount", String(Math.max(CARS_MIN, count)));
+		formik.setFieldTouched("carsCount", true, false);
+	};
 	return (
 		<form
 			onSubmit={formik.handleSubmit}
 			className="flex w-full flex-col gap-section"
 		>
-			<FormSectionCard
-				title={t("campaigns.targeting.sections.timing")}
-				description={t("campaigns.targeting.sections.timingDescription")}
-			>
-				<FormField
-					label={t("campaigns.targeting.timeZone")}
-					hint={t("campaigns.targeting.timeZoneHint")}
-					error={fieldError("timeZoneId")}
-				>
-					<Dropdown
-						items={timeZoneItems.map((zone) => ({
-							value: zone.id,
-							label: zone.name,
-						}))}
-						selected={formik.values.timeZoneId}
-						setSelected={(value: string) => {
-							formik.setFieldValue("timeZoneId", value);
-							formik.setFieldTouched("timeZoneId", true, false);
+			<div className="grid items-start gap-section lg:grid-cols-5">
+				<div className="flex min-w-0 flex-col gap-section lg:col-span-3">
+					<ZoneFields
+						zones={zoneLibrary}
+						inclusionZoneIds={formik.values.inclusionZoneIds}
+						exclusionZoneIds={formik.values.exclusionZoneIds}
+						readOnly={isReadOnly}
+						inclusionError={fieldError("inclusionZoneIds")}
+						exclusionError={fieldError("exclusionZoneIds")}
+						zonesError={formik.submitCount > 0 ? zoneMessage : ""}
+						onInclusionChange={(zoneIds) => {
+							formik.setFieldValue("inclusionZoneIds", zoneIds);
+							formik.setFieldValue("inclusionZonesEdited", true);
 						}}
-						disabled={isReadOnly}
-						placeholder={t("campaigns.targeting.timeZone")}
-						error={fieldError("timeZoneId")}
-						hideErrorMessage
-						className="w-full text-body-md!"
+						onExclusionChange={(zoneIds) => {
+							formik.setFieldValue("exclusionZoneIds", zoneIds);
+							formik.setFieldValue("exclusionZonesEdited", true);
+						}}
+						onZoneCreated={(zone) => {
+							setZoneLibrary((current) =>
+								mergeZoneOptions([...current, zone], campaign.targeting.zones),
+							);
+						}}
 					/>
-				</FormField>
-				<DaypartingFields
-					formik={formik}
-					schedulePresets={schedulePresets}
-					readOnly={isReadOnly}
-					fieldError={fieldError}
-				/>
-			</FormSectionCard>
-			<FormSectionCard
-				title={t("campaigns.targeting.sections.audience")}
-				description={t("campaigns.targeting.sections.audienceDescription")}
-			>
-				<TextInput
-					name="minAge"
-					type="number"
-					label={t("campaigns.targeting.minAge")}
-					placeholder="13"
-					value={formik.values.minAge}
-					disabled={isReadOnly}
-					onChange={formik.handleChange}
-					onBlur={formik.handleBlur}
-					error={fieldError("minAge")}
-				/>
-				<TextInput
-					name="maxAge"
-					type="number"
-					label={t("campaigns.targeting.maxAge")}
-					placeholder="99"
-					value={formik.values.maxAge}
-					disabled={isReadOnly}
-					onChange={formik.handleChange}
-					onBlur={formik.handleBlur}
-					error={fieldError("maxAge")}
-				/>
-				<LookupMultiSelect
-					label={t("campaigns.targeting.interests")}
-					items={interests}
-					selected={formik.values.interestCodes}
-					readOnly={isReadOnly}
-					error={fieldError("interestCodes")}
-					onChange={(codes) => {
-						formik.setFieldValue("interestCodes", codes);
-						formik.setFieldValue("interestsEdited", true);
-					}}
-				/>
-				<LookupMultiSelect
-					label={t("campaigns.targeting.venueTypes")}
-					items={venueTypes}
-					selected={formik.values.venueTypeCodes}
-					readOnly={isReadOnly}
-					error={fieldError("venueTypeCodes")}
-					onChange={(codes) => {
-						formik.setFieldValue("venueTypeCodes", codes);
-						formik.setFieldValue("venueTypesEdited", true);
-					}}
-				/>
-			</FormSectionCard>
-			<FormSectionCard
-				title={t("campaigns.targeting.sections.delivery")}
-				description={t("campaigns.targeting.sections.deliveryDescription")}
-			>
-				<TextInput
-					name="carsCount"
-					type="number"
-					label={t("campaigns.targeting.carsCount")}
-					placeholder="1"
-					value={formik.values.carsCount}
-					disabled={isReadOnly}
-					onChange={formik.handleChange}
-					onBlur={formik.handleBlur}
-					error={fieldError("carsCount")}
-				/>
-				<DeliveryModeField
-					value={formik.values.deliveryMode}
-					readOnly={isReadOnly}
-					onChange={(mode) => {
-						formik.setFieldValue("deliveryMode", mode);
-					}}
-				/>
-			</FormSectionCard>
-			<FormSectionCard
-				title={t("campaigns.targeting.zones")}
-				description={t("campaigns.targeting.sections.zonesDescription")}
-			>
-				<ZoneFields
-					zones={zoneLibrary}
-					inclusionZoneIds={formik.values.inclusionZoneIds}
-					exclusionZoneIds={formik.values.exclusionZoneIds}
-					readOnly={isReadOnly}
-					inclusionError={fieldError("inclusionZoneIds")}
-					exclusionError={fieldError("exclusionZoneIds")}
-					onInclusionChange={(zoneIds) => {
-						formik.setFieldValue("inclusionZoneIds", zoneIds);
-						formik.setFieldValue("inclusionZonesEdited", true);
-					}}
-					onExclusionChange={(zoneIds) => {
-						formik.setFieldValue("exclusionZoneIds", zoneIds);
-						formik.setFieldValue("exclusionZonesEdited", true);
-					}}
-					onZoneCreated={(zone) => {
-						setZoneLibrary((current) =>
-							mergeZoneOptions([...current, zone], campaign.targeting.zones),
-						);
-					}}
-				/>
-				{zoneMessage && formik.submitCount > 0 ? (
-					<div className="@md/formSection:col-span-2">
-						<FieldMessage message={zoneMessage} />
-					</div>
-				) : null}
-			</FormSectionCard>
+					<FormPanel
+						title={t("campaigns.targeting.venueTypes")}
+						description={t(
+							"campaigns.targeting.sections.venueTypesDescription",
+						)}
+						icon={<Store className="size-5" />}
+					>
+						<ChipGroup
+							items={venueTypes}
+							selected={formik.values.venueTypeCodes}
+							readOnly={isReadOnly}
+							error={fieldError("venueTypeCodes")}
+							onChange={(codes) => {
+								formik.setFieldValue("venueTypeCodes", codes);
+								formik.setFieldValue("venueTypesEdited", true);
+							}}
+						/>
+					</FormPanel>
+				</div>
+				<div className="flex min-w-0 flex-col gap-section lg:col-span-2">
+					<FormPanel
+						title={t("campaigns.targeting.dayparting")}
+						description={t("campaigns.targeting.sections.timingDescription")}
+						icon={<Clock className="size-5" />}
+					>
+						<FormField
+							caps
+							label={t("campaigns.targeting.timeZone")}
+							hint={t("campaigns.targeting.timeZoneHint")}
+							error={fieldError("timeZoneId")}
+						>
+							<Dropdown
+								items={timeZoneItems.map((zone) => ({
+									value: zone.id,
+									label: zone.name,
+								}))}
+								selected={formik.values.timeZoneId}
+								setSelected={(value: string) => {
+									formik.setFieldValue("timeZoneId", value);
+									formik.setFieldTouched("timeZoneId", true, false);
+								}}
+								disabled={isReadOnly}
+								placeholder={t("campaigns.targeting.timeZone")}
+								error={fieldError("timeZoneId")}
+								hideErrorMessage
+								className="w-full text-body-md!"
+							/>
+						</FormField>
+						<DaypartingFields
+							formik={formik}
+							schedulePresets={schedulePresets}
+							readOnly={isReadOnly}
+							fieldError={fieldError}
+						/>
+					</FormPanel>
+					<FormPanel
+						title={t("campaigns.targeting.sections.audience")}
+						description={t("campaigns.targeting.sections.audienceDescription")}
+						icon={<Users className="size-5" />}
+					>
+						<FormField
+							caps
+							label={t("campaigns.targeting.ageRange")}
+							error={fieldError("minAge") || fieldError("maxAge")}
+							aside={
+								<span className="flex items-center gap-3 text-body-md">
+									<span
+										className={
+											hasAge
+												? "tabular-nums text-primary"
+												: "text-muted-foreground"
+										}
+									>
+										{hasAge
+											? `${ageRange[0]} – ${ageRange[1]}`
+											: t("campaigns.targeting.anyAge")}
+									</span>
+									{hasAge && !isReadOnly ? (
+										<button
+											type="button"
+											className="text-muted-foreground hover:text-foreground"
+											onClick={() => {
+												formik.setValues({
+													...formik.values,
+													minAge: "",
+													maxAge: "",
+												});
+											}}
+										>
+											{t("campaigns.targeting.clear")}
+										</button>
+									) : null}
+								</span>
+							}
+						>
+							<Slider
+								min={AGE_MIN}
+								max={AGE_MAX}
+								step={1}
+								minStepsBetweenThumbs={1}
+								value={ageRange}
+								disabled={isReadOnly}
+								aria-label={t("campaigns.targeting.ageRange")}
+								className="py-2"
+								onValueChange={([min, max]) => {
+									formik.setValues({
+										...formik.values,
+										minAge: String(min),
+										maxAge: String(max),
+									});
+								}}
+							/>
+						</FormField>
+						<FormField caps label={t("campaigns.targeting.interests")}>
+							<ChipGroup
+								items={interests}
+								selected={formik.values.interestCodes}
+								readOnly={isReadOnly}
+								error={fieldError("interestCodes")}
+								onChange={(codes) => {
+									formik.setFieldValue("interestCodes", codes);
+									formik.setFieldValue("interestsEdited", true);
+								}}
+							/>
+						</FormField>
+					</FormPanel>
+					<FormPanel
+						title={t("campaigns.targeting.sections.delivery")}
+						description={t("campaigns.targeting.sections.deliveryDescription")}
+						icon={<Car className="size-5" />}
+					>
+						<FormField
+							caps
+							htmlFor="carsCount"
+							label={t("campaigns.targeting.carsCount")}
+							error={fieldError("carsCount")}
+						>
+							<div className="flex items-center gap-2">
+								<Button
+									type="button"
+									variant="outline"
+									size="icon"
+									disabled={isReadOnly || carsCount <= CARS_MIN}
+									aria-label={t("campaigns.targeting.fewerCars")}
+									onClick={() => setCarsCount(carsCount - 1)}
+								>
+									<Minus />
+								</Button>
+								<Input
+									id="carsCount"
+									name="carsCount"
+									type="number"
+									inputMode="numeric"
+									min={CARS_MIN}
+									placeholder="1"
+									value={formik.values.carsCount}
+									disabled={isReadOnly}
+									onChange={formik.handleChange}
+									onBlur={formik.handleBlur}
+									aria-invalid={Boolean(fieldError("carsCount"))}
+									className="text-center tabular-nums"
+								/>
+								<Button
+									type="button"
+									variant="outline"
+									size="icon"
+									disabled={isReadOnly}
+									aria-label={t("campaigns.targeting.moreCars")}
+									onClick={() => setCarsCount(carsCount + 1)}
+								>
+									<Plus />
+								</Button>
+							</div>
+						</FormField>
+						<DeliveryModeField
+							value={formik.values.deliveryMode}
+							readOnly={isReadOnly}
+							onChange={(mode) => {
+								formik.setFieldValue("deliveryMode", mode);
+							}}
+						/>
+					</FormPanel>
+				</div>
+			</div>
 			{isReadOnly ? null : (
-				<div className="flex flex-col-reverse justify-between gap-2 sm:flex-row">
+				<div className="sticky bottom-0 z-10 -mx-page -mb-page flex flex-col-reverse justify-between gap-2 border-t border-border bg-background px-page py-3 sm:flex-row">
 					<Button
 						type="button"
 						variant="secondary"
@@ -367,8 +466,7 @@ export function TargetingForm({
 	);
 }
 
-type LookupMultiSelectProps = {
-	label: string;
+type ChipGroupProps = {
 	items: LookupItem[];
 	selected: string[];
 	readOnly: boolean;
@@ -376,33 +474,43 @@ type LookupMultiSelectProps = {
 	onChange: (codes: string[]) => void;
 };
 
-function LookupMultiSelect({
-	label,
+/** Lookup items as toggle chips; the selection keeps the lookup order. */
+function ChipGroup({
 	items,
 	selected,
 	readOnly,
 	error,
 	onChange,
-}: LookupMultiSelectProps) {
+}: ChipGroupProps) {
 	return (
-		<FormField label={label} error={error}>
-			<Dropdown
-				multiSelect
-				multiSelectExpandMode="showSome"
-				showNoneOption
-				noneOptionValue="campaigns.targeting.clear"
-				items={items.map((item) => ({ value: item.id, label: item.name }))}
-				selected={selected}
-				setSelected={(codes: string[]) => {
-					onChange(codes);
-				}}
-				disabled={readOnly}
-				placeholder={label}
-				error={error}
-				hideErrorMessage
-				className="w-full text-body-md!"
-			/>
-		</FormField>
+		<div className="flex flex-col gap-2">
+			<div className="flex flex-wrap gap-2">
+				{items.map((item) => {
+					const isSelected = selected.includes(item.id);
+					return (
+						<ToggleChip
+							key={item.id}
+							selected={isSelected}
+							disabled={readOnly}
+							onClick={() => {
+								onChange(
+									isSelected
+										? selected.filter((code) => code !== item.id)
+										: items
+												.map((option) => option.id)
+												.filter(
+													(code) => code === item.id || selected.includes(code),
+												),
+								);
+							}}
+						>
+							{item.name}
+						</ToggleChip>
+					);
+				})}
+			</div>
+			{error ? <FieldMessage message={error} /> : null}
+		</div>
 	);
 }
 
@@ -423,8 +531,8 @@ function DeliveryModeField({
 		{ mode: "FIXED" as const, label: t("campaigns.targeting.fixed") },
 	];
 	return (
-		<FormField label={t("campaigns.targeting.deliveryMode")}>
-			<div className="flex flex-wrap gap-2">
+		<FormField caps label={t("campaigns.targeting.deliveryMode")}>
+			<div className="grid grid-cols-2 gap-2">
 				{modes.map((option) => (
 					<ChoiceButton
 						key={option.mode}
