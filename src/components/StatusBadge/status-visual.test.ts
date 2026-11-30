@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ADVERTISER_STATUSES } from "@/features/admin/advertisers/advertiser-summary";
+import { DRIVER_STATUSES } from "@/features/admin/drivers/driver-summary";
 import { CAMPAIGN_STATUSES } from "@/features/campaigns/types";
 import ar from "@/i18n/locales/ar.json";
 import en from "@/i18n/locales/en.json";
@@ -63,9 +64,23 @@ describe("statusVisual", () => {
 		}
 	});
 
+	it("gives each Driver status the same visual as the Advertiser status", () => {
+		for (const status of DRIVER_STATUSES) {
+			const driver = statusVisual("driver", status);
+			const advertiser = statusVisual("advertiser", status);
+			expect([driver.token, driver.tone, driver.icon]).toEqual([
+				advertiser.token,
+				advertiser.tone,
+				advertiser.icon,
+			]);
+			expect(driver.labelKey).toBe(`admin.drivers.statuses.${status}`);
+		}
+	});
+
 	it("has a label key in English and Arabic for every status", () => {
 		const all = [
 			...ADVERTISER_STATUSES.map((s) => statusVisual("advertiser", s)),
+			...DRIVER_STATUSES.map((s) => statusVisual("driver", s)),
 			...CAMPAIGN_STATUSES.map((s) => statusVisual("campaign", s)),
 		];
 		for (const { labelKey } of all) {

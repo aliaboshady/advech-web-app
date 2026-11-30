@@ -1,4 +1,5 @@
 import type { AdvertiserStatus } from "@/features/admin/advertisers/advertiser-summary";
+import type { DriverStatus } from "@/features/admin/drivers/driver-summary";
 import type { CampaignStatus } from "@/features/campaigns/types";
 
 export type StatusToken =
@@ -23,14 +24,17 @@ export type StatusVisual = {
 	readonly tone: StatusTone;
 	readonly labelKey:
 		| `admin.advertisers.statuses.${AdvertiserStatus}`
+		| `admin.drivers.statuses.${DriverStatus}`
 		| `campaigns.statuses.${CampaignStatus}`;
 	readonly icon?: StatusIcon;
 };
 
-export type StatusKind = "advertiser" | "campaign";
+export type StatusKind = "advertiser" | "driver" | "campaign";
 export type StatusOf<K extends StatusKind> = K extends "advertiser"
 	? AdvertiserStatus
-	: CampaignStatus;
+	: K extends "driver"
+		? DriverStatus
+		: CampaignStatus;
 
 type Shape = Omit<StatusVisual, "labelKey">;
 
@@ -48,6 +52,9 @@ const ADVERTISER_SHAPES: Record<AdvertiserStatus, Shape> = {
 	IN_PROGRESS: { token: "warning", tone: "soft" },
 	SUSPENDED: { token: "destructive", tone: "soft", icon: "ban" },
 };
+
+/** A Driver's status reads exactly like an Advertiser's. */
+const DRIVER_SHAPES: Record<DriverStatus, Shape> = ADVERTISER_SHAPES;
 
 const CAMPAIGN_SHAPES: Record<CampaignStatus, Shape> = {
 	...SHARED,
@@ -67,6 +74,12 @@ export function statusVisual<K extends StatusKind>(
 		return {
 			...ADVERTISER_SHAPES[status as AdvertiserStatus],
 			labelKey: `admin.advertisers.statuses.${status as AdvertiserStatus}`,
+		};
+	}
+	if (kind === "driver") {
+		return {
+			...DRIVER_SHAPES[status as DriverStatus],
+			labelKey: `admin.drivers.statuses.${status as DriverStatus}`,
 		};
 	}
 	return {

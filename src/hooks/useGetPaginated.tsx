@@ -8,25 +8,31 @@ type GetPaginatedArgs<P extends PaginatedPayload, R> = {
 	delay?: number;
 	dependencies?: DependencyList;
 	requestExtraPayload?: () => Partial<P>;
+	/** Sort the list opens on. Defaults to `createdAt`, newest first. */
+	initialSort?: { readonly sortBy: string; readonly sortType: SortType };
 };
+
+const DEFAULT_SORT = { sortBy: "createdAt", sortType: "desc" } as const;
 
 export function useGetPaginated<P extends PaginatedPayload, R>({
 	request,
 	dependencies = [],
 	delay = 500,
 	requestExtraPayload,
+	initialSort = DEFAULT_SORT,
 }: GetPaginatedArgs<P, R>) {
 	const [page, setPage] = useState(1);
 	const [limit, setLimitValue] = useState(10);
 	const [search, setSearch] = useState<string>("");
-	const [sortBy, setSortBy] = useState<string>("createdAt");
-	const [sortType, setSortType] = useState<SortType>("desc");
+	const [sortBy, setSortBy] = useState<string>(initialSort.sortBy);
+	const [sortType, setSortType] = useState<SortType>(initialSort.sortType);
 	const [debouncedSearch, setDebouncedSearch] = useState<string>(search);
 
 	const {
 		request: fetch,
 		data,
 		isLoading,
+		error,
 	} = useRequest<P, BackendResponse<R>>(request);
 
 	const refetch = async () => {
@@ -65,6 +71,7 @@ export function useGetPaginated<P extends PaginatedPayload, R>({
 		refetch,
 		data,
 		isLoading,
+		error,
 		page,
 		setPage,
 		limit,

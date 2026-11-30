@@ -17,6 +17,7 @@ import { Route as OnboardingOnboardingRouteImport } from './routes/_onboarding/o
 import { Route as PrivateIndexRouteImport } from './routes/_private/index'
 import { Route as PrivateAdminRouteRouteImport } from './routes/_private/admin/route'
 import { Route as PrivateAdminIndexRouteImport } from './routes/_private/admin/index'
+import { Route as PrivateAdminDriversRouteRouteImport } from './routes/_private/admin/drivers/route'
 import { Route as PrivateAdminInterestsRouteImport } from './routes/_private/admin/interests'
 import { Route as PrivateAdminInvitesRouteImport } from './routes/_private/admin/invites'
 import { Route as PrivateAdminObjectivesRouteImport } from './routes/_private/admin/objectives'
@@ -33,6 +34,8 @@ import { Route as PublicAuthSignupRouteImport } from './routes/_public/auth/sign
 import { Route as PublicAuthVerifyEmailRouteImport } from './routes/_public/auth/verify-email'
 import { Route as PrivateAdminAdvertisersIndexRouteImport } from './routes/_private/admin/advertisers/index'
 import { Route as PrivateAdminAdvertisersIdRouteImport } from './routes/_private/admin/advertisers/$id'
+import { Route as PrivateAdminDriversIndexRouteImport } from './routes/_private/admin/drivers/index'
+import { Route as PrivateAdminDriversIdRouteImport } from './routes/_private/admin/drivers/$id'
 import { Route as PrivateAdminRolesIndexRouteImport } from './routes/_private/admin/roles/index'
 import { Route as PrivateAdminRolesIdRouteImport } from './routes/_private/admin/roles/$id'
 import { Route as PrivateAdminRolesNewRouteImport } from './routes/_private/admin/roles/new'
@@ -82,6 +85,12 @@ const PrivateAdminIndexRoute = PrivateAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PrivateAdminRouteRoute,
 } as any)
+const PrivateAdminDriversRouteRoute =
+  PrivateAdminDriversRouteRouteImport.update({
+    id: '/drivers',
+    path: '/drivers',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
 const PrivateAdminInterestsRoute = PrivateAdminInterestsRouteImport.update({
   id: '/interests',
   path: '/interests',
@@ -167,6 +176,17 @@ const PrivateAdminAdvertisersIdRoute =
     path: '/advertisers/$id',
     getParentRoute: () => PrivateAdminRouteRoute,
   } as any)
+const PrivateAdminDriversIndexRoute =
+  PrivateAdminDriversIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => PrivateAdminDriversRouteRoute,
+  } as any)
+const PrivateAdminDriversIdRoute = PrivateAdminDriversIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => PrivateAdminDriversRouteRoute,
+} as any)
 const PrivateAdminRolesIndexRoute = PrivateAdminRolesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -235,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/design-system': typeof DesignSystemRoute
   '/admin': typeof PrivateAdminRouteRouteWithChildren
   '/onboarding': typeof OnboardingOnboardingRoute
+  '/admin/drivers': typeof PrivateAdminDriversRouteRouteWithChildren
   '/admin/roles': typeof PrivateAdminRolesRouteRouteWithChildren
   '/campaigns/$id': typeof PrivateCampaignsIdRouteRouteWithChildren
   '/admin/interests': typeof PrivateAdminInterestsRoute
@@ -251,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof PrivateAdminIndexRoute
   '/campaigns/': typeof PrivateCampaignsIndexRoute
   '/admin/advertisers/$id': typeof PrivateAdminAdvertisersIdRoute
+  '/admin/drivers/$id': typeof PrivateAdminDriversIdRoute
   '/admin/roles/$id': typeof PrivateAdminRolesIdRoute
   '/admin/roles/new': typeof PrivateAdminRolesNewRoute
   '/campaigns/$id/creative': typeof PrivateCampaignsIdCreativeRoute
@@ -262,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/auth/admin/login': typeof PublicAuthAdminLoginRoute
   '/auth/admin/request-password-reset': typeof PublicAuthAdminRequestPasswordResetRoute
   '/admin/advertisers/': typeof PrivateAdminAdvertisersIndexRoute
+  '/admin/drivers/': typeof PrivateAdminDriversIndexRoute
   '/admin/roles/': typeof PrivateAdminRolesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -283,6 +306,7 @@ export interface FileRoutesByTo {
   '/admin': typeof PrivateAdminIndexRoute
   '/campaigns': typeof PrivateCampaignsIndexRoute
   '/admin/advertisers/$id': typeof PrivateAdminAdvertisersIdRoute
+  '/admin/drivers/$id': typeof PrivateAdminDriversIdRoute
   '/admin/roles/$id': typeof PrivateAdminRolesIdRoute
   '/admin/roles/new': typeof PrivateAdminRolesNewRoute
   '/campaigns/$id/creative': typeof PrivateCampaignsIdCreativeRoute
@@ -294,6 +318,7 @@ export interface FileRoutesByTo {
   '/auth/admin/login': typeof PublicAuthAdminLoginRoute
   '/auth/admin/request-password-reset': typeof PublicAuthAdminRequestPasswordResetRoute
   '/admin/advertisers': typeof PrivateAdminAdvertisersIndexRoute
+  '/admin/drivers': typeof PrivateAdminDriversIndexRoute
   '/admin/roles': typeof PrivateAdminRolesIndexRoute
 }
 export interface FileRoutesById {
@@ -305,6 +330,7 @@ export interface FileRoutesById {
   '/_private/admin': typeof PrivateAdminRouteRouteWithChildren
   '/_onboarding/onboarding': typeof OnboardingOnboardingRoute
   '/_private/': typeof PrivateIndexRoute
+  '/_private/admin/drivers': typeof PrivateAdminDriversRouteRouteWithChildren
   '/_private/admin/roles': typeof PrivateAdminRolesRouteRouteWithChildren
   '/_private/campaigns/$id': typeof PrivateCampaignsIdRouteRouteWithChildren
   '/_private/admin/interests': typeof PrivateAdminInterestsRoute
@@ -321,6 +347,7 @@ export interface FileRoutesById {
   '/_private/admin/': typeof PrivateAdminIndexRoute
   '/_private/campaigns/': typeof PrivateCampaignsIndexRoute
   '/_private/admin/advertisers/$id': typeof PrivateAdminAdvertisersIdRoute
+  '/_private/admin/drivers/$id': typeof PrivateAdminDriversIdRoute
   '/_private/admin/roles/$id': typeof PrivateAdminRolesIdRoute
   '/_private/admin/roles/new': typeof PrivateAdminRolesNewRoute
   '/_private/campaigns/$id/creative': typeof PrivateCampaignsIdCreativeRoute
@@ -332,6 +359,7 @@ export interface FileRoutesById {
   '/_public/auth/admin/login': typeof PublicAuthAdminLoginRoute
   '/_public/auth/admin/request-password-reset': typeof PublicAuthAdminRequestPasswordResetRoute
   '/_private/admin/advertisers/': typeof PrivateAdminAdvertisersIndexRoute
+  '/_private/admin/drivers/': typeof PrivateAdminDriversIndexRoute
   '/_private/admin/roles/': typeof PrivateAdminRolesIndexRoute
 }
 export interface FileRouteTypes {
@@ -341,6 +369,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/admin'
     | '/onboarding'
+    | '/admin/drivers'
     | '/admin/roles'
     | '/campaigns/$id'
     | '/admin/interests'
@@ -357,6 +386,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/campaigns/'
     | '/admin/advertisers/$id'
+    | '/admin/drivers/$id'
     | '/admin/roles/$id'
     | '/admin/roles/new'
     | '/campaigns/$id/creative'
@@ -368,6 +398,7 @@ export interface FileRouteTypes {
     | '/auth/admin/login'
     | '/auth/admin/request-password-reset'
     | '/admin/advertisers/'
+    | '/admin/drivers/'
     | '/admin/roles/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -389,6 +420,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/campaigns'
     | '/admin/advertisers/$id'
+    | '/admin/drivers/$id'
     | '/admin/roles/$id'
     | '/admin/roles/new'
     | '/campaigns/$id/creative'
@@ -400,6 +432,7 @@ export interface FileRouteTypes {
     | '/auth/admin/login'
     | '/auth/admin/request-password-reset'
     | '/admin/advertisers'
+    | '/admin/drivers'
     | '/admin/roles'
   id:
     | '__root__'
@@ -410,6 +443,7 @@ export interface FileRouteTypes {
     | '/_private/admin'
     | '/_onboarding/onboarding'
     | '/_private/'
+    | '/_private/admin/drivers'
     | '/_private/admin/roles'
     | '/_private/campaigns/$id'
     | '/_private/admin/interests'
@@ -426,6 +460,7 @@ export interface FileRouteTypes {
     | '/_private/admin/'
     | '/_private/campaigns/'
     | '/_private/admin/advertisers/$id'
+    | '/_private/admin/drivers/$id'
     | '/_private/admin/roles/$id'
     | '/_private/admin/roles/new'
     | '/_private/campaigns/$id/creative'
@@ -437,6 +472,7 @@ export interface FileRouteTypes {
     | '/_public/auth/admin/login'
     | '/_public/auth/admin/request-password-reset'
     | '/_private/admin/advertisers/'
+    | '/_private/admin/drivers/'
     | '/_private/admin/roles/'
   fileRoutesById: FileRoutesById
 }
@@ -503,6 +539,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof PrivateAdminIndexRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
+    '/_private/admin/drivers': {
+      id: '/_private/admin/drivers'
+      path: '/drivers'
+      fullPath: '/admin/drivers'
+      preLoaderRoute: typeof PrivateAdminDriversRouteRouteImport
       parentRoute: typeof PrivateAdminRouteRoute
     }
     '/_private/admin/interests': {
@@ -617,6 +660,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateAdminAdvertisersIdRouteImport
       parentRoute: typeof PrivateAdminRouteRoute
     }
+    '/_private/admin/drivers/': {
+      id: '/_private/admin/drivers/'
+      path: '/'
+      fullPath: '/admin/drivers/'
+      preLoaderRoute: typeof PrivateAdminDriversIndexRouteImport
+      parentRoute: typeof PrivateAdminDriversRouteRoute
+    }
+    '/_private/admin/drivers/$id': {
+      id: '/_private/admin/drivers/$id'
+      path: '/$id'
+      fullPath: '/admin/drivers/$id'
+      preLoaderRoute: typeof PrivateAdminDriversIdRouteImport
+      parentRoute: typeof PrivateAdminDriversRouteRoute
+    }
     '/_private/admin/roles/': {
       id: '/_private/admin/roles/'
       path: '/'
@@ -709,6 +766,22 @@ const OnboardingRouteRouteWithChildren = OnboardingRouteRoute._addFileChildren(
   OnboardingRouteRouteChildren,
 )
 
+interface PrivateAdminDriversRouteRouteChildren {
+  PrivateAdminDriversIdRoute: typeof PrivateAdminDriversIdRoute
+  PrivateAdminDriversIndexRoute: typeof PrivateAdminDriversIndexRoute
+}
+
+const PrivateAdminDriversRouteRouteChildren: PrivateAdminDriversRouteRouteChildren =
+  {
+    PrivateAdminDriversIdRoute: PrivateAdminDriversIdRoute,
+    PrivateAdminDriversIndexRoute: PrivateAdminDriversIndexRoute,
+  }
+
+const PrivateAdminDriversRouteRouteWithChildren =
+  PrivateAdminDriversRouteRoute._addFileChildren(
+    PrivateAdminDriversRouteRouteChildren,
+  )
+
 interface PrivateAdminRolesRouteRouteChildren {
   PrivateAdminRolesIdRoute: typeof PrivateAdminRolesIdRoute
   PrivateAdminRolesNewRoute: typeof PrivateAdminRolesNewRoute
@@ -728,6 +801,7 @@ const PrivateAdminRolesRouteRouteWithChildren =
   )
 
 interface PrivateAdminRouteRouteChildren {
+  PrivateAdminDriversRouteRoute: typeof PrivateAdminDriversRouteRouteWithChildren
   PrivateAdminRolesRouteRoute: typeof PrivateAdminRolesRouteRouteWithChildren
   PrivateAdminInterestsRoute: typeof PrivateAdminInterestsRoute
   PrivateAdminInvitesRoute: typeof PrivateAdminInvitesRoute
@@ -740,6 +814,7 @@ interface PrivateAdminRouteRouteChildren {
 }
 
 const PrivateAdminRouteRouteChildren: PrivateAdminRouteRouteChildren = {
+  PrivateAdminDriversRouteRoute: PrivateAdminDriversRouteRouteWithChildren,
   PrivateAdminRolesRouteRoute: PrivateAdminRolesRouteRouteWithChildren,
   PrivateAdminInterestsRoute: PrivateAdminInterestsRoute,
   PrivateAdminInvitesRoute: PrivateAdminInvitesRoute,
