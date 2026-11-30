@@ -3,6 +3,7 @@
 // plain English and deliberately skip i18n. It never touches the saved theme
 // or language: the switchers below only set attributes on <html> and restore
 // them on leave.
+
 import {
 	ArrowRightIcon,
 	BellIcon,
@@ -26,7 +27,6 @@ import {
 	TableCardHeader,
 	TableCardToolbar,
 } from "@/components/TableCard";
-import { Tab } from "@/components/Tabs/Tab";
 import {
 	Avatar,
 	AvatarBadge,
@@ -112,6 +112,8 @@ import {
 	AuthFormError,
 	authLinkClass,
 } from "@/features/auth/components/AuthShell";
+import { getCampaignSteps } from "@/features/campaigns/campaign-steps";
+import { CampaignStepper } from "@/features/campaigns/components/CampaignStepper";
 import { CAMPAIGN_STATUSES } from "@/features/campaigns/types";
 
 type Theme = "light" | "dark";
@@ -678,13 +680,16 @@ export default function DesignSystemPage() {
 						</Row>
 					</Section>
 
-					<Section title="Tabs (campaign steps)">
-						<Row>
-							<Tab title="Identity" done />
-							<Tab title="Targeting" activeTabId />
-							<Tab title="Creative" />
-							<Tab title="Review" disabled />
-						</Row>
+					<Section title="Campaign stepper">
+						<CampaignStepper
+							steps={getCampaignSteps({
+								current: "targeting",
+								missing: ["creative"],
+							})}
+						/>
+						<CampaignStepper
+							steps={getCampaignSteps({ current: "identity" })}
+						/>
 					</Section>
 
 					<Section title="Overlays">

@@ -15,7 +15,7 @@ export function CampaignCreativePage({ id, campaign }: Props) {
 	return (
 		<CampaignStepLayout
 			campaign={campaign}
-			activeTabId={3}
+			step="creative"
 			description={t("campaigns.creative.description")}
 		>
 			<CampaignEditableRegion status={campaign.status}>

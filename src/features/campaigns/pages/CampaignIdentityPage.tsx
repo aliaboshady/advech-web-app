@@ -22,7 +22,7 @@ export function CampaignIdentityPage({
 	return (
 		<CampaignStepLayout
 			campaign={campaign}
-			activeTabId={1}
+			step="identity"
 			description={t("campaigns.identity.description")}
 		>
 			<CampaignEditableRegion status={campaign.status}>

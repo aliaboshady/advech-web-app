@@ -260,8 +260,10 @@
 			"states": {
 				"current": "Current step",
 				"done": "Done",
-				"incomplete": "Not done"
-			}
+				"has-gaps": "Has gaps",
+				"locked": "Locked"
+			},
+			"label": "Campaign steps"
 		},
 		"list": {
 			"description": "Create, edit and track your Campaigns.",

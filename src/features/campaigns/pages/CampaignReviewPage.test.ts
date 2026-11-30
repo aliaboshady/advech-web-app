@@ -129,6 +129,15 @@ describe("CampaignReviewPage", () => {
 		expect(html).not.toContain('href="/campaigns/camp-1/notARequirement"');
 	});
 
+	it("shows each step's state, agreeing with the gaps list", () => {
+		const html = renderPage(campaignWith(["inclusionZone"]));
+		expect(
+			[...html.matchAll(/data-state="([^"]+)"/g)].map((match) => match[1]),
+		).toEqual(["done", "has-gaps", "done", "current"]);
+		expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+		expect(html).toContain("campaigns.tabs.states.has-gaps");
+	});
+
 	it("enables Submit with no note for an editable Campaign with no gaps", () => {
 		const html = renderPage(campaignWith([]));
 		const button = submitButton(html);

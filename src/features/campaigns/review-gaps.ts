@@ -74,6 +74,11 @@ const REQUIREMENTS: Record<string, Requirement> = {
 	},
 };
 
+/** The step that fills a gap, or `null` for a code no step is known to fill. */
+export function stepForMissingCode(code: string): CampaignWizardStep | null {
+	return REQUIREMENTS[code]?.step ?? null;
+}
+
 type BuildCampaignReviewGapsInput = {
 	campaignId: string;
 	status: CampaignStatus;

@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { PageLayout } from "@/components/PageLayout";
-import { HeaderTabs } from "@/components/Tabs/HeaderTabs";
 import { LookupItem } from "@/features/lookups/types";
 import { Objective } from "@/features/Objectives/types";
-import { getCampaignTabs } from "../campaign-tabs";
+import { getCampaignSteps } from "../campaign-steps";
+import { CampaignStepper } from "../components/CampaignStepper";
 import { IdentityForm } from "../components/Forms/IdentityForm";
 
 type Props = {
@@ -27,7 +27,7 @@ export function NewCampaignPage({ objectives, currencies }: Props) {
 			description={t("campaigns.new.description")}
 			className="gap-section"
 		>
-			<HeaderTabs tabs={getCampaignTabs(t, undefined, true)} activeTabId={1} />
+			<CampaignStepper steps={getCampaignSteps({ current: "identity" })} />
 			<IdentityForm
 				submitButtonTitle={t("campaigns.identity.createAndContinue")}
 				objectives={objectives}
