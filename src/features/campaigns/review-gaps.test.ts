@@ -5,6 +5,7 @@ describe("buildCampaignReviewGaps", () => {
 	it("links a missing Flight to the Identity step", () => {
 		const gaps = buildCampaignReviewGaps({
 			campaignId: "camp-1",
+			status: "DRAFT",
 			missing: ["flight"],
 		});
 		expect(gaps.missing).toEqual([
@@ -69,6 +70,7 @@ describe("buildCampaignReviewGaps", () => {
 	] as const)("links %s to %s", (code, step, href, labelKey) => {
 		const gaps = buildCampaignReviewGaps({
 			campaignId: "camp-1",
+			status: "DRAFT",
 			missing: [code],
 		});
 		expect(gaps.missing).toEqual([{ code, labelKey, step, href }]);
@@ -77,6 +79,7 @@ describe("buildCampaignReviewGaps", () => {
 	it("lists an unknown gap without inventing a step", () => {
 		const gaps = buildCampaignReviewGaps({
 			campaignId: "camp-1",
+			status: "DRAFT",
 			missing: ["notARequirement"],
 		});
 		expect(gaps.missing).toEqual([
@@ -89,12 +92,59 @@ describe("buildCampaignReviewGaps", () => {
 		]);
 	});
 
-	it("keeps submit disabled when nothing is missing", () => {
+	it.each([
+		"DRAFT",
+		"NEEDS_CHANGES",
+	] as const)("enables Submit for a %s Campaign with no gaps", (status) => {
 		const gaps = buildCampaignReviewGaps({
 			campaignId: "camp-1",
+			status,
 			missing: [],
 		});
 		expect(gaps.missing).toEqual([]);
-		expect(gaps.submit.isDisabled).toBe(true);
+		expect(gaps.submit).toEqual({ isDisabled: false });
+	});
+
+	it("disables Submit while gaps remain", () => {
+		const gaps = buildCampaignReviewGaps({
+			campaignId: "camp-1",
+			status: "DRAFT",
+			missing: ["flight"],
+		});
+		expect(gaps.submit).toEqual({ isDisabled: true, reason: "hasGaps" });
+	});
+
+	it.each([
+		"PENDING_REVIEW",
+		"APPROVED",
+		"SCHEDULED",
+		"LIVE",
+		"COMPLETED",
+		"REJECTED",
+		"PAUSED",
+		"ARCHIVED",
+	] as const)("disables Submit for a %s Campaign as not editable", (status) => {
+		const gaps = buildCampaignReviewGaps({
+			campaignId: "camp-1",
+			status,
+			missing: ["flight"],
+		});
+		expect(gaps.submit).toEqual({ isDisabled: true, reason: "notEditable" });
+	});
+
+	it("links a Flight that starts in the past to the Identity step", () => {
+		const gaps = buildCampaignReviewGaps({
+			campaignId: "camp-1",
+			status: "DRAFT",
+			missing: ["flightStartInPast"],
+		});
+		expect(gaps.missing).toEqual([
+			{
+				code: "flightStartInPast",
+				labelKey: "campaigns.review.missing.flightStartInPast",
+				step: "identity",
+				href: "/campaigns/camp-1/identity",
+			},
+		]);
 	});
 });

@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormSectionCard } from "@/components/FormSectionCard";
-import { Button } from "@/components/ui/button";
 import { CampaignReviewSummary } from "../components/CampaignReviewSummary";
 import { CampaignStepLayout } from "../components/CampaignStepLayout";
+import { SubmitCampaignAction } from "../components/SubmitCampaignAction";
 import {
 	buildCampaignReviewGaps,
 	type CampaignWizardStep,
@@ -17,11 +17,25 @@ type Props = {
 	campaign: Campaign;
 };
 
+/** Gaps a refused Submission reported, for the Campaign as it was then loaded. */
+type RefusedSubmission = {
+	campaign: Campaign;
+	missing: readonly string[];
+};
+
 export function CampaignReviewPage({ id, campaign }: Props) {
 	const { t } = useTranslation();
+	const [refused, setRefused] = useState<RefusedSubmission | null>(null);
+	// A refused Submission's gaps stand in for Completeness until the route
+	// loads the Campaign again (a new object).
+	const missing =
+		refused?.campaign === campaign
+			? refused.missing
+			: campaign.completeness.missing;
 	const gaps = buildCampaignReviewGaps({
 		campaignId: id,
-		missing: campaign.completeness.missing,
+		status: campaign.status,
+		missing,
 	});
 	return (
 		<CampaignStepLayout
@@ -41,21 +55,13 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 					</ul>
 				</FormSectionCard>
 			) : null}
-			<div className="flex flex-col items-end gap-2">
-				<Button
-					type="button"
-					disabled={gaps.submit.isDisabled}
-					aria-describedby="campaign-review-submit-note"
-				>
-					{t("campaigns.review.submit")}
-				</Button>
-				<p
-					id="campaign-review-submit-note"
-					className="text-body-md text-muted-foreground"
-				>
-					{t("campaigns.review.submitUnavailable")}
-				</p>
-			</div>
+			<SubmitCampaignAction
+				campaignId={id}
+				state={gaps.submit}
+				onRefusedWithGaps={(refusedMissing) =>
+					setRefused({ campaign, missing: refusedMissing })
+				}
+			/>
 		</CampaignStepLayout>
 	);
 }

@@ -184,6 +184,16 @@ describe("resolveErrorMessage", () => {
 			"لم تعد هذه الحملة مسودة، لذلك لا يمكن حذفها",
 		],
 		["CAMPAIGN_NOT_FOUND", "Campaign not found", "الحملة غير موجودة"],
+		[
+			"CAMPAIGN_NOT_SUBMITTABLE",
+			"This Campaign can no longer be submitted because its status changed",
+			"لم يعد من الممكن إرسال هذه الحملة لأن حالتها تغيّرت",
+		],
+		[
+			"CAMPAIGN_INCOMPLETE",
+			"This Campaign still has gaps to fill before it can be submitted",
+			"لا تزال في هذه الحملة نواقص يجب إكمالها قبل إرسالها",
+		],
 	])("maps the Campaign lifecycle refusal %s in en and ar", (code, english, arabic) => {
 		const error = { code, message: "from the server" };
 		expect(resolveErrorMessage(error, "en")).toBe(english);

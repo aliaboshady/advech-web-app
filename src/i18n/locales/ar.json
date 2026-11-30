@@ -211,7 +211,12 @@
 		"review": {
 			"missingTitle": "ما زال ناقصًا",
 			"submit": "إرسال",
-			"submitUnavailable": "الإرسال غير متاح بعد.",
+			"submitting": "جارٍ الإرسال…",
+			"submitted": "تم إرسال الحملة للمراجعة",
+			"submitDisabled": {
+				"hasGaps": "أكمل ما زال ناقصًا قبل الإرسال.",
+				"notEditable": "لا يمكن إرسال الحملة إلا وهي مسودة أو بعد إعادتها للتعديل."
+			},
 			"file": "الملف",
 			"dimensions": "الأبعاد",
 			"length": "الطول",
@@ -224,6 +229,7 @@
 				"name": "أضف اسم الحملة",
 				"objective": "اختر الهدف",
 				"flight": "حدّد فترة العرض",
+				"flightStartInPast": "انقل بداية فترة العرض إلى اليوم أو بعده",
 				"totalBudget": "حدّد إجمالي الميزانية",
 				"timeZone": "اختر المنطقة الزمنية",
 				"dayparting": "حدّد أوقات العرض",
@@ -339,6 +345,8 @@
 		"CAMPAIGN_NOT_FOUND": "الحملة غير موجودة",
 		"CAMPAIGN_NOT_EDITABLE": "لا يمكن تعديل الحملة إلا وهي مسودة أو بعد إعادتها للتعديل",
 		"CAMPAIGN_NOT_DELETABLE": "لم تعد هذه الحملة مسودة، لذلك لا يمكن حذفها",
+		"CAMPAIGN_NOT_SUBMITTABLE": "لم يعد من الممكن إرسال هذه الحملة لأن حالتها تغيّرت",
+		"CAMPAIGN_INCOMPLETE": "لا تزال في هذه الحملة نواقص يجب إكمالها قبل إرسالها",
 		"OBJECTIVE_NOT_AVAILABLE": "هذا الهدف غير متاح",
 		"FLIGHT_DATES_INVALID": "يجب أن تنتهي فترة العرض في تاريخ بدايتها أو بعده",
 		"TIME_ZONE_NOT_AVAILABLE": "هذه المنطقة الزمنية غير متاحة",

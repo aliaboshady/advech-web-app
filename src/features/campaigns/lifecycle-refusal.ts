@@ -18,3 +18,31 @@ export function isStaleCampaignRefusal(error: unknown): boolean {
 	const { code } = error;
 	return typeof code === "string" && STALE_CAMPAIGN_CODES.has(code);
 }
+
+/**
+ * The gaps a Submission was refused for (`CAMPAIGN_INCOMPLETE`'s
+ * `details.missing`), or null when the failure was something else.
+ */
+export function submissionGaps(error: unknown): readonly string[] | null {
+	if (
+		typeof error !== "object" ||
+		error === null ||
+		!("code" in error) ||
+		error.code !== "CAMPAIGN_INCOMPLETE" ||
+		!("details" in error)
+	) {
+		return null;
+	}
+	const { details } = error;
+	if (
+		typeof details !== "object" ||
+		details === null ||
+		!("missing" in details) ||
+		!Array.isArray(details.missing)
+	) {
+		return null;
+	}
+	return details.missing.filter(
+		(code): code is string => typeof code === "string",
+	);
+}

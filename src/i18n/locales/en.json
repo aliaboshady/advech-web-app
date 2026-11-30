@@ -211,7 +211,12 @@
 		"review": {
 			"missingTitle": "Still missing",
 			"submit": "Submit",
-			"submitUnavailable": "Submission is not available yet.",
+			"submitting": "Submitting…",
+			"submitted": "Campaign submitted for review",
+			"submitDisabled": {
+				"hasGaps": "Fill in what is still missing before you submit.",
+				"notEditable": "Only a draft or a Campaign returned for changes can be submitted."
+			},
 			"file": "File",
 			"dimensions": "Dimensions",
 			"length": "Length",
@@ -224,6 +229,7 @@
 				"name": "Add a Campaign name",
 				"objective": "Choose an Objective",
 				"flight": "Set the Flight",
+				"flightStartInPast": "Move the Flight start to today or later",
 				"totalBudget": "Set the total Budget",
 				"timeZone": "Choose a time zone",
 				"dayparting": "Set the Dayparting",
@@ -339,6 +345,8 @@
 		"CAMPAIGN_NOT_FOUND": "Campaign not found",
 		"CAMPAIGN_NOT_EDITABLE": "A Campaign can only be changed while it is a draft or has been returned for changes",
 		"CAMPAIGN_NOT_DELETABLE": "This Campaign is no longer a draft, so it cannot be deleted",
+		"CAMPAIGN_NOT_SUBMITTABLE": "This Campaign can no longer be submitted because its status changed",
+		"CAMPAIGN_INCOMPLETE": "This Campaign still has gaps to fill before it can be submitted",
 		"OBJECTIVE_NOT_AVAILABLE": "That Objective is not available",
 		"FLIGHT_DATES_INVALID": "The Flight must end on or after it starts",
 		"TIME_ZONE_NOT_AVAILABLE": "That time zone is not available",
