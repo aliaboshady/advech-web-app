@@ -184,6 +184,11 @@ describe("resolveErrorMessage", () => {
 			"لم تعد هذه الحملة مسودة، لذلك لا يمكن حذفها",
 		],
 		["CAMPAIGN_NOT_FOUND", "Campaign not found", "الحملة غير موجودة"],
+		[
+			"CAMPAIGN_NOT_ARCHIVABLE",
+			"This Campaign cannot be archived: drafts are deleted instead, and archived Campaigns stay archived",
+			"لا يمكن أرشفة هذه الحملة: المسودات تُحذف بدلًا من ذلك، والحملات المؤرشفة تبقى مؤرشفة",
+		],
 	])("maps the Campaign lifecycle refusal %s in en and ar", (code, english, arabic) => {
 		const error = { code, message: "from the server" };
 		expect(resolveErrorMessage(error, "en")).toBe(english);
