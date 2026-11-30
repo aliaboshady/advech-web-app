@@ -1,9 +1,9 @@
 import { useRouter } from "@tanstack/react-router";
+import { ImageIcon, UploadIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import FileUploadDropzone from "@/components/FileDropzone";
-import { FormSectionCard } from "@/components/FormSectionCard";
 import { Button } from "@/components/ui/button";
 import useRequest from "@/hooks/useRequest";
 import i18n from "@/i18n";
@@ -21,12 +21,14 @@ import {
 	gateCreativeFile,
 	isVideoContentType,
 } from "../../creative-limits";
+import { isCampaignEditable } from "../../is-campaign-editable";
 import { measureCreativeFile } from "../../measure-creative";
-import { CampaignCreative } from "../../types";
+import { CampaignCreative, CampaignStatus } from "../../types";
 import {
 	CreativeUploadClient,
 	uploadCampaignCreative,
 } from "../../upload-campaign-creative";
+import { FormPanel } from "./FormPanel";
 
 const creativeUploadClient: CreativeUploadClient = {
 	deleteCreative,
@@ -45,6 +47,7 @@ const FAILURE_MESSAGES = {
 type Props = {
 	campaignId: string;
 	creative: CampaignCreative | null;
+	status: CampaignStatus;
 };
 
 function CreativePreview({ creative }: { creative: CampaignCreative }) {
@@ -60,7 +63,7 @@ function CreativePreview({ creative }: { creative: CampaignCreative }) {
 			<video
 				src={creative.previewUrl}
 				controls
-				className="max-h-64 w-full rounded-md bg-muted @md/formSection:col-span-2"
+				className="max-h-64 w-full rounded-md bg-muted"
 			>
 				<track kind="captions" />
 			</video>
@@ -70,14 +73,19 @@ function CreativePreview({ creative }: { creative: CampaignCreative }) {
 		<img
 			src={creative.previewUrl}
 			alt={creative.originalFilename}
-			className="max-h-64 w-full rounded-md bg-muted object-contain @md/formSection:col-span-2"
+			className="max-h-64 w-full rounded-md bg-muted object-contain"
 		/>
 	);
 }
 
-export function CreativeForm({ campaignId, creative: initialCreative }: Props) {
+export function CreativeForm({
+	campaignId,
+	creative: initialCreative,
+	status,
+}: Props) {
 	const { t } = useTranslation();
 	const router = useRouter();
+	const isEditable = isCampaignEditable(status);
 	const [creative, setCreative] = useState<CampaignCreative | null>(
 		initialCreative,
 	);
@@ -144,46 +152,63 @@ export function CreativeForm({ campaignId, creative: initialCreative }: Props) {
 			reportFailure(error);
 		}
 	};
+	const goBack = (): void => {
+		router.navigate({
+			to: "/campaigns/$id/targeting",
+			params: { id: campaignId },
+		});
+	};
 	return (
 		<div className="flex w-full flex-col gap-section">
 			{creative ? (
-				<FormSectionCard
+				<FormPanel
 					title={t("campaigns.creative.currentTitle")}
 					description={creative.originalFilename}
+					icon={<ImageIcon className="size-5" />}
 				>
 					<CreativePreview creative={creative} />
-				</FormSectionCard>
+				</FormPanel>
 			) : null}
-			<FormSectionCard
+			<FormPanel
 				title={
 					creative
 						? t("campaigns.creative.replaceTitle")
 						: t("campaigns.creative.uploadTitle")
 				}
 				description={t("campaigns.creative.hint")}
-				footer={
+				icon={<UploadIcon className="size-5" />}
+			>
+				<FileUploadDropzone
+					file={file}
+					setFile={selectFile}
+					accept={CREATIVE_FILE_ACCEPT}
+					maxSize={CREATIVE_VIDEO_MAX_BYTES}
+					isUploading={isSaving}
+					error={fileError}
+				/>
+			</FormPanel>
+			{isEditable ? (
+				<div className="sticky bottom-0 z-10 -mx-page -mb-page flex flex-col-reverse justify-between gap-2 border-t border-border bg-background px-page py-3 sm:flex-row">
 					<Button
+						type="button"
+						variant="secondary"
+						className="w-full sm:w-fit"
+						onClick={goBack}
+					>
+						{t("campaigns.creative.back")}
+					</Button>
+					<Button
+						type="button"
+						className="w-full sm:w-fit"
+						disabled={isSaving}
 						onClick={() => {
 							saveAndContinue().catch(() => {});
 						}}
-						disabled={isSaving}
-						className="w-full @sm/formSection:w-fit"
 					>
 						{t("campaigns.creative.saveAndContinue")}
 					</Button>
-				}
-			>
-				<div className="@md/formSection:col-span-2">
-					<FileUploadDropzone
-						file={file}
-						setFile={selectFile}
-						accept={CREATIVE_FILE_ACCEPT}
-						maxSize={CREATIVE_VIDEO_MAX_BYTES}
-						isUploading={isSaving}
-						error={fileError}
-					/>
 				</div>
-			</FormSectionCard>
+			) : null}
 		</div>
 	);
 }

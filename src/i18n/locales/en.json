@@ -209,6 +209,7 @@
 			}
 		},
 		"creative": {
+			"back": "Back",
 			"saveAndContinue": "Save and continue",
 			"hint": "jpeg, png or gif up to 10 MB. mp4 or mov up to 50 MB.",
 			"unsupportedType": "Choose a jpeg, png, gif, mp4 or mov file.",
