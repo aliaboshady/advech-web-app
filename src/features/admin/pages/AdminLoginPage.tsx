@@ -1,9 +1,9 @@
 import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
 import { useFormik } from "formik";
 import { KeyRoundIcon, MailIcon } from "lucide-react";
-import { useTopLoader } from "nextjs-toploader";
 import { useTranslation } from "react-i18next";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
+import { useTopLoader } from "@/components/TopLoader";
 import { Button } from "@/components/ui/button";
 import { signedInLeavePublic } from "@/features/access/decide-route";
 import {

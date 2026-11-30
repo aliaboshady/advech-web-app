@@ -1,11 +1,11 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useFormik } from "formik";
 import { MailIcon, SquareAsteriskIcon } from "lucide-react";
-import { useTopLoader } from "nextjs-toploader";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
+import { useTopLoader } from "@/components/TopLoader";
 import { Button } from "@/components/ui/button";
 import { AuthFormError, AuthShell } from "@/features/auth/components/AuthShell";
 import useRequest from "@/hooks/useRequest";

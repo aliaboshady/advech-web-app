@@ -7,13 +7,13 @@ import {
 	useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import NextTopLoaderImport, { useTopLoader } from "nextjs-toploader";
 import { useEffect } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 import "../styles.css";
 import { NotFoundPage } from "@/components/NotFoundPage";
+import { useTopLoader } from "@/components/TopLoader";
 import { me } from "@/features/users/api/me";
 import { loadCachedMe } from "@/features/users/load-cached-me";
 import { registerSessionRefresh } from "@/features/users/refresh-session";
@@ -26,10 +26,6 @@ async function fetchSessionUser(): Promise<User | null> {
 	const response = await me();
 	return response?.data ?? null;
 }
-
-const NextTopLoader =
-	(NextTopLoaderImport as { default?: typeof NextTopLoaderImport }).default ??
-	NextTopLoaderImport;
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -92,17 +88,6 @@ function RootComponent() {
 	return (
 		<>
 			<HeadContent />
-			<NextTopLoader
-				color="#FF5001"
-				initialPosition={0.08}
-				crawlSpeed={200}
-				height={5}
-				crawl={true}
-				showSpinner={false}
-				easing="ease"
-				speed={200}
-			/>
-
 			<ToastContainer
 				position="bottom-center"
 				className="app-toast-container"
