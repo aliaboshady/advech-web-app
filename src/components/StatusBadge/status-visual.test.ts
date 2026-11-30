@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ADVERTISER_STATUSES } from "@/features/admin/advertisers/advertiser-summary";
+import { DOCUMENT_DISPLAY_STATUSES } from "@/features/admin/drivers/driver-detail";
 import { DRIVER_STATUSES } from "@/features/admin/drivers/driver-summary";
 import { CAMPAIGN_STATUSES } from "@/features/campaigns/types";
 import ar from "@/i18n/locales/ar.json";
@@ -77,10 +78,30 @@ describe("statusVisual", () => {
 		}
 	});
 
+	it("maps Document statuses to the agreed token and tone", () => {
+		const expected = {
+			PENDING: ["info", "soft"],
+			APPROVED: ["success", "soft"],
+			REJECTED: ["destructive", "soft"],
+			NOT_SUBMITTED: ["neutral", "soft"],
+		} as const;
+		for (const status of DOCUMENT_DISPLAY_STATUSES) {
+			const { token, tone, labelKey } = statusVisual("document", status);
+			expect([token, tone]).toEqual(expected[status]);
+			expect(labelKey).toBe(`admin.drivers.documents.statuses.${status}`);
+		}
+	});
+
+	it("gives a fixable rejected Document a soft look but a final rejected Driver a filled one", () => {
+		expect(statusVisual("document", "REJECTED").tone).toBe("soft");
+		expect(statusVisual("driver", "REJECTED").tone).toBe("filled");
+	});
+
 	it("has a label key in English and Arabic for every status", () => {
 		const all = [
 			...ADVERTISER_STATUSES.map((s) => statusVisual("advertiser", s)),
 			...DRIVER_STATUSES.map((s) => statusVisual("driver", s)),
+			...DOCUMENT_DISPLAY_STATUSES.map((s) => statusVisual("document", s)),
 			...CAMPAIGN_STATUSES.map((s) => statusVisual("campaign", s)),
 		];
 		for (const { labelKey } of all) {

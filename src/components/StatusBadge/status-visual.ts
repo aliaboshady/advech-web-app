@@ -1,4 +1,5 @@
 import type { AdvertiserStatus } from "@/features/admin/advertisers/advertiser-summary";
+import type { DocumentDisplayStatus } from "@/features/admin/drivers/driver-detail";
 import type { DriverStatus } from "@/features/admin/drivers/driver-summary";
 import type { CampaignStatus } from "@/features/campaigns/types";
 
@@ -25,16 +26,19 @@ export type StatusVisual = {
 	readonly labelKey:
 		| `admin.advertisers.statuses.${AdvertiserStatus}`
 		| `admin.drivers.statuses.${DriverStatus}`
+		| `admin.drivers.documents.statuses.${DocumentDisplayStatus}`
 		| `campaigns.statuses.${CampaignStatus}`;
 	readonly icon?: StatusIcon;
 };
 
-export type StatusKind = "advertiser" | "driver" | "campaign";
+export type StatusKind = "advertiser" | "driver" | "document" | "campaign";
 export type StatusOf<K extends StatusKind> = K extends "advertiser"
 	? AdvertiserStatus
 	: K extends "driver"
 		? DriverStatus
-		: CampaignStatus;
+		: K extends "document"
+			? DocumentDisplayStatus
+			: CampaignStatus;
 
 type Shape = Omit<StatusVisual, "labelKey">;
 
@@ -55,6 +59,14 @@ const ADVERTISER_SHAPES: Record<AdvertiserStatus, Shape> = {
 
 /** A Driver's status reads exactly like an Advertiser's. */
 const DRIVER_SHAPES: Record<DriverStatus, Shape> = ADVERTISER_SHAPES;
+
+/** A rejected Document is soft: the Driver can fix it by submitting again. */
+const DOCUMENT_SHAPES: Record<DocumentDisplayStatus, Shape> = {
+	PENDING: { token: "info", tone: "soft", icon: "clock" },
+	APPROVED: { token: "success", tone: "soft", icon: "check" },
+	REJECTED: { token: "destructive", tone: "soft", icon: "x" },
+	NOT_SUBMITTED: { token: "neutral", tone: "soft" },
+};
 
 const CAMPAIGN_SHAPES: Record<CampaignStatus, Shape> = {
 	...SHARED,
@@ -80,6 +92,12 @@ export function statusVisual<K extends StatusKind>(
 		return {
 			...DRIVER_SHAPES[status as DriverStatus],
 			labelKey: `admin.drivers.statuses.${status as DriverStatus}`,
+		};
+	}
+	if (kind === "document") {
+		return {
+			...DOCUMENT_SHAPES[status as DocumentDisplayStatus],
+			labelKey: `admin.drivers.documents.statuses.${status as DocumentDisplayStatus}`,
 		};
 	}
 	return {
