@@ -19,7 +19,7 @@ import {
 } from "../draft-point";
 import { DraftPointMarker } from "./DraftPointMarker";
 import { DraftPointsMenu } from "./DraftPointsMenu";
-import { MAP_CONTROL_ATTRIBUTE } from "./RadiusMetersInput";
+import { isFromMapControl } from "./RadiusMetersInput";
 
 const MAP_ID = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID;
 const CAIRO_CENTER = { lat: 30.0444, lng: 31.2357 };
@@ -77,11 +77,7 @@ export function PointZoneMap({ points, setPoints }: Props) {
 	};
 
 	const handleMapClick = (event: MapMouseEvent): void => {
-		const target = event.domEvent?.target;
-		if (
-			target instanceof Element &&
-			target.closest(`[${MAP_CONTROL_ATTRIBUTE}]`)
-		) {
+		if (isFromMapControl(event.domEvent?.target)) {
 			return;
 		}
 		const { placeId, latLng } = event.detail;

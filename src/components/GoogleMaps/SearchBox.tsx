@@ -10,15 +10,22 @@ export function SearchBox({
 	onMark,
 	placeholder,
 	trailing,
+	hint,
+	markLabel,
 }: {
 	onSelect: (place: Place) => void;
 	onMark: (place: Place) => void;
 	placeholder?: string;
 	/** Rendered after the input, e.g. the list of dropped points. */
 	trailing?: ReactNode;
+	/** What clicking the map does, when it is not dropping a point. */
+	hint?: string;
+	/** Names a result's mark button, when `hint` does not fit it. */
+	markLabel?: string;
 }) {
 	const { t } = useTranslation();
 	const places = useMapsLibrary("places");
+	const mapHint = hint ?? t("common.mapPlaceHint");
 	const searchBoxRef = useRef<HTMLDivElement>(null);
 
 	const [input, setInput] = useState("");
@@ -115,6 +122,7 @@ export function SearchBox({
 			<div className="flex flex-row w-full items-center gap-2">
 				<input
 					value={input}
+					aria-label={placeholder ?? t("common.searchPlace")}
 					onChange={(e) => handleChange(e.target.value)}
 					onKeyDown={(event) => {
 						if (event.key === "Enter") {
@@ -128,13 +136,13 @@ export function SearchBox({
 				<Tooltip>
 					<TooltipTrigger asChild>
 						<Info
-							aria-label={t("common.mapPlaceHint")}
+							aria-label={mapHint}
 							className="size-7 shrink-0 rounded-full border border-border bg-card p-1 text-muted-foreground"
 						/>
 					</TooltipTrigger>
 
 					<TooltipContent sideOffset={5} side="bottom">
-						<p>{t("common.mapPlaceHint")}</p>
+						<p>{mapHint}</p>
 					</TooltipContent>
 				</Tooltip>
 
@@ -164,7 +172,7 @@ export function SearchBox({
 
 							<button
 								type="button"
-								aria-label={t("common.mapPlaceHint")}
+								aria-label={markLabel ?? mapHint}
 								onClick={() => handleMark(prediction)}
 								className="me-2 shrink-0 rounded-md p-1 text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
 							>

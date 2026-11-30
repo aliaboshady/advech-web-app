@@ -1,5 +1,5 @@
 import { AdvancedMarker } from "@vis.gl/react-google-maps";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { DraftPoint, draftPointLabel } from "../draft-point";
@@ -13,12 +13,16 @@ type Props = {
 	isHighlighted: boolean;
 	overlayColor: string;
 	onRadiusChange: (radiusMeters: number) => void;
-	onRemove: () => void;
+	/** Given, clicking the pin removes the point. */
+	onRemove?: () => void;
+	/** Given, the pin can be dragged to a new position. */
+	onMove?: (position: google.maps.LatLngLiteral) => void;
+	disabled?: boolean;
 };
 
 /**
- * One dropped point and its radius circle. Hovering the pin shows its radius
- * input; clicking the pin removes it.
+ * A point and its radius circle. Hovering or focusing the pin shows its radius
+ * input. The pin removes the point when clicked, or moves it when dragged.
  */
 export function DraftPointMarker({
 	point,
@@ -26,13 +30,19 @@ export function DraftPointMarker({
 	overlayColor,
 	onRadiusChange,
 	onRemove,
+	onMove,
+	disabled,
 }: Props) {
 	const { t } = useTranslation();
 	const [isHovered, setIsHovered] = useState(false);
 	const [hasFocus, setHasFocus] = useState(false);
 	const isPanelOpen = isHovered || hasFocus;
 	const label = draftPointLabel(point);
-	const position = { lat: point.lat, lng: point.lng };
+	// A new object on each render would snap the pin back in the middle of a drag.
+	const position = useMemo(
+		() => ({ lat: point.lat, lng: point.lng }),
+		[point.lat, point.lng],
+	);
 	return (
 		<>
 			<AdvancedMarker
@@ -43,6 +53,12 @@ export function DraftPointMarker({
 				// pulls focus out of the radius input. The content handles its own
 				// pointer events instead.
 				clickable={false}
+				draggable={Boolean(onMove)}
+				onDragEnd={(event) => {
+					if (event.latLng) {
+						onMove?.(event.latLng.toJSON());
+					}
+				}}
 			>
 				<div
 					role="group"
@@ -68,21 +84,36 @@ export function DraftPointMarker({
 								: "pointer-events-none opacity-0",
 						)}
 					>
-						<div className="rounded-md border border-border bg-card p-2 text-card-foreground shadow-md">
+						{/* biome-ignore lint/a11y/noStaticElementInteractions: nothing to operate here; it only keeps a press on the panel from dragging the pin */}
+						<div
+							className="rounded-md border border-border bg-card p-2 text-card-foreground shadow-md"
+							onPointerDown={(event) => event.stopPropagation()}
+							onMouseDown={(event) => event.stopPropagation()}
+						>
 							<RadiusMetersInput
 								label={t("campaigns.targeting.radiusFor", { place: label })}
 								radiusMeters={point.radiusMeters}
 								onRadiusChange={onRadiusChange}
+								disabled={disabled}
 							/>
 						</div>
 					</div>
 					<button
 						type="button"
-						aria-label={t("campaigns.targeting.removePoint", { place: label })}
-						className="cursor-pointer border-0 bg-transparent p-0"
+						aria-label={t(
+							onRemove
+								? "campaigns.targeting.removePoint"
+								: "zones.edit.map.movePin",
+							{ place: label },
+						)}
+						className={twMerge(
+							"border-0 bg-transparent p-0",
+							onRemove && "cursor-pointer",
+							onMove && "cursor-grab active:cursor-grabbing",
+						)}
 						onClick={(event) => {
 							event.stopPropagation();
-							onRemove();
+							onRemove?.();
 						}}
 					>
 						<ZonePinIcon

@@ -12,10 +12,19 @@ const RADIUS_STEP_METERS = 100;
 /** Marks controls the map's click handler must ignore. */
 export const MAP_CONTROL_ATTRIBUTE = "data-map-control";
 
+/** Whether a map click really landed on one of those controls. */
+export function isFromMapControl(target: EventTarget | null | undefined) {
+	return (
+		target instanceof Element &&
+		target.closest(`[${MAP_CONTROL_ATTRIBUTE}]`) !== null
+	);
+}
+
 type Props = {
 	label: string;
 	radiusMeters: number;
 	onRadiusChange: (radiusMeters: number) => void;
+	disabled?: boolean;
 };
 
 const stopPropagation = (event: SyntheticEvent): void => {
@@ -31,6 +40,7 @@ export function RadiusMetersInput({
 	label,
 	radiusMeters,
 	onRadiusChange,
+	disabled,
 }: Props) {
 	const { t } = useTranslation();
 	const [value, setValue] = useState(String(radiusMeters));
@@ -50,6 +60,7 @@ export function RadiusMetersInput({
 				max={ZONE_MAX_RADIUS_METERS}
 				step={RADIUS_STEP_METERS}
 				value={value}
+				disabled={disabled}
 				className="h-8 w-22 px-2 text-center text-body-md tabular-nums"
 				onPointerDown={stopPropagation}
 				onMouseDown={stopPropagation}

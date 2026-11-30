@@ -17,9 +17,12 @@ import {
 	toUpdateZonePayload,
 	toZoneEditDraft,
 	validateZoneName,
+	type ZoneDraftShape,
 } from "../zone-edit";
 import { DeleteZoneDialog } from "./DeleteZoneDialog";
 import { LeaveUnsavedGuard } from "./LeaveUnsavedGuard";
+import { PointZoneEditMap } from "./PointZoneEditMap";
+import { RadiusMetersInput } from "./RadiusMetersInput";
 import { ZoneShapeMap } from "./ZoneShapeMap";
 
 const validationSchema = yup.object({
@@ -34,7 +37,10 @@ type Props = {
 	zone: Zone;
 };
 
-/** Renames or deletes one saved Zone, with the Zone drawn below the form. */
+/**
+ * Renames, redraws or deletes one saved Zone, with the Zone drawn below the
+ * form. Only a Point Zone can be redrawn.
+ */
 export function ZoneEditor({ zone }: Props) {
 	const { t } = useTranslation();
 	const router = useRouter();
@@ -45,7 +51,7 @@ export function ZoneEditor({ zone }: Props) {
 	const { request, isLoading: isSaving } = useRequest(updateZone);
 
 	const formik = useFormik({
-		initialValues: { name: toZoneEditDraft(zone).name },
+		initialValues: toZoneEditDraft(zone),
 		validationSchema,
 		onSubmit: async (values) => {
 			const changes = toUpdateZonePayload(saved, values);
@@ -58,7 +64,7 @@ export function ZoneEditor({ zone }: Props) {
 					return;
 				}
 				setSaved(data);
-				formik.resetForm({ values: { name: data.name } });
+				formik.resetForm({ values: toZoneEditDraft(data) });
 				toast.success(t("zones.edit.saved", { name: data.name }));
 			} catch (error) {
 				handleFormikError(error, formik);
@@ -68,6 +74,20 @@ export function ZoneEditor({ zone }: Props) {
 			}
 		},
 	});
+
+	const { shape } = formik.values;
+	const changeShape = (
+		changes: Partial<Extract<ZoneDraftShape, { type: "Point" }>>,
+	): void => {
+		void formik.setValues((current) =>
+			current.shape.type === "Point"
+				? { ...current, shape: { ...current.shape, ...changes } }
+				: current,
+		);
+	};
+	const changeRadius = (radiusMeters: number): void => {
+		changeShape({ radiusMeters });
+	};
 
 	const hasChanges = toUpdateZonePayload(saved, formik.values) !== null;
 	const canSave =
@@ -121,17 +141,43 @@ export function ZoneEditor({ zone }: Props) {
 						disabled={isSaving}
 						required
 					/>
+					{shape.type === "Point" ? (
+						<div className="flex flex-col gap-2">
+							<span aria-hidden="true" className="text-body-md font-medium">
+								{t("zones.edit.radius")}
+							</span>
+							<RadiusMetersInput
+								label={t("campaigns.targeting.radiusFor", {
+									place: saved.name,
+								})}
+								radiusMeters={shape.radiusMeters}
+								onRadiusChange={changeRadius}
+								disabled={isSaving}
+							/>
+						</div>
+					) : null}
 				</FormSectionCard>
 			</form>
 
-			<div className="flex flex-col gap-stack">
-				<ZoneShapeMap geometry={saved.geometry} name={saved.name} />
-				{saved.geometry.type === "Polygon" ? (
+			{saved.geometry.type === "Polygon" ? (
+				<div className="flex flex-col gap-stack">
+					<ZoneShapeMap geometry={saved.geometry} />
 					<p className="text-body-md text-muted-foreground">
 						{t("zones.edit.polygonReadOnly")}
 					</p>
-				) : null}
-			</div>
+				</div>
+			) : null}
+			{shape.type === "Point" ? (
+				<PointZoneEditMap
+					name={saved.name}
+					lat={shape.lat}
+					lng={shape.lng}
+					radiusMeters={shape.radiusMeters}
+					onMove={changeShape}
+					onRadiusChange={changeRadius}
+					disabled={isSaving}
+				/>
+			) : null}
 
 			<DeleteZoneDialog
 				open={confirmingDelete}

@@ -4,6 +4,7 @@ import {
 	toUpdateZonePayload,
 	toZoneEditDraft,
 	validateZoneName,
+	type ZoneEditDraft,
 	zoneBounds,
 } from "./zone-edit";
 
@@ -99,11 +100,91 @@ describe("toUpdateZonePayload", () => {
 		).toBeNull();
 	});
 
+	const moveTo = (changes: {
+		lat?: number;
+		lng?: number;
+		radiusMeters?: number;
+		name?: string;
+	}): ZoneEditDraft => {
+		const { name = cairoTower.name, ...shape } = changes;
+		return {
+			name,
+			shape: {
+				type: "Point",
+				lat: 30.045915,
+				lng: 31.224289,
+				radiusMeters: 1500,
+				...shape,
+			},
+		};
+	};
+
+	it("sends only the geometry, as [lng, lat], for a moved pin", () => {
+		expect(
+			toUpdateZonePayload(cairoTower, moveTo({ lat: 30.05, lng: 31.23 })),
+		).toEqual({
+			geometry: {
+				type: "Point",
+				coordinates: [31.23, 30.05],
+				radiusMeters: 1500,
+			},
+		});
+	});
+
+	it("sends the name and the geometry together", () => {
+		expect(
+			toUpdateZonePayload(
+				cairoTower,
+				moveTo({ name: "Zamalek", lat: 30.06, radiusMeters: 800 }),
+			),
+		).toEqual({
+			name: "Zamalek",
+			geometry: {
+				type: "Point",
+				coordinates: [31.224289, 30.06],
+				radiusMeters: 800,
+			},
+		});
+	});
+
+	it("keeps the saved position for a radius-only change", () => {
+		expect(
+			toUpdateZonePayload(
+				cairoTower,
+				moveTo({ lat: 30.045918, radiusMeters: 2000 }),
+			),
+		).toEqual({
+			geometry: {
+				type: "Point",
+				coordinates: [31.224289, 30.045915],
+				radiusMeters: 2000,
+			},
+		});
+	});
+
+	it("is null for a pin moved back within tolerance", () => {
+		expect(
+			toUpdateZonePayload(
+				cairoTower,
+				moveTo({ lat: 30.045923, lng: 31.224281 }),
+			),
+		).toBeNull();
+	});
+
+	it.each([
+		["latitude", { lat: 30.045935 }],
+		["longitude", { lng: 31.224309 }],
+	])("counts a move in %s beyond tolerance", (_axis, change) => {
+		expect(toUpdateZonePayload(cairoTower, moveTo(change))).toHaveProperty(
+			"geometry",
+		);
+	});
+
 	it("never sends geometry for a Polygon", () => {
 		expect(
 			toUpdateZonePayload(downtown, {
-				...toZoneEditDraft(downtown),
 				name: "Wust El Balad",
+				shape: moveTo({}).shape,
 			}),
 		).toEqual({ name: "Wust El Balad" });
 	});

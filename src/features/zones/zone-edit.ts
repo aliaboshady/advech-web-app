@@ -1,5 +1,10 @@
 import { ZONE_NAME_MAX_LENGTH, ZONE_NAME_MIN_LENGTH } from "./draft-point";
-import { UpdateZonePayload, Zone, ZoneGeometry } from "./types";
+import {
+	PointZoneGeometry,
+	UpdateZonePayload,
+	Zone,
+	ZoneGeometry,
+} from "./types";
 
 /** A saved Zone's shape as the edit screen holds it. */
 export type ZoneDraftShape =
@@ -42,13 +47,43 @@ export function validateZoneName(
 	return length > ZONE_NAME_MAX_LENGTH ? "zoneNameMax" : null;
 }
 
+/** In degrees, about a meter: a pin dropped back this close has not moved. */
+const POSITION_TOLERANCE_DEGREES = 1e-5;
+
+function toUpdatedGeometry(
+	saved: ZoneGeometry,
+	shape: ZoneDraftShape,
+): PointZoneGeometry | null {
+	if (saved.type !== "Point" || shape.type !== "Point") {
+		return null;
+	}
+	const [lng, lat] = saved.coordinates;
+	const hasMoved =
+		Math.abs(shape.lng - lng) > POSITION_TOLERANCE_DEGREES ||
+		Math.abs(shape.lat - lat) > POSITION_TOLERANCE_DEGREES;
+	if (!hasMoved && shape.radiusMeters === saved.radiusMeters) {
+		return null;
+	}
+	return {
+		type: "Point",
+		// A radius change alone must not nudge the Zone.
+		coordinates: hasMoved ? [shape.lng, shape.lat] : saved.coordinates,
+		radiusMeters: shape.radiusMeters,
+	};
+}
+
 /** What saving the draft would change, or null when that is nothing. */
 export function toUpdateZonePayload(
 	saved: Zone,
-	draft: Pick<ZoneEditDraft, "name">,
+	draft: ZoneEditDraft,
 ): UpdateZonePayload | null {
 	const name = draft.name.trim();
-	return name === saved.name.trim() ? null : { name };
+	const geometry = toUpdatedGeometry(saved.geometry, draft.shape);
+	const changes: UpdateZonePayload = {
+		...(name === saved.name.trim() ? {} : { name }),
+		...(geometry ? { geometry } : {}),
+	};
+	return Object.keys(changes).length > 0 ? changes : null;
 }
 
 const METERS_PER_DEGREE = 111_320;

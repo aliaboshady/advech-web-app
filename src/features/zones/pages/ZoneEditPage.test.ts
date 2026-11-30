@@ -33,18 +33,29 @@ vi.mock("../components/DeleteZoneDialog", () => ({
 	DeleteZoneDialog: () => null,
 }));
 
+vi.mock("@/components/GoogleMaps/SearchBox", () => ({
+	SearchBox: () => createElement("div", { "data-shape": "search" }),
+}));
+vi.mock("@/components/GoogleMaps/SearchController", () => ({
+	SearchController: () => null,
+}));
+
 // Google Maps needs a browser; these stand-ins show what the map was given.
 vi.mock("@/components/GoogleMaps/use-map-theme", () => ({
 	useMapTheme: () => ({ colorScheme: "DARK", overlayColor: "orange" }),
 }));
 vi.mock("@vis.gl/react-google-maps", () => {
 	const shape = (name: string) => (props: Record<string, unknown>) =>
-		createElement("div", {
-			"data-shape": name,
-			"data-editable": String(Boolean(props.editable)),
-			"data-draggable": String(Boolean(props.draggable)),
-			"data-radius": props.radius as number | undefined,
-		});
+		createElement(
+			"div",
+			{
+				"data-shape": name,
+				"data-editable": String(Boolean(props.editable)),
+				"data-draggable": String(Boolean(props.draggable)),
+				"data-radius": props.radius as number | undefined,
+			},
+			props.children as ReactNode,
+		);
 	const frame = ({ children }: { children?: ReactNode }) =>
 		createElement("div", null, children);
 	return {
@@ -120,13 +131,25 @@ describe("ZoneEditPage", () => {
 		expect(renderPage(cairoTower)).toContain("zones.edit.appliesToCampaigns");
 	});
 
-	it("draws a Point Zone as a pin and its circle, not draggable", () => {
+	it("draws a Point Zone as a draggable pin and its circle", () => {
 		const html = renderPage(cairoTower);
-		expect(html).toContain('data-shape="pin"');
+		expect(html).toContain(
+			'data-shape="pin" data-editable="false" data-draggable="true"',
+		);
 		expect(html).toContain('data-shape="circle"');
 		expect(html).toContain('data-radius="1500"');
-		expect(html).not.toContain('data-draggable="true"');
+		expect(html).toContain('aria-label="zones.edit.map.movePin"');
+		expect(html).not.toContain("campaigns.targeting.removePoint");
 		expect(html).not.toContain("zones.edit.polygonReadOnly");
+	});
+
+	it("offers a place search and a radius field within the Zone bounds", () => {
+		const html = renderPage(cairoTower);
+		expect(html).toContain('data-shape="search"');
+		expect(html).toContain("zones.edit.radius");
+		expect(html).toMatch(
+			/<input[^>]*min="50"[^>]*max="50000"[^>]*value="1500"/,
+		);
 	});
 
 	it("shows a Polygon Zone's shape read-only", () => {
@@ -136,6 +159,8 @@ describe("ZoneEditPage", () => {
 		);
 		expect(html).toContain("zones.edit.polygonReadOnly");
 		expect(html).not.toContain('data-shape="pin"');
+		expect(html).not.toContain('data-shape="search"');
+		expect(html).not.toContain('type="number"');
 	});
 
 	it("says a missing Zone is not found and links back to the library", () => {
