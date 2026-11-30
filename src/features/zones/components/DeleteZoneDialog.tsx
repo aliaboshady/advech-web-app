@@ -54,13 +54,18 @@ export function DeleteZoneDialog({
 }: DeleteZoneDialogProps) {
 	const { t, i18n } = useTranslation();
 	const [blocking, setBlocking] = useState<BlockingCampaign[] | null>(null);
+	const [deleting, setDeleting] = useState(false);
 	const { request } = useRequest(deleteZone, { showErrorToast: false });
 
 	if (!zone) {
 		return null;
 	}
 
-	const close = (value: boolean) => {
+	const handleOpenChange = (value: boolean) => {
+		// Escape or a click outside must not drop the answer to a delete in flight.
+		if (!value && deleting) {
+			return;
+		}
 		setOpen(value);
 		if (!value) {
 			setBlocking(null);
@@ -69,11 +74,12 @@ export function DeleteZoneDialog({
 
 	// ConfirmationDialog awaits this and must never see it reject.
 	const confirm = async () => {
+		setDeleting(true);
 		try {
 			await request(zone.id);
 			toast.success(t("zones.delete.success", { name: zone.name }));
 			onDeleted(zone);
-			close(false);
+			setOpen(false);
 		} catch (error) {
 			const campaignIds = zoneInUseCampaignIds(error);
 			if (campaignIds.length > 0) {
@@ -84,18 +90,17 @@ export function DeleteZoneDialog({
 			if (isErrorResponse(error) && error.code === "ZONE_NOT_FOUND") {
 				onNotFound?.(zone);
 			}
-			close(false);
+			setOpen(false);
+		} finally {
+			setDeleting(false);
 		}
 	};
 
 	if (blocking) {
 		return (
-			<Dialog open={open} onOpenChange={close}>
+			<Dialog open={open} onOpenChange={handleOpenChange}>
 				{/* The notice below describes the dialog; it holds a list, so it can't sit in DialogDescription's <p>. */}
-				<DialogContent
-					aria-describedby={undefined}
-					className="w-[calc(100%-2rem)] rounded-lg sm:max-w-md"
-				>
+				<DialogContent aria-describedby={undefined}>
 					<DialogHeader>
 						<DialogTitle>
 							{t("zones.delete.inUse.title", { name: zone.name })}
@@ -118,7 +123,7 @@ export function DeleteZoneDialog({
 	return (
 		<ConfirmationDialog
 			open={open}
-			setOpen={close}
+			setOpen={handleOpenChange}
 			item={zone}
 			onAction={confirm}
 			closeOnAction={false}

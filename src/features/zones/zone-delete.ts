@@ -1,3 +1,7 @@
+import type { Campaign } from "@/features/campaigns/types";
+import { isErrorResponse } from "@/lib/utils";
+import { BackendResponse } from "@/types";
+
 /** A Campaign that still targets a Zone, so the Zone can't be deleted yet. */
 export type BlockingCampaign = {
 	id: string;
@@ -11,33 +15,21 @@ export type BlockingCampaign = {
  * gives none.
  */
 export function zoneInUseCampaignIds(error: unknown): string[] {
-	if (
-		typeof error !== "object" ||
-		error === null ||
-		!("code" in error) ||
-		error.code !== "ZONE_IN_USE" ||
-		!("details" in error)
-	) {
+	if (!isErrorResponse(error) || error.code !== "ZONE_IN_USE") {
 		return [];
 	}
 	const { details } = error;
-	if (typeof details !== "object" || details === null) {
+	if (
+		!details ||
+		Array.isArray(details) ||
+		!Array.isArray(details.campaignIds)
+	) {
 		return [];
 	}
-	if (Array.isArray(details) || !("campaignIds" in details)) {
-		return [];
-	}
-	const { campaignIds } = details;
-	if (!Array.isArray(campaignIds)) {
-		return [];
-	}
-	return campaignIds.filter((id): id is string => typeof id === "string");
+	return details.campaignIds.filter(
+		(id): id is string => typeof id === "string",
+	);
 }
-
-type CampaignNameResponse = {
-	data?: { name: string } | null;
-	error?: unknown;
-};
 
 /**
  * Names each blocking Campaign by reading them all in parallel. A Campaign
@@ -45,7 +37,9 @@ type CampaignNameResponse = {
  */
 export function resolveBlockingCampaigns(
 	campaignIds: readonly string[],
-	fetchCampaign: (id: string) => Promise<CampaignNameResponse>,
+	fetchCampaign: (
+		id: string,
+	) => Promise<BackendResponse<Pick<Campaign, "name">>>,
 ): Promise<BlockingCampaign[]> {
 	return Promise.all(
 		campaignIds.map(async (id) => {

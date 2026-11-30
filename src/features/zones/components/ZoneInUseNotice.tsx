@@ -16,7 +16,7 @@ type Props = {
 export function ZoneInUseNotice({ campaigns, currentCampaignId }: Props) {
 	const { t } = useTranslation();
 	return (
-		<div className="flex flex-col gap-3 text-body-sm">
+		<div className="flex flex-col gap-3">
 			<p className="text-muted-foreground">
 				{t("zones.delete.inUse.description")}
 			</p>

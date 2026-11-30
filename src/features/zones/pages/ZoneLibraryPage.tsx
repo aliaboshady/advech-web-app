@@ -47,8 +47,8 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 	const { t, i18n } = useTranslation();
 	const [search, setSearch] = useState("");
 	const [deletedIds, setDeletedIds] = useState<ReadonlySet<string>>(new Set());
-	const ownedZones = zones.filter((zone) => !deletedIds.has(zone.id));
-	const visibleZones = zonesMatchingName(ownedZones, search);
+	const remainingZones = zones.filter((zone) => !deletedIds.has(zone.id));
+	const visibleZones = zonesMatchingName(remainingZones, search);
 
 	const deleteProps: Omit<DeleteZoneDialogProps, "open" | "setOpen" | "item"> =
 		{
@@ -136,7 +136,7 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 				columns={columns}
 				dropdownActions={rowActions}
 				emptyState={
-					ownedZones.length === 0 ? (
+					remainingZones.length === 0 ? (
 						<NoDataFound
 							title={t("zones.library.empty.title")}
 							description={t("zones.library.empty.description")}
