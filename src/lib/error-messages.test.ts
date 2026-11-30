@@ -187,12 +187,12 @@ describe("resolveErrorMessage", () => {
 		[
 			"CAMPAIGN_NOT_SUBMITTABLE",
 			"This Campaign can no longer be submitted because its status changed",
-			"لم يعد من الممكن إرسال هذه الحملة لأن حالتها تغيّرت",
+			"لم يعد من الممكن تقديم هذه الحملة للمراجعة لأن حالتها تغيّرت",
 		],
 		[
 			"CAMPAIGN_INCOMPLETE",
 			"This Campaign still has gaps to fill before it can be submitted",
-			"لا تزال في هذه الحملة نواقص يجب إكمالها قبل إرسالها",
+			"لا تزال في هذه الحملة نواقص يجب إكمالها قبل تقديمها للمراجعة",
 		],
 		[
 			"CAMPAIGN_NOT_ARCHIVABLE",

@@ -6,7 +6,7 @@ import { DropdownAction } from "@/components/Table/DropdownActions";
 import { BackendResponse, SortType } from "@/types";
 import { formatMoney } from "../format-money";
 import { Campaign } from "../types";
-import { useCampaignListMoves } from "./campaign-list-moves";
+import { useCampaignListMoves } from "../use-campaign-list-moves";
 
 type Props = {
 	data?: BackendResponse<Campaign[]>;

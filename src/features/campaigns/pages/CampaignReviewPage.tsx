@@ -6,7 +6,7 @@ import { CampaignReviewSummary } from "../components/CampaignReviewSummary";
 import { CampaignStepLayout } from "../components/CampaignStepLayout";
 import { SubmitCampaignAction } from "../components/SubmitCampaignAction";
 import { WithdrawCampaignAction } from "../components/WithdrawCampaignAction";
-import { offeredLifecycleMoves } from "../lifecycle-moves";
+import { offersMove } from "../lifecycle-moves";
 import {
 	buildCampaignReviewGaps,
 	type CampaignWizardStep,
@@ -27,22 +27,20 @@ type RefusedSubmission = {
 
 export function CampaignReviewPage({ id, campaign }: Props) {
 	const { t } = useTranslation();
-	const [refused, setRefused] = useState<RefusedSubmission | null>(null);
+	const [refusedGaps, setRefusedGaps] = useState<RefusedSubmission | null>(
+		null,
+	);
 	// A refused Submission's gaps stand in for Completeness until the route
 	// loads the Campaign again (a new object).
 	const missing =
-		refused?.campaign === campaign
-			? refused.missing
+		refusedGaps?.campaign === campaign
+			? refusedGaps.missing
 			: campaign.completeness.missing;
 	const gaps = buildCampaignReviewGaps({
 		campaignId: id,
 		status: campaign.status,
 		missing,
 	});
-	const offers = (move: "submit" | "withdraw") =>
-		offeredLifecycleMoves(campaign.status).some(
-			(offered) => offered.move === move,
-		);
 	return (
 		<CampaignStepLayout
 			campaign={campaign}
@@ -61,18 +59,18 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 					</ul>
 				</FormSectionCard>
 			) : null}
-			{offers("submit") ? (
+			{offersMove(campaign.status, "submit") ? (
 				<SubmitCampaignAction
 					campaignId={id}
 					state={gaps.submit}
 					onRefusedWithGaps={(refusedMissing) =>
-						setRefused({ campaign, missing: refusedMissing })
+						setRefusedGaps({ campaign, missing: refusedMissing })
 					}
 				/>
 			) : null}
 			{gaps.submit.isDisabled && gaps.submit.reason === "notEditable" ? (
 				<div className="flex flex-col items-end gap-2">
-					{offers("withdraw") ? (
+					{offersMove(campaign.status, "withdraw") ? (
 						<WithdrawCampaignAction campaign={campaign} />
 					) : null}
 					{/* No Submit button here, so say why it is absent. */}

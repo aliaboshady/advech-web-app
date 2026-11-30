@@ -45,3 +45,20 @@ export function offeredLifecycleMoves(
 	}
 	return moves;
 }
+
+/** What the Advertiser must confirm for this move, or undefined when it is not offered. */
+export function promptFor(
+	status: CampaignStatus,
+	move: CampaignLifecycleMove,
+): MovePrompt | undefined {
+	return offeredLifecycleMoves(status).find((offered) => offered.move === move)
+		?.prompt;
+}
+
+/** True when the backend allows this move for a Campaign in this status. */
+export function offersMove(
+	status: CampaignStatus,
+	move: CampaignLifecycleMove,
+): boolean {
+	return promptFor(status, move) !== undefined;
+}

@@ -3,14 +3,12 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
-import { isNotApproved } from "@/features/onboarding/onboarding-errors";
 import useRequest from "@/hooks/useRequest";
-import { resolveErrorMessage } from "@/lib/error-messages";
-import { isErrorResponse } from "@/lib/utils";
 import { submitCampaign } from "../api/submit-campaign";
 import { submissionGaps } from "../lifecycle-refusal";
 import type { SubmitState } from "../review-gaps";
-import { useRecoverFromCampaignRefusal } from "./use-recover-from-campaign-refusal";
+import { showLifecycleRefusal } from "../show-lifecycle-refusal";
+import { useRecoverFromCampaignRefusal } from "../use-recover-from-campaign-refusal";
 
 const NOTE_ID = "campaign-review-submit-note";
 
@@ -32,22 +30,12 @@ export function SubmitCampaignAction({
 }: Props) {
 	const { t, i18n } = useTranslation();
 	const router = useRouter();
-	// The gaps list replaces the generic toast for CAMPAIGN_INCOMPLETE,
-	// so this request shows its own messages.
+	// The gaps list replaces the toast for CAMPAIGN_INCOMPLETE, and every other
+	// refusal goes through showLifecycleRefusal.
 	const { request } = useRequest(submitCampaign, { showErrorToast: false });
 	const recover = useRecoverFromCampaignRefusal();
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const inFlight = useRef(false);
-
-	const showRefusal = (error: unknown) => {
-		if (isErrorResponse(error)) {
-			if (!isNotApproved(error)) {
-				toast.error(resolveErrorMessage(error, i18n.language));
-			}
-		} else if (error instanceof Error) {
-			toast.error(error.message);
-		}
-	};
 
 	const submit = async () => {
 		if (inFlight.current) {
@@ -65,7 +53,7 @@ export function SubmitCampaignAction({
 				onRefusedWithGaps(missing);
 				return;
 			}
-			showRefusal(error);
+			showLifecycleRefusal(error, i18n.language);
 			await recover(error);
 		} finally {
 			inFlight.current = false;

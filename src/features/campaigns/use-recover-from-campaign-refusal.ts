@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { isErrorResponse } from "@/lib/utils";
-import { isStaleCampaignRefusal } from "../lifecycle-refusal";
+import { isStaleCampaignRefusal } from "./lifecycle-refusal";
 
 /**
  * After a lifecycle move on a Campaign page is refused, brings the screen up

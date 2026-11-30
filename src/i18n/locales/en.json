@@ -257,6 +257,7 @@
 			"search": "Search campaigns"
 		},
 		"lifecycle": {
+			"statusNow": "Its status is now {{status}}.",
 			"withdraw": {
 				"menuLabel": "Withdraw from review",
 				"title": "Withdraw this Campaign from review?",

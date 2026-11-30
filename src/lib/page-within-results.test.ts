@@ -18,6 +18,20 @@ describe("pageWithinResults", () => {
 		expect(pageWithinResults(3, meta(3, 20))).toBe(2);
 	});
 
+	it("steps back when the backend answers a page past the end with its last page", () => {
+		// Page 3 was asked for; a clamping backend returns page 2 of 2.
+		expect(pageWithinResults(3, meta(2, 20))).toBe(2);
+	});
+
+	it("goes to the first page when a clamping backend finds nothing left", () => {
+		expect(pageWithinResults(2, meta(1, 0))).toBe(1);
+	});
+
+	it("keeps a page the stale results of an earlier page still reach", () => {
+		// Moving from page 3 to 4 while page 3's results (4 pages) are shown.
+		expect(pageWithinResults(4, meta(3, 40))).toBe(4);
+	});
+
 	it("goes to the first page when nothing is left", () => {
 		expect(pageWithinResults(2, meta(2, 0))).toBe(1);
 	});

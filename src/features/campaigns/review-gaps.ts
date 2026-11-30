@@ -1,4 +1,4 @@
-import { offeredLifecycleMoves } from "./lifecycle-moves";
+import { offersMove } from "./lifecycle-moves";
 import type { CampaignStatus } from "./types";
 
 export type CampaignWizardStep = "identity" | "targeting" | "creative";
@@ -98,10 +98,7 @@ function submitState(
 	status: CampaignStatus,
 	missing: readonly string[],
 ): SubmitState {
-	const isSubmittable = offeredLifecycleMoves(status).some(
-		(offered) => offered.move === "submit",
-	);
-	if (!isSubmittable) {
+	if (!offersMove(status, "submit")) {
 		return { isDisabled: true, reason: "notEditable" };
 	}
 	if (missing.length > 0) {

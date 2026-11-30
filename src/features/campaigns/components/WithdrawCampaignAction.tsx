@@ -6,8 +6,12 @@ import ConfirmationDialog from "@/components/Dialogs/ConfirmationDialog";
 import { Button } from "@/components/ui/button";
 import useRequest from "@/hooks/useRequest";
 import { withdrawCampaign } from "../api/withdraw-campaign";
+import { CONFIRMED_MOVE_COPY } from "../lifecycle-copy";
+import { showLifecycleRefusal } from "../show-lifecycle-refusal";
 import type { Campaign } from "../types";
-import { useRecoverFromCampaignRefusal } from "./use-recover-from-campaign-refusal";
+import { useRecoverFromCampaignRefusal } from "../use-recover-from-campaign-refusal";
+
+const copy = CONFIRMED_MOVE_COPY.withdraw;
 
 type Props = { campaign: Campaign };
 
@@ -16,20 +20,21 @@ type Props = { campaign: Campaign };
  * route reloads, so the Campaign shows as an editable draft again.
  */
 export function WithdrawCampaignAction({ campaign }: Props) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const router = useRouter();
-	const { request } = useRequest(withdrawCampaign);
+	const { request } = useRequest(withdrawCampaign, { showErrorToast: false });
 	const recover = useRecoverFromCampaignRefusal();
 	const [isConfirming, setIsConfirming] = useState(false);
+	const confirmation = copy.confirmation(t, campaign);
 
 	// ConfirmationDialog awaits this and must never see it reject.
 	const withdraw = async () => {
 		try {
 			await request(campaign.id);
-			toast.success(t("campaigns.lifecycle.withdraw.success"));
+			toast.success(copy.success(t));
 			await router.invalidate();
 		} catch (error) {
-			// useRequest has already shown the message.
+			showLifecycleRefusal(error, i18n.language);
 			await recover(error);
 		}
 	};
@@ -48,11 +53,9 @@ export function WithdrawCampaignAction({ campaign }: Props) {
 				setOpen={setIsConfirming}
 				item={campaign}
 				onAction={withdraw}
-				title={t("campaigns.lifecycle.withdraw.title")}
-				description={t("campaigns.lifecycle.withdraw.description", {
-					name: campaign.name,
-				})}
-				confirmLabel={t("campaigns.lifecycle.withdraw.confirm")}
+				title={confirmation.title}
+				description={confirmation.description}
+				confirmLabel={confirmation.confirm}
 			/>
 		</>
 	);
