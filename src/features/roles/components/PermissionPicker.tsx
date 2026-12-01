@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { ToggleChip } from "@/components/inputs/ToggleChip";
 import { permissionPickerItems } from "../permission-picker-items";
 import { Permission } from "../types";
 
@@ -29,35 +28,27 @@ export function PermissionPicker({
 	const { t } = useTranslation();
 	const items = permissionPickerItems(catalog, selectedKeys);
 	return (
-		<fieldset className="col-span-full flex flex-col gap-stack">
+		<fieldset className="@container/permissions min-w-0">
 			<legend className="sr-only">{t("admin.roles.permissions")}</legend>
-			<ul className="grid grid-cols-1 gap-stack @2xl/formSection:grid-cols-2">
-				{items.map((item) => {
-					const inputId = `permission-${item.key}`;
-					const description =
-						item.description || t("admin.roles.unknownPermission");
-					return (
-						<li key={item.key} className="flex items-start gap-3">
-							<Checkbox
-								id={inputId}
-								checked={selectedKeys.includes(item.key)}
-								onCheckedChange={() =>
-									onChange(togglePermission(selectedKeys, item.key))
-								}
-								className="mt-0.5"
-							/>
-							<Label
-								htmlFor={inputId}
-								className="flex flex-col items-start gap-1"
-							>
-								<span>{item.key}</span>
-								<span className="text-body-md font-normal text-muted-foreground">
-									{description}
+			<ul className="grid grid-cols-1 gap-2 @2xl/permissions:grid-cols-2">
+				{items.map((item) => (
+					<li key={item.key} className="flex min-w-0">
+						<ToggleChip
+							selected={selectedKeys.includes(item.key)}
+							onClick={() => onChange(togglePermission(selectedKeys, item.key))}
+							className="w-full items-start justify-start gap-3 rounded-md p-3 text-start [&>svg]:mt-0.5"
+						>
+							<span className="flex min-w-0 flex-col gap-1">
+								<span className="break-all font-medium text-foreground">
+									<bdi dir="ltr">{item.key}</bdi>
 								</span>
-							</Label>
-						</li>
-					);
-				})}
+								<span className="text-muted-foreground">
+									{item.description || t("admin.roles.unknownPermission")}
+								</span>
+							</span>
+						</ToggleChip>
+					</li>
+				))}
 			</ul>
 		</fieldset>
 	);

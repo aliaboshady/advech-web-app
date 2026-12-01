@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
+import { CAPS_LABEL_CLASSES } from "@/components/inputs/TextInput";
 import { Label } from "@/components/ui/label";
 import { FieldMessage } from "./FieldMessage";
 
@@ -41,10 +42,7 @@ export function FormField({
 }: Props) {
 	const { t } = useTranslation();
 	const labelElement = (
-		<Label
-			htmlFor={htmlFor}
-			className={caps ? "text-label-caps text-muted-foreground" : undefined}
-		>
+		<Label htmlFor={htmlFor} className={caps ? CAPS_LABEL_CLASSES : undefined}>
 			{label}
 			{required ? (
 				<>

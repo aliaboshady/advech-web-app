@@ -86,7 +86,7 @@ export function RolesPage({ roles }: RolesPageProps) {
 		<PageLayout
 			title={t("admin.roles.title")}
 			description={t("admin.roles.pageDescription")}
-			actions={createButton}
+			actions={roles.length === 0 ? undefined : createButton}
 			className="gap-section"
 		>
 			<TableCard>
@@ -94,6 +94,7 @@ export function RolesPage({ roles }: RolesPageProps) {
 					<NoDataFound
 						title={t("admin.roles.empty")}
 						description={t("admin.roles.emptyDescription")}
+						action={createButton}
 					/>
 				) : (
 					<DataTable

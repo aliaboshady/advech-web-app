@@ -17,6 +17,9 @@ const autoFillStyles = `
 	[&:-webkit-autofill]:[-webkit-text-fill-color:var(--foreground)]!
 `;
 
+/** The small mono caps field label of panels and dialogs, as a `labelClassName`. */
+export const CAPS_LABEL_CLASSES = "text-label-caps text-muted-foreground";
+
 export type TextInputProps = {
 	name?: string;
 	value: string;

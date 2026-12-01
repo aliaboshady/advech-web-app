@@ -1,8 +1,9 @@
 import { FormikProps } from "formik";
-import { CheckIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import TextInput from "@/components/inputs/TextInput";
-import { Button } from "@/components/ui/button";
+import TextInput, { CAPS_LABEL_CLASSES } from "@/components/inputs/TextInput";
+import { ToggleChip } from "@/components/inputs/ToggleChip";
+import { FieldMessage } from "@/features/campaigns/components/Forms/FieldMessage";
+import { cn } from "@/lib/utils";
 import { SchedulePresetFormValues } from "../build-schedule-preset-request";
 import {
 	isTimeOfDay,
@@ -51,33 +52,30 @@ export function ScheduleWindowFields({ formik }: ScheduleWindowFieldsProps) {
 			: "";
 	return (
 		<div className="flex flex-col gap-stack">
-			<p className="text-body-md font-medium">{t("admin.lookups.daysLabel")}</p>
-			<div className="flex flex-wrap gap-2">
-				{SCHEDULE_WEEKDAYS.map((weekday) => {
-					const isSelected = formik.values.days.includes(weekday.day);
-					return (
-						<Button
+			<fieldset className="flex min-w-0 flex-col gap-2">
+				<legend className={cn(CAPS_LABEL_CLASSES, "mb-2")}>
+					{t("admin.lookups.daysLabel")}
+				</legend>
+				<div className="flex flex-wrap gap-2">
+					{SCHEDULE_WEEKDAYS.map((weekday) => (
+						<ToggleChip
 							key={weekday.day}
-							type="button"
-							variant="outline"
-							aria-pressed={isSelected}
-							className="aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground/90 aria-pressed:hover:text-background"
+							selected={formik.values.days.includes(weekday.day)}
+							// Taking focus would blur the field above, whose error then shifts
+							// the chips out from under the pointer and loses the click.
+							onMouseDown={(event) => event.preventDefault()}
 							onClick={() => toggleDay(formik, weekday.day)}
 						>
-							{isSelected ? <CheckIcon aria-hidden="true" /> : null}
 							{t(weekday.labelKey)}
-						</Button>
-					);
-				})}
-			</div>
-			{daysError ? (
-				<p className="text-body-md font-medium text-destructive">
-					{t(`errors.${daysError}`, { defaultValue: daysError })}
-				</p>
-			) : null}
+						</ToggleChip>
+					))}
+				</div>
+				<FieldMessage message={daysError} />
+			</fieldset>
 			<div className="grid gap-4 sm:grid-cols-2">
 				<TextInput
 					name="startTime"
+					labelClassName={CAPS_LABEL_CLASSES}
 					type="time"
 					label={t("admin.lookups.startTime")}
 					value={startTime}
@@ -94,6 +92,7 @@ export function ScheduleWindowFields({ formik }: ScheduleWindowFieldsProps) {
 				/>
 				<TextInput
 					name="endTime"
+					labelClassName={CAPS_LABEL_CLASSES}
 					type="time"
 					label={t("admin.lookups.endTime")}
 					value={endTime}
