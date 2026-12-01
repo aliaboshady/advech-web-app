@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
+import { IdCard, ImageIcon, MapPin } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { FormSectionCard } from "@/components/FormSectionCard";
 import { isVideoContentType } from "../creative-limits";
 import { formatMoney } from "../format-money";
 import type {
@@ -11,6 +12,7 @@ import type {
 	DeliveryMode,
 	ZoneRole,
 } from "../types";
+import { FormPanel } from "./Forms/FormPanel";
 
 const EMPTY_VALUE = "—";
 
@@ -41,10 +43,12 @@ export function CampaignReviewSummary({ campaign }: Props) {
 		<div className="flex flex-col gap-section">
 			<ReviewSection
 				title={t("campaigns.tabs.identity")}
+				icon={<IdCard className="size-5" />}
 				rows={detailRows(campaign, t, locale)}
 			/>
 			<ReviewSection
 				title={t("campaigns.tabs.targeting")}
+				icon={<MapPin className="size-5" />}
 				rows={targetingRows(campaign, t)}
 			/>
 			<CreativeSection campaign={campaign} />
@@ -54,10 +58,10 @@ export function CampaignReviewSummary({ campaign }: Props) {
 
 function SummaryList({ rows }: { rows: SummaryRow[] }) {
 	return (
-		<dl className="grid gap-stack @md/formSection:col-span-2 @md/formSection:grid-cols-2">
+		<dl className="grid grid-cols-1 gap-stack sm:grid-cols-2">
 			{rows.map((row) => (
 				<div key={row.label} className="flex min-w-0 flex-col gap-1">
-					<dt className="text-body-md text-muted-foreground">{row.label}</dt>
+					<dt className="text-label-caps text-muted-foreground">{row.label}</dt>
 					<dd className="wrap-break-word text-body-md font-medium">
 						{row.value}
 					</dd>
@@ -67,11 +71,19 @@ function SummaryList({ rows }: { rows: SummaryRow[] }) {
 	);
 }
 
-function ReviewSection({ title, rows }: { title: string; rows: SummaryRow[] }) {
+function ReviewSection({
+	title,
+	icon,
+	rows,
+}: {
+	title: string;
+	icon: ReactNode;
+	rows: SummaryRow[];
+}) {
 	return (
-		<FormSectionCard title={title}>
+		<FormPanel title={title} icon={icon}>
 			<SummaryList rows={rows} />
-		</FormSectionCard>
+		</FormPanel>
 	);
 }
 
@@ -146,9 +158,12 @@ function targetingRows(campaign: Campaign, t: TFunction): SummaryRow[] {
 function CreativeSection({ campaign }: { campaign: Campaign }) {
 	const { t } = useTranslation();
 	return (
-		<FormSectionCard title={t("campaigns.tabs.creative")}>
+		<FormPanel
+			title={t("campaigns.tabs.creative")}
+			icon={<ImageIcon className="size-5" />}
+		>
 			{campaign.creatives.length === 0 ? (
-				<p className="text-body-md text-muted-foreground @md/formSection:col-span-2">
+				<p className="text-body-md text-muted-foreground">
 					{t("campaigns.review.noCreative")}
 				</p>
 			) : (
@@ -156,7 +171,7 @@ function CreativeSection({ campaign }: { campaign: Campaign }) {
 					<CreativeSummary key={creative.id} creative={creative} />
 				))
 			)}
-		</FormSectionCard>
+		</FormPanel>
 	);
 }
 
@@ -174,7 +189,7 @@ function CreativeSummary({ creative }: { creative: CampaignCreative }) {
 		rows.push({ label: t("campaigns.review.length"), value: length });
 	}
 	return (
-		<div className="flex flex-col gap-stack @md/formSection:col-span-2">
+		<div className="flex flex-col gap-stack">
 			<CreativePreview creative={creative} />
 			<SummaryList rows={rows} />
 		</div>

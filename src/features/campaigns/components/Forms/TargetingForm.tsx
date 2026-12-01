@@ -38,6 +38,7 @@ import {
 	UpdateCampaignTargetingPayload,
 	ZoneRole,
 } from "../../types";
+import { CampaignStepActionBar } from "../CampaignStepActionBar";
 import { ChoiceButton } from "./ChoiceButton";
 import { DaypartingFields } from "./DaypartingFields";
 import { FieldMessage } from "./FieldMessage";
@@ -454,7 +455,7 @@ export function TargetingForm({
 				</div>
 			</div>
 			{isReadOnly ? null : (
-				<div className="sticky bottom-0 z-10 -mx-page -mb-page flex flex-col-reverse justify-between gap-2 border-t border-border bg-background px-page py-3 sm:flex-row">
+				<CampaignStepActionBar>
 					<Button
 						type="button"
 						variant="secondary"
@@ -471,7 +472,7 @@ export function TargetingForm({
 					<Button type="submit" className="w-full sm:w-fit" disabled={isSaving}>
 						{t("campaigns.targeting.saveAndContinue")}
 					</Button>
-				</div>
+				</CampaignStepActionBar>
 			)}
 		</form>
 	);

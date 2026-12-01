@@ -62,9 +62,10 @@ export function SubmitCampaignAction({
 	};
 
 	return (
-		<div className="flex flex-col items-end gap-2">
+		<div className="flex w-full flex-col gap-2 sm:ms-auto sm:w-auto sm:items-end">
 			<Button
 				type="button"
+				className="w-full sm:w-fit"
 				disabled={state.isDisabled || isSubmitting}
 				aria-busy={isSubmitting || undefined}
 				aria-describedby={state.isDisabled ? NOTE_ID : undefined}
@@ -75,7 +76,10 @@ export function SubmitCampaignAction({
 					: t("campaigns.review.submit")}
 			</Button>
 			{state.isDisabled ? (
-				<p id={NOTE_ID} className="text-body-md text-muted-foreground">
+				<p
+					id={NOTE_ID}
+					className="text-body-md text-muted-foreground sm:text-end"
+				>
 					{t(`campaigns.review.submitDisabled.${state.reason}`)}
 				</p>
 			) : null}

@@ -40,10 +40,11 @@ export function WithdrawCampaignAction({ campaign }: Props) {
 	};
 
 	return (
-		<>
+		<div className="w-full sm:ms-auto sm:w-auto">
 			<Button
 				type="button"
 				variant="secondary"
+				className="w-full sm:w-fit"
 				onClick={() => setIsConfirming(true)}
 			>
 				{t("campaigns.review.withdraw")}
@@ -57,6 +58,6 @@ export function WithdrawCampaignAction({ campaign }: Props) {
 				description={confirmation.description}
 				confirmLabel={confirmation.confirm}
 			/>
-		</>
+		</div>
 	);
 }
