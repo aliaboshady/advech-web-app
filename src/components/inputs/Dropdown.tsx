@@ -336,15 +336,20 @@ export default function Dropdown({
 								key={item.value}
 								onClick={() => handleSelectSingle(item.value)}
 								dir="auto"
-								className={`truncate hover:bg-secondary/30! hover:text-primary! ${
-									selected === item.value && "bg-secondary text-primary"
-								}`}
+								aria-current={selected === item.value || undefined}
+								className={twMerge(
+									"justify-between gap-3 truncate border border-transparent",
+									selected === item.value && SELECTED_CHOICE_CLASSES,
+								)}
 							>
 								{item.labelNode ? (
 									item.labelNode
 								) : (
 									<p className="truncate">{t(item.label as any)}</p>
 								)}
+								{selected === item.value ? (
+									<CheckIcon aria-hidden="true" className="text-primary" />
+								) : null}
 							</DropdownMenuItem>
 						))}
 					</>

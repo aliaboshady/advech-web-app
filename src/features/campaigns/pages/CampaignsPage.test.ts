@@ -115,6 +115,25 @@ describe("CampaignsPage", () => {
 		expect(html).not.toContain("campaigns.list.empty.title");
 	});
 
+	it("does not claim there are no Campaigns past the end of the results", () => {
+		list.data = {
+			data: [],
+			meta: { page: 2, limit: 10, total: 10, totalPages: 1 },
+		};
+		const html = render();
+		expect(html).not.toContain("campaigns.list.empty.title");
+		expect(html).not.toContain("campaigns.list.noMatch.title");
+		expect(createButtons(html)).toHaveLength(1);
+	});
+
+	it("keeps the create button while an empty result is being replaced", () => {
+		list.data = pageOf([]);
+		list.isLoading = true;
+		const html = render();
+		expect(html).not.toContain("campaigns.list.empty.title");
+		expect(createButtons(html)).toHaveLength(1);
+	});
+
 	it("does not claim there are no Campaigns before the list has loaded", () => {
 		list.data = undefined;
 		const html = render();

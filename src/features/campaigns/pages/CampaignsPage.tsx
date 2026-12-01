@@ -73,9 +73,10 @@ export function CampaignsPage() {
 	const isFiltered = Boolean(
 		debouncedSearch.trim() || dateRange?.from || statuses.length,
 	);
-	const isEmpty = data?.data?.length === 0;
-	// Only a loaded, unfiltered, empty list means there is nothing to find.
-	const hasNoCampaigns = isEmpty && !isFiltered;
+	// An empty page is not an empty result (a deleted row can leave the page past
+	// the end), and a result being replaced says nothing yet.
+	const foundNothing = !isLoading && data?.meta?.total === 0;
+	const hasNoCampaigns = foundNothing && !isFiltered;
 
 	const createButton = (
 		<Button
@@ -95,7 +96,7 @@ export function CampaignsPage() {
 				action={createButton}
 			/>
 		);
-	} else if (isEmpty) {
+	} else if (foundNothing) {
 		emptyState = (
 			<NoDataFound
 				title={t("campaigns.list.noMatch.title")}

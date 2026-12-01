@@ -274,7 +274,7 @@
 			"anyDates": "أي تواريخ",
 			"filters": {
 				"search": "بحث",
-				"flight": "تواريخ الحملة",
+				"flight": "فترة الحملة",
 				"status": "الحالة"
 			},
 			"empty": {

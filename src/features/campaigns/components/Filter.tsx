@@ -47,7 +47,7 @@ const Filter = ({
 					date={date ?? { from: undefined }}
 					setDate={setDate}
 					placeholder="campaigns.list.anyDates"
-					className="w-full"
+					className="w-full text-sm"
 				/>
 			</FilterField>
 
@@ -58,7 +58,8 @@ const Filter = ({
 					placeholder="campaigns.table.statusPlaceholder"
 					setSelected={setStatuses as (val: string[]) => void}
 					multiSelect
-					className="w-full"
+					// Muted like the other filters' placeholders until picked.
+					className={`w-full text-sm ${statuses.length ? "" : "text-muted-foreground"}`}
 				/>
 			</FilterField>
 		</div>
