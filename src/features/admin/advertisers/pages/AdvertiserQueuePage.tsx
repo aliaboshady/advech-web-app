@@ -5,6 +5,8 @@ import { TableCard, TableCardToolbar } from "@/components/TableCard";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
+import { QueueEmptyState } from "../../components/QueueEmptyState";
+import { ADVERTISER_QUEUE_ALL } from "../advertiser-summary";
 import { AdvertiserQueueFilter } from "../components/AdvertiserQueueFilter";
 import { AdvertiserQueueTable } from "../components/AdvertiserQueueTable";
 import {
@@ -21,6 +23,23 @@ export function AdvertiserQueuePage() {
 		i18n.language,
 		t("admin.advertisers.loadError"),
 	);
+	// A result being replaced says nothing yet.
+	const foundNothing = !queue.isLoading && queue.data?.meta?.total === 0;
+	const emptyState = foundNothing ? (
+		<QueueEmptyState
+			isWholeList={
+				queue.status === ADVERTISER_QUEUE_ALL && !queue.debouncedSearch.trim()
+			}
+			empty={{
+				title: t("admin.advertisers.empty.title"),
+				description: t("admin.advertisers.empty.description"),
+			}}
+			noMatch={{
+				title: t("admin.advertisers.noMatch.title"),
+				description: t("admin.advertisers.noMatch.description"),
+			}}
+		/>
+	) : undefined;
 	const showError = errorMessage !== null && !queue.isLoading;
 	return (
 		<PageLayout
@@ -51,6 +70,7 @@ export function AdvertiserQueuePage() {
 						sortType={queue.sortType}
 						setSortType={queue.setSortType}
 						loading={queue.isLoading}
+						emptyState={emptyState}
 					/>
 				)}
 			</TableCard>

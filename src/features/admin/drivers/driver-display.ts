@@ -23,19 +23,3 @@ export function displayTime(
 	}
 	return formatted;
 }
-
-/** One labelled value on the Driver page. */
-export function DriverFact({
-	label,
-	value,
-}: {
-	readonly label: string;
-	readonly value: string;
-}) {
-	return (
-		<dl className="flex min-w-0 flex-col gap-1">
-			<dt className="text-body-md text-muted-foreground">{label}</dt>
-			<dd className="wrap-break-word text-body-md">{value}</dd>
-		</dl>
-	);
-}

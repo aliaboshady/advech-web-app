@@ -76,6 +76,8 @@ Under `prefers-reduced-motion` the glow becomes transparent and transitions are 
 - Admin Lookup and Role lists are list pages without filters. Their dialogs and forms label fields with `CAPS_LABEL_CLASSES` (`TextInput`) or `FormField caps`.
 - The Role form is two `FormPanel`s (details, Permissions) with Save in `StickyActionBar`. The Permission picker is a grid of `ToggleChip` tiles (`rounded-md`), each showing the key and its description. Weekdays of a Schedule Preset are `ToggleChip`s too.
 - Admin invites is one narrow `FormPanel`.
+- A review queue is a list page with no create action. Empty, it says either that there is nobody yet (no status or search applied) or that nothing matches.
+- A review detail page has breadcrumbs, a title and a stack of `FormPanel`s holding `FactGrid` values under caps labels. The status panel comes first and holds the Review actions in `ReviewActionArea`: a named group below a rule, with its warnings above the buttons. A submitted form's field names are the backend's own, so they are shown as written, not as caps labels. Each Document's approve and reject sit in a footer row of that Document, also a named group.
 - Campaign steps open with `CampaignStepper` under the page header: `done` success with a check, `current` soft selection, `has-gaps` warning soft, `locked` dashed and muted.
 
 ## Do

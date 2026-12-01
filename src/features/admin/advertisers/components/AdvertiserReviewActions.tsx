@@ -14,6 +14,8 @@ import useRequest from "@/hooks/useRequest";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
 import { BackendResponse } from "@/types";
+import { ActionError } from "../../components/ActionError";
+import { ReviewActionArea } from "../../components/ReviewActionArea";
 import { AdvertiserDetail } from "../advertiser-detail";
 import {
 	ADVERTISER_INVALID_STATUS_TRANSITION,
@@ -131,38 +133,31 @@ export function AdvertiserReviewActions({
 		return actionError === null ? null : <ActionError message={actionError} />;
 	}
 	return (
-		<section className="flex w-full flex-col rounded-lg border border-border bg-card text-card-foreground">
-			<div className="flex flex-col gap-1 border-b border-border p-4">
-				<h2 className="text-body-lg font-medium">
-					{t("admin.advertisers.detail.actions")}
-				</h2>
-				<p className="text-body-md text-muted-foreground">
-					{t("admin.advertisers.detail.actionsDescription")}
-				</p>
-			</div>
-			<div className="flex flex-col gap-stack p-4">
-				{actionError ? <ActionError message={actionError} /> : null}
-				<div className="flex flex-wrap gap-2">
-					{offers.map((offer) => {
-						const Icon = actionIcons[offer.action];
-						return (
-							<Button
-								key={offer.action}
-								type="button"
-								variant={reviewActionVariant(offer.action)}
-								disabled={pendingAction !== null}
-								onClick={() => {
-									startAction(offer);
-								}}
-							>
-								<Icon aria-hidden="true" />
-								{pendingAction === offer.action
-									? t("admin.advertisers.detail.acting")
-									: t(actionLabelKeys[offer.action])}
-							</Button>
-						);
-					})}
-				</div>
+		<ReviewActionArea
+			title={t("admin.advertisers.detail.actions")}
+			description={t("admin.advertisers.detail.actionsDescription")}
+		>
+			{actionError ? <ActionError message={actionError} /> : null}
+			<div className="flex flex-wrap gap-2">
+				{offers.map((offer) => {
+					const Icon = actionIcons[offer.action];
+					return (
+						<Button
+							key={offer.action}
+							type="button"
+							variant={reviewActionVariant(offer.action)}
+							disabled={pendingAction !== null}
+							onClick={() => {
+								startAction(offer);
+							}}
+						>
+							<Icon aria-hidden="true" />
+							{pendingAction === offer.action
+								? t("admin.advertisers.detail.acting")
+								: t(actionLabelKeys[offer.action])}
+						</Button>
+					);
+				})}
 			</div>
 			{reasonAction ? (
 				<ReviewReasonDialog
@@ -194,17 +189,6 @@ export function AdvertiserReviewActions({
 					}}
 				/>
 			) : null}
-		</section>
-	);
-}
-
-function ActionError({ message }: { readonly message: string }) {
-	return (
-		<p
-			role="alert"
-			className="rounded-md bg-destructive-soft p-3 text-body-md text-destructive-soft-foreground"
-		>
-			{message}
-		</p>
+		</ReviewActionArea>
 	);
 }

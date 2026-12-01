@@ -1,14 +1,16 @@
 import { CheckIcon, XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { FormSectionCard } from "@/components/FormSectionCard";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { FormPanel } from "@/features/campaigns/components/Forms/FormPanel";
+import { ActionError } from "../../components/ActionError";
+import { Fact, FactGrid } from "../../components/Fact";
 import { DocumentDecision } from "../api/review-driver-document";
 import { documentName } from "../document-name";
+import { displayTime } from "../driver-display";
 import { OfferedDocument } from "../driver-review-rules";
 import { DocumentReview } from "../use-document-review";
 import { DriverDocumentContent } from "./DriverDocumentContent";
-import { DriverFact, displayTime } from "./DriverFact";
 import { DriverWarning } from "./DriverWarning";
 import { RejectDocumentDialog } from "./RejectDocumentDialog";
 
@@ -32,31 +34,22 @@ export function DriverDocumentList({
 		(entry) => entry.document.key === review.rejectingKey,
 	);
 	return (
-		<FormSectionCard
+		<FormPanel
 			title={t("admin.drivers.detail.documents")}
 			description={t("admin.drivers.detail.documentsDescription")}
 		>
 			{changesRequested ? (
-				<div className="@md/formSection:col-span-2">
-					<DriverWarning>
-						{t("admin.drivers.detail.changesRequested")}
-					</DriverWarning>
-				</div>
+				<DriverWarning>
+					{t("admin.drivers.detail.changesRequested")}
+				</DriverWarning>
 			) : null}
-			{review.error ? (
-				<p
-					role="alert"
-					className="rounded-md bg-destructive-soft p-3 text-body-md text-destructive-soft-foreground @md/formSection:col-span-2"
-				>
-					{review.error}
-				</p>
-			) : null}
+			{review.error ? <ActionError message={review.error} /> : null}
 			{documents.length === 0 ? (
-				<p className="text-body-md text-muted-foreground @md/formSection:col-span-2">
+				<p className="text-body-md text-muted-foreground">
 					{t("admin.drivers.detail.noDocuments")}
 				</p>
 			) : (
-				<ul className="flex flex-col gap-stack @md/formSection:col-span-2">
+				<ul className="flex flex-col gap-stack">
 					{documents.map((entry) => (
 						<DriverDocumentItem
 							key={entry.document.key}
@@ -78,7 +71,7 @@ export function DriverDocumentList({
 					}}
 				/>
 			) : null}
-		</FormSectionCard>
+		</FormPanel>
 	);
 }
 
@@ -98,7 +91,7 @@ function DriverDocumentItem({
 	return (
 		<li
 			aria-labelledby={headingId}
-			className="flex flex-col gap-stack rounded-md border border-border p-4"
+			className="flex flex-col gap-stack rounded-lg border border-border p-4"
 		>
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-col gap-1">
@@ -116,16 +109,16 @@ function DriverDocumentItem({
 				</div>
 				<StatusBadge kind="document" status={entry.status} />
 			</div>
-			<div className="grid grid-cols-1 gap-stack @md/formSection:grid-cols-2">
-				<DriverFact
+			<FactGrid>
+				<Fact
 					label={t("admin.drivers.detail.submittedAt")}
 					value={displayTime(document.submittedAt)}
 				/>
-				<DriverFact
+				<Fact
 					label={t("admin.drivers.detail.reviewedAt")}
 					value={displayTime(document.reviewedAt)}
 				/>
-			</div>
+			</FactGrid>
 			<DriverDocumentContent content={entry.content} documentName={name} />
 			{document.status === "REJECTED" &&
 			document.rejectionReason !== null &&
@@ -142,6 +135,7 @@ function DriverDocumentItem({
 			{entry.canReview ? (
 				<DocumentReviewButtons
 					documentKey={document.key}
+					documentName={name}
 					headingId={headingId}
 					review={review}
 					isOtherDecisionPending={isOtherDecisionPending}
@@ -154,11 +148,13 @@ function DriverDocumentItem({
 /** Approve sends at once; reject opens the reason dialog. One decision at a time. */
 function DocumentReviewButtons({
 	documentKey,
+	documentName: name,
 	headingId,
 	review,
 	isOtherDecisionPending,
 }: {
 	readonly documentKey: string;
+	readonly documentName: string;
 	readonly headingId: string;
 	readonly review: DocumentReview;
 	readonly isOtherDecisionPending: boolean;
@@ -169,7 +165,11 @@ function DocumentReviewButtons({
 		review.pending?.documentKey === documentKey &&
 		review.pending.decision === decision;
 	return (
-		<div className="flex flex-wrap gap-2">
+		<div
+			role="group"
+			aria-label={t("admin.drivers.detail.documentActions", { name })}
+			className="flex flex-wrap gap-2 border-t border-border pt-stack"
+		>
 			<Button
 				type="button"
 				variant="secondary"

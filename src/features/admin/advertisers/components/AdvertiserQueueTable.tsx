@@ -18,6 +18,7 @@ type AdvertiserQueueTableProps = {
 	readonly sortType?: SortType;
 	readonly setSortType?: (sortType: SortType) => void;
 	readonly loading?: boolean;
+	readonly emptyState?: React.ReactNode;
 };
 
 function displayText(value: string | null): string {
@@ -47,6 +48,7 @@ export function AdvertiserQueueTable({
 	sortType,
 	setSortType,
 	loading,
+	emptyState,
 }: AdvertiserQueueTableProps) {
 	const { t } = useTranslation();
 	const items = data?.data ?? [];
@@ -111,6 +113,7 @@ export function AdvertiserQueueTable({
 			sortType={sortType}
 			setSortType={setSortType}
 			loading={loading}
+			emptyState={emptyState}
 		/>
 	);
 }
