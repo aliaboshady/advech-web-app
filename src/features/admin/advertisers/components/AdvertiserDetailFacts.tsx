@@ -1,11 +1,14 @@
 import { useTranslation } from "react-i18next";
-import { FormSectionCard } from "@/components/FormSectionCard";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
+import { FormPanel } from "@/features/campaigns/components/Forms/FormPanel";
 import { formatDate } from "@/lib/utils";
+import { Fact, FactGrid } from "../../components/Fact";
 import { AdvertiserDetail } from "../advertiser-detail";
 
 type AdvertiserDetailFactsProps = {
 	readonly advertiser: AdvertiserDetail;
+	/** The Review actions, shown in the status panel. */
+	readonly actions?: React.ReactNode;
 };
 
 function displayText(value: string | null): string {
@@ -37,9 +40,10 @@ function formatAcceptedAt(acceptedAt: string | null): string {
 	return formatted;
 }
 
-/** Company, contact, consent, status and the last Review reason. */
+/** Status with the last Review reason, then company, contact and Consent panels. */
 export function AdvertiserDetailFacts({
 	advertiser,
+	actions,
 }: AdvertiserDetailFactsProps) {
 	const { t } = useTranslation();
 	const companyFields = [
@@ -84,35 +88,41 @@ export function AdvertiserDetailFacts({
 	] as const;
 	return (
 		<>
-			<FormSectionCard title={t("admin.advertisers.columns.status")}>
-				<div className="flex flex-col items-start gap-1">
+			<FormPanel title={t("admin.advertisers.columns.status")}>
+				<div>
 					<StatusBadge kind="advertiser" status={advertiser.status} />
 				</div>
-				<div className="flex flex-col gap-1 @md/formSection:col-span-2">
-					<h3 className="text-body-md text-muted-foreground">
-						{t("admin.advertisers.detail.reviewReason")}
-					</h3>
-					<p className="whitespace-pre-wrap text-body-md">
-						{advertiser.reviewReason === null ||
-						advertiser.reviewReason.trim().length === 0
-							? t("admin.advertisers.detail.noReviewReason")
-							: advertiser.reviewReason}
-					</p>
-				</div>
-			</FormSectionCard>
-			<FormSectionCard
+				<FactGrid>
+					<Fact
+						label={t("admin.advertisers.detail.reviewReason")}
+						value={
+							advertiser.reviewReason === null ||
+							advertiser.reviewReason.trim().length === 0
+								? t("admin.advertisers.detail.noReviewReason")
+								: advertiser.reviewReason
+						}
+						className="col-span-full whitespace-pre-wrap"
+					/>
+				</FactGrid>
+				{actions}
+			</FormPanel>
+			<FormPanel
 				title={t("admin.advertisers.detail.company")}
 				description={t("admin.advertisers.detail.companyDescription")}
 			>
-				<Facts fields={companyFields} />
-			</FormSectionCard>
-			<FormSectionCard
+				<FactGrid>
+					<Facts fields={companyFields} />
+				</FactGrid>
+			</FormPanel>
+			<FormPanel
 				title={t("admin.advertisers.detail.contact")}
 				description={t("admin.advertisers.detail.contactDescription")}
 			>
-				<Facts fields={contactFields} />
-			</FormSectionCard>
-			<FormSectionCard
+				<FactGrid>
+					<Facts fields={contactFields} />
+				</FactGrid>
+			</FormPanel>
+			<FormPanel
 				title={t("admin.advertisers.detail.consent")}
 				description={
 					advertiser.consent.complete
@@ -120,19 +130,21 @@ export function AdvertiserDetailFacts({
 						: t("admin.advertisers.detail.consentMissing")
 				}
 			>
-				<Fact
-					label={t("admin.advertisers.detail.currentTermsVersion")}
-					value={advertiser.consent.currentVersion}
-				/>
-				<Fact
-					label={t("admin.advertisers.detail.acceptedVersion")}
-					value={displayText(advertiser.consent.acceptedVersion)}
-				/>
-				<Fact
-					label={t("admin.advertisers.detail.acceptedAt")}
-					value={formatAcceptedAt(advertiser.consent.acceptedAt)}
-				/>
-			</FormSectionCard>
+				<FactGrid>
+					<Fact
+						label={t("admin.advertisers.detail.currentTermsVersion")}
+						value={advertiser.consent.currentVersion}
+					/>
+					<Fact
+						label={t("admin.advertisers.detail.acceptedVersion")}
+						value={displayText(advertiser.consent.acceptedVersion)}
+					/>
+					<Fact
+						label={t("admin.advertisers.detail.acceptedAt")}
+						value={formatAcceptedAt(advertiser.consent.acceptedAt)}
+					/>
+				</FactGrid>
+			</FormPanel>
 		</>
 	);
 }
@@ -148,19 +160,4 @@ function Facts({
 	return fields.map((field) => (
 		<Fact key={field.label} label={field.label} value={field.value} />
 	));
-}
-
-function Fact({
-	label,
-	value,
-}: {
-	readonly label: string;
-	readonly value: string;
-}) {
-	return (
-		<dl className="flex min-w-0 flex-col gap-1">
-			<dt className="text-body-md text-muted-foreground">{label}</dt>
-			<dd className="wrap-break-word text-body-md">{value}</dd>
-		</dl>
-	);
 }

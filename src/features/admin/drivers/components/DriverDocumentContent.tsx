@@ -13,8 +13,8 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { displayText } from "../driver-display";
 import { DocumentContent, DocumentField } from "../driver-review-rules";
-import { displayText } from "./DriverFact";
 
 type DriverDocumentContentProps = {
 	readonly content: DocumentContent;
@@ -151,7 +151,7 @@ function DriverDocumentFields({
 		);
 	}
 	return (
-		<dl className="grid grid-cols-1 gap-stack rounded-md bg-muted p-3 @md/formSection:grid-cols-2">
+		<dl className="grid grid-cols-1 gap-stack rounded-md bg-muted p-3 @md/pageLayout:grid-cols-2">
 			{fields.map((field) => (
 				<div key={field.name} className="flex min-w-0 flex-col gap-1">
 					<dt className="wrap-break-word text-body-md text-muted-foreground">

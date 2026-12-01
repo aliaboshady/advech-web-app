@@ -727,7 +727,19 @@
 				"REJECTED": "Rejected",
 				"SUSPENDED": "Suspended"
 			},
-			"description": "Advertisers waiting for a decision are highlighted. Open one to review and decide."
+			"description": "Advertisers waiting for a decision are highlighted. Open one to review and decide.",
+			"filters": {
+				"search": "Search",
+				"status": "Status"
+			},
+			"empty": {
+				"title": "No Advertisers yet",
+				"description": "Advertisers appear here once they sign up."
+			},
+			"noMatch": {
+				"title": "No Advertisers match",
+				"description": "Try another search or another status."
+			}
 		},
 		"drivers": {
 			"title": "Drivers",
@@ -823,7 +835,8 @@
 				"usageTypes": {
 					"PERSONAL": "Personal",
 					"RIDE_HAILING": "Ride-hailing"
-				}
+				},
+				"documentActions": "Document review actions for {{name}}"
 			},
 			"documents": {
 				"statuses": {
@@ -843,6 +856,18 @@
 					"BANK_INFO": "Bank details",
 					"DRIVER_AGREEMENT": "Driver agreement"
 				}
+			},
+			"filters": {
+				"search": "Search",
+				"status": "Status"
+			},
+			"empty": {
+				"title": "No Drivers yet",
+				"description": "Drivers appear here once they sign up."
+			},
+			"noMatch": {
+				"title": "No Drivers match",
+				"description": "Try another search or another status."
 			}
 		},
 		"home": {
