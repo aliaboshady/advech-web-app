@@ -21,6 +21,7 @@ export function CampaignCreativePage({ id, campaign }: Props) {
 			<CampaignEditableRegion status={campaign.status}>
 				<CreativeForm
 					campaignId={id}
+					status={campaign.status}
 					creative={campaign.creatives[0] ?? null}
 				/>
 			</CampaignEditableRegion>

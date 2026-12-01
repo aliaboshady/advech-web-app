@@ -210,6 +210,7 @@
 			}
 		},
 		"creative": {
+			"back": "رجوع",
 			"saveAndContinue": "حفظ ومتابعة",
 			"hint": "jpeg أو png أو gif حتى 10 ميغابايت. mp4 أو mov حتى 50 ميغابايت.",
 			"unsupportedType": "اختر ملف jpeg أو png أو gif أو mp4 أو mov.",
