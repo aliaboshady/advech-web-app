@@ -71,6 +71,8 @@ Under `prefers-reduced-motion` the glow becomes transparent and transitions are 
 - List pages: `PageLayout` with the create button in `actions`, then one `TableCard` holding a toolbar and a `DataTable`. Column heads are mono caps; the current page and picked filter options use the soft selection.
 - List filters: each control in a `FilterField` (`text-label-caps` label above), in a grid that stacks on narrow containers. A date filter names its empty state (e.g. "Any dates").
 - A list with nothing in it at all says so and carries the first action in its `NoDataFound`; the header then drops its copy of that button. A filtered list with no results says nothing matches and offers no create action.
+- The Zone library is that list. Its empty state sends the Advertiser to Campaigns, because a Zone is saved from Targeting.
+- Zone edit puts the Point map, with its per-point radius control, in a flat panel above a `FormPanel` of caps-labelled details (the radius field included). Save and Discard sit in `StickyActionBar`. A Polygon Zone shows its shape read-only in that map panel.
 - Campaign steps open with `CampaignStepper` under the page header: `done` success with a check, `current` soft selection, `has-gaps` warning soft, `locked` dashed and muted.
 
 ## Do

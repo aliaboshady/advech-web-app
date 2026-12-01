@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { PencilIcon, SearchIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FilterField } from "@/components/FilterField";
 import TextInput from "@/components/inputs/TextInput";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import NoDataFound from "@/components/NoDataFound";
@@ -10,6 +11,7 @@ import DataTable, { Column } from "@/components/Table/DataTable";
 import { DropdownAction } from "@/components/Table/DropdownActions";
 import { TableCard, TableCardToolbar } from "@/components/TableCard";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { isNotApproved } from "@/features/onboarding/onboarding-errors";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { ErrorResponse } from "@/types";
@@ -103,6 +105,12 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 		},
 	];
 
+	const openCampaigns = (
+		<Button asChild>
+			<Link to="/campaigns">{t("zones.library.empty.action")}</Link>
+		</Button>
+	);
+
 	const layout = (children: React.ReactNode) => (
 		<PageLayout
 			title={t("sidebar.zones")}
@@ -136,13 +144,17 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 	return layout(
 		<TableCard>
 			<TableCardToolbar>
-				<TextInput
+				<FilterField
+					label={t("zones.library.filters.search")}
 					className="w-full @lg/pageLayout:w-1/2"
-					placeholder={t("zones.library.search")}
-					value={search}
-					setValue={setSearch}
-					icon={<SearchIcon size={15} className="text-muted-foreground" />}
-				/>
+				>
+					<TextInput
+						placeholder={t("zones.library.search")}
+						value={search}
+						setValue={setSearch}
+						icon={<SearchIcon size={15} className="text-muted-foreground" />}
+					/>
+				</FilterField>
 			</TableCardToolbar>
 			<DataTable
 				className="rounded-none border-0"
@@ -154,6 +166,7 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 						<NoDataFound
 							title={t("zones.library.empty.title")}
 							description={t("zones.library.empty.description")}
+							action={openCampaigns}
 						/>
 					) : (
 						<NoDataFound

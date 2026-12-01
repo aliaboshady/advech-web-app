@@ -9,6 +9,7 @@ import type { Place } from "@/components/GoogleMaps/GoogleMaps";
 import { SearchBox } from "@/components/GoogleMaps/SearchBox";
 import { SearchController } from "@/components/GoogleMaps/SearchController";
 import { useMapTheme } from "@/components/GoogleMaps/use-map-theme";
+import { cn } from "@/lib/utils";
 import { zoneBounds } from "../zone-edit";
 import { DraftPointMarker } from "./DraftPointMarker";
 import { isFromMapControl } from "./RadiusMetersInput";
@@ -25,6 +26,8 @@ type Props = {
 	onRadiusChange: (radiusMeters: number) => void;
 	/** Holds the Zone still, e.g. while it is being saved. */
 	disabled: boolean;
+	/** Overrides the frame (height, border, radius). */
+	className?: string;
 };
 
 /**
@@ -39,6 +42,7 @@ export function PointZoneEditMap({
 	onMove,
 	onRadiusChange,
 	disabled,
+	className,
 }: Props) {
 	const { t } = useTranslation();
 	const { colorScheme, overlayColor } = useMapTheme();
@@ -69,7 +73,12 @@ export function PointZoneEditMap({
 			apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}
 			libraries={["places"]}
 		>
-			<div className="@container/map relative h-100 w-full overflow-hidden rounded-lg border border-border">
+			<div
+				className={cn(
+					"@container/map relative h-100 w-full overflow-hidden rounded-lg border border-border",
+					className,
+				)}
+			>
 				<div className="absolute inset-s-3 inset-e-3 top-3 z-20 @md/map:w-fit">
 					<SearchBox
 						onSelect={setFocusedPlace}

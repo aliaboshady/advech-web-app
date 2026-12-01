@@ -81,6 +81,19 @@ describe("ZoneLibraryPage", () => {
 		expect(html).not.toContain("common.noDataTitle");
 	});
 
+	it("offers Campaigns as the first action when there are no Zones", () => {
+		const html = renderPage({ zones: [] });
+		expect(html).toContain("zones.library.empty.action");
+		expect(html).toContain('href="/campaigns"');
+		expect(html.match(/zones\.library\.empty\.action/g)).toHaveLength(1);
+	});
+
+	it("names the search filter", () => {
+		const html = renderPage({ zones: [cairoTower] });
+		expect(html).toContain("zones.library.filters.search");
+		expect(html).not.toContain("zones.library.empty.action");
+	});
+
 	it("explains that Zones unlock after approval when the Advertiser is not approved", () => {
 		const html = renderPage({
 			zones: [],
@@ -92,6 +105,7 @@ describe("ZoneLibraryPage", () => {
 		expect(html).toContain("zones.library.notApproved.title");
 		expect(html).toContain("zones.library.notApproved.description");
 		expect(html).not.toContain("zones.library.empty.title");
+		expect(html).not.toContain("zones.library.empty.action");
 		expect(html).not.toContain("<table");
 		expect(html).not.toContain('role="alert"');
 	});

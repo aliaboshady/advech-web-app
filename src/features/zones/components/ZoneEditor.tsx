@@ -1,13 +1,15 @@
 import { useRouter } from "@tanstack/react-router";
 import { useFormik } from "formik";
-import { TrashIcon } from "lucide-react";
+import { MapPin, TrashIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
-import { FormSectionCard } from "@/components/FormSectionCard";
 import { PageLayout } from "@/components/PageLayout";
+import { StickyActionBar } from "@/components/StickyActionBar";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/features/campaigns/components/Forms/FormField";
+import { FormPanel } from "@/features/campaigns/components/Forms/FormPanel";
 import useRequest from "@/hooks/useRequest";
 import { handleFormikError, isErrorResponse } from "@/lib/utils";
 import { updateZone } from "../api/update-zone";
@@ -86,6 +88,7 @@ export function ZoneEditor({ zone }: Props) {
 	const canSave =
 		hasChanges && !validateZoneName(formik.values.name) && !isSaving;
 
+	const isPoint = shape.type === "Point";
 	return (
 		<PageLayout
 			breadcrumbs={[
@@ -107,39 +110,55 @@ export function ZoneEditor({ zone }: Props) {
 			}
 			className="gap-section"
 		>
-			<form onSubmit={formik.handleSubmit} noValidate>
-				<FormSectionCard
-					title={t("zones.edit.details")}
-					footer={
-						<>
-							<Button
-								type="button"
-								variant="secondary"
-								disabled={!formik.dirty || isSaving}
-								onClick={() => formik.resetForm()}
-							>
-								{t("zones.edit.discard")}
-							</Button>
-							<Button type="submit" disabled={!canSave}>
-								{t("zones.edit.save")}
-							</Button>
-						</>
-					}
-				>
-					<FormikTextInput
-						formik={formik}
-						name="name"
-						label={t("zones.library.name")}
-						dir="auto"
-						disabled={isSaving}
-						required
+			<form
+				onSubmit={formik.handleSubmit}
+				noValidate
+				className="flex flex-col gap-section"
+			>
+				{saved.geometry.type === "Polygon" ? (
+					<ZoneShapeMap
+						geometry={saved.geometry}
+						className="h-110 rounded-xl"
 					/>
-					{shape.type === "Point" ? (
-						<div className="flex flex-col gap-2">
-							<span aria-hidden="true" className="text-body-md font-medium">
-								{t("zones.edit.radius")}
-							</span>
+				) : shape.type === "Point" ? (
+					<PointZoneEditMap
+						name={saved.name}
+						lat={shape.lat}
+						lng={shape.lng}
+						radiusMeters={shape.radiusMeters}
+						onMove={changeShape}
+						onRadiusChange={changeRadius}
+						disabled={isSaving}
+						className="h-110 rounded-xl"
+					/>
+				) : null}
+				<FormPanel
+					title={t("zones.edit.details")}
+					description={isPoint ? undefined : t("zones.edit.polygonReadOnly")}
+					icon={<MapPin aria-hidden="true" className="size-5" />}
+				>
+					<FormField
+						caps
+						htmlFor="name"
+						label={t("zones.library.name")}
+						required
+					>
+						<FormikTextInput
+							formik={formik}
+							name="name"
+							dir="auto"
+							disabled={isSaving}
+							required
+						/>
+					</FormField>
+					{isPoint ? (
+						<FormField
+							caps
+							htmlFor="zone-radius"
+							label={t("zones.edit.radius")}
+						>
 							<RadiusMetersInput
+								id="zone-radius"
 								label={t("campaigns.targeting.radiusFor", {
 									place: saved.name,
 								})}
@@ -147,30 +166,24 @@ export function ZoneEditor({ zone }: Props) {
 								onRadiusChange={changeRadius}
 								disabled={isSaving}
 							/>
-						</div>
+						</FormField>
 					) : null}
-				</FormSectionCard>
+				</FormPanel>
+				<StickyActionBar>
+					<Button
+						type="button"
+						variant="secondary"
+						className="w-full sm:w-fit"
+						disabled={!formik.dirty || isSaving}
+						onClick={() => formik.resetForm()}
+					>
+						{t("zones.edit.discard")}
+					</Button>
+					<Button type="submit" className="w-full sm:w-fit" disabled={!canSave}>
+						{t("zones.edit.save")}
+					</Button>
+				</StickyActionBar>
 			</form>
-
-			{saved.geometry.type === "Polygon" ? (
-				<div className="flex flex-col gap-stack">
-					<ZoneShapeMap geometry={saved.geometry} />
-					<p className="text-body-md text-muted-foreground">
-						{t("zones.edit.polygonReadOnly")}
-					</p>
-				</div>
-			) : null}
-			{shape.type === "Point" ? (
-				<PointZoneEditMap
-					name={saved.name}
-					lat={shape.lat}
-					lng={shape.lng}
-					radiusMeters={shape.radiusMeters}
-					onMove={changeShape}
-					onRadiusChange={changeRadius}
-					disabled={isSaving}
-				/>
-			) : null}
 
 			<DeleteZoneDialog
 				open={confirmingDelete}
