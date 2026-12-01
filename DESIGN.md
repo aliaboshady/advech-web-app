@@ -64,10 +64,13 @@ Under `prefers-reduced-motion` the glow becomes transparent and transitions are 
 - Logo: `Logo` (`src/components/Logo.tsx`) shows the Advech icon or wordmark, orange on light and white on dark, switched by the `dark` class. Favicons live in `public/`.
 - Glass is used by the sidebar and navbar only. Active and hover sidebar entries use `sidebar-accent`, not orange.
 - Spacing scale (one scale for the whole app): `p-page` page gutter (1rem, 1.5rem from `md`), `gap-section` between sections of a page (1.5rem, 2rem from `md`), `gap-stack` between related items inside a section (1rem). Tokens: `--page-gutter`, `--section-gap`, `--stack-gap`.
-- `PageLayout` takes `title` or `breadcrumbs`, `description` and `actions`.
+- `PageLayout` takes `title` or `breadcrumbs`, `description` and `actions`. The title is large (`text-headline-lg`, `text-display` from `md`).
 - `TableCard` (+ `TableCardHeader`, `TableCardToolbar`, `TableCardFooter`) frames a table; `FormSectionCard` frames a group of fields; `FormPanel` (Campaign steps) is a roomier panel with a `text-headline-md` title and fields stacked under `text-label-caps` labels (`FormField caps`). All are flat.
 - Auth pages (everything before sign-in) use `AuthShell` (`src/features/auth/components/AuthShell.tsx`): canvas, wordmark `Logo`, one card, one primary action, language/theme toggles below. Links use `authLinkClass` (neutral, never orange); server errors use `AuthFormError` (destructive-soft tokens).
-- Empty state is `NoDataFound` (title, description, optional action); loading rows are `TableSkeletonRows`; `DataTable` uses both.
+- Empty state is `NoDataFound` (icon tile, title, description, optional action); loading rows are `TableSkeletonRows`; `DataTable` uses both.
+- List pages: `PageLayout` with the create button in `actions`, then one `TableCard` holding a toolbar and a `DataTable`. Column heads are mono caps; the current page and picked filter options use the soft selection.
+- List filters: each control in a `FilterField` (`text-label-caps` label above), in a grid that stacks on narrow containers. A date filter names its empty state (e.g. "Any dates").
+- A list with nothing in it at all says so and carries the first action in its `NoDataFound`; the header then drops its copy of that button. A filtered list with no results says nothing matches and offers no create action.
 - Campaign steps open with `CampaignStepper` under the page header: `done` success with a check, `current` soft selection, `has-gaps` warning soft, `locked` dashed and muted.
 
 ## Do

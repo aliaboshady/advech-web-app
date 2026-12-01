@@ -17,6 +17,7 @@ interface Props {
 	date: Date | DateRange;
 	setDate: ((value: Date) => void) | ((value: DateRange) => void);
 	className?: string;
+	/** Translation key shown while no date is picked. */
 	placeholder?: string;
 	disabled?: boolean;
 }
@@ -27,7 +28,7 @@ export function DatePicker({
 	date,
 	setDate,
 	className,
-	placeholder = "PICK_A_DATE",
+	placeholder = "common.pickDate",
 	disabled = false,
 }: Props) {
 	const { t } = useTranslation();
@@ -42,8 +43,9 @@ export function DatePicker({
 		} else if (!isRange && date instanceof Date) {
 			return format(date, "PPP");
 		}
-		return placeholder;
+		return null;
 	};
+	const picked = displayText();
 
 	const toUtcDateOnly = (date: Date): Date => {
 		return new Date(
@@ -60,11 +62,11 @@ export function DatePicker({
 					disabled={disabled}
 					className={cn(
 						"h-9 cursor-pointer border justify-between items-center text-xs font-normal",
-						!date && "text-muted-foreground",
+						!picked && "text-muted-foreground",
 						className,
 					)}
 				>
-					<p className="truncate">{t(displayText() as any)}</p>
+					<p className="truncate">{picked ?? t(placeholder as any)}</p>
 					<CalendarDaysIcon />
 				</Button>
 			</PopoverTrigger>

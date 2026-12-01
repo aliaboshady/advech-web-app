@@ -106,11 +106,12 @@ const Pagination = ({
 					<button
 						type="button"
 						key={pageNumber}
+						aria-current={currentPage === pageNumber ? "page" : undefined}
 						onClick={() => setPage?.(pageNumber)}
-						className={`px-2 h-8 rounded transition-all ${
+						className={`h-8 min-w-8 rounded-md border px-2 text-body-md transition-colors ${
 							currentPage === pageNumber
-								? "bg-secondary text-secondary-foreground"
-								: "text-muted-foreground hover:text-foreground hover:bg-muted"
+								? "border-primary bg-primary/10 text-foreground"
+								: "border-transparent text-muted-foreground hover:text-foreground hover:bg-accent"
 						}`}
 					>
 						{pageNumber}

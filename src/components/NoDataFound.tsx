@@ -1,6 +1,6 @@
+import { InboxIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
-import noData from "@/assets/no-data-amico.svg";
 
 type Props = {
 	className?: string;
@@ -12,28 +12,27 @@ type Props = {
 	action?: React.ReactNode;
 };
 
-/** The one empty state: illustration, title, description and an optional action. */
+/** The one empty state: icon tile, title, description and an optional action. */
 const NoDataFound = ({ className, title, description, action }: Props) => {
 	const { t } = useTranslation();
 	return (
 		<div
 			className={twMerge(
-				"flex w-full flex-col items-center justify-center gap-2 px-4 py-10 text-center",
+				"flex w-full flex-col items-center justify-center gap-2 px-4 py-12 text-center",
 				className,
 			)}
 		>
-			<img
-				src={noData}
-				alt=""
-				className="mb-2 w-48 max-w-full object-contain"
-			/>
-			<p className="text-body-lg font-medium">
-				{title ?? t("common.noDataTitle")}
-			</p>
+			<span
+				aria-hidden="true"
+				className="mb-2 flex size-12 items-center justify-center rounded-lg border border-border bg-secondary/50 text-muted-foreground"
+			>
+				<InboxIcon className="size-5" />
+			</span>
+			<p className="text-headline-md">{title ?? t("common.noDataTitle")}</p>
 			<p className="max-w-sm text-body-md text-muted-foreground">
 				{description ?? t("common.noDataDescription")}
 			</p>
-			{action ? <div className="mt-2">{action}</div> : null}
+			{action ? <div className="mt-3">{action}</div> : null}
 		</div>
 	);
 };

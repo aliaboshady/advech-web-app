@@ -1,4 +1,4 @@
-import { ChevronDownIcon, LoaderIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, LoaderIcon, PlusIcon } from "lucide-react";
 import { FocusEventHandler, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Item } from "@/types";
 import { MultiSelectValue } from "./MultiSelectValue";
+import { SELECTED_CHOICE_CLASSES } from "./ToggleChip";
 
 export type DropdownProps = {
 	selected: string | string[];
@@ -309,9 +310,11 @@ export default function Dropdown({
 									e.preventDefault();
 									handleSelectMultiple(item?.value);
 								}}
+								aria-checked={isSelected}
+								role="menuitemcheckbox"
 								className={twMerge(
-									"font-medium px-2 py-2 cursor-pointer flex rtl:justify-end hover:bg-secondary/30! hover:text-primary!",
-									isSelected ? "bg-secondary text-primary" : "",
+									"cursor-pointer justify-between gap-3 border border-transparent px-2 py-2 font-medium",
+									isSelected && SELECTED_CHOICE_CLASSES,
 								)}
 							>
 								{item.labelNode ? (
@@ -319,6 +322,9 @@ export default function Dropdown({
 								) : (
 									<p className="truncate">{t(item.label as any)}</p>
 								)}
+								{isSelected ? (
+									<CheckIcon aria-hidden="true" className="text-primary" />
+								) : null}
 							</DropdownMenuItem>
 						);
 					})
