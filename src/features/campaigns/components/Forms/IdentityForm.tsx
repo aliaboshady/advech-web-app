@@ -1,11 +1,10 @@
 import { useRouter } from "@tanstack/react-router";
 import { useFormik } from "formik";
-import { IdCardIcon } from "lucide-react";
+import { CalendarDays, IdCard, Wallet } from "lucide-react";
 import { useRef } from "react";
 import { DateRange } from "react-day-picker";
 import { useTranslation } from "react-i18next";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
-import { FormSectionCard } from "@/components/FormSectionCard";
 import { DatePicker } from "@/components/inputs/DatePicker";
 import Dropdown from "@/components/inputs/Dropdown";
 import { Button } from "@/components/ui/button";
@@ -30,6 +29,7 @@ import {
 	EditCampaignPayload,
 } from "../../types";
 import { FormField } from "./FormField";
+import { FormPanel } from "./FormPanel";
 import { PrimaryObjective } from "./PrimaryObjective";
 
 const DETAILS_FIELD_NAMES: Record<string, string> = {
@@ -146,29 +146,32 @@ export function IdentityForm({
 			onSubmit={formik.handleSubmit}
 			className="flex w-full flex-col gap-section"
 		>
-			<FormSectionCard
+			<FormPanel
 				title={t("campaigns.identity.sections.details")}
 				description={t("campaigns.identity.sections.detailsDescription")}
+				icon={<IdCard className="size-5" />}
 			>
-				<FormikTextInput
-					formik={formik}
-					label={t("campaigns.identity.name")}
-					placeholder={t("campaigns.identity.name")}
-					name="name"
-					icon={<IdCardIcon size={15} />}
-					disabled={isReadOnly}
-				/>
+				<FormField caps htmlFor="name" label={t("campaigns.identity.name")}>
+					<FormikTextInput
+						formik={formik}
+						placeholder={t("campaigns.identity.name")}
+						name="name"
+						disabled={isReadOnly}
+					/>
+				</FormField>
 				<PrimaryObjective
 					formik={formik}
 					objectives={objectives}
 					readOnly={isReadOnly}
 				/>
-			</FormSectionCard>
-			<FormSectionCard
+			</FormPanel>
+			<FormPanel
 				title={t("campaigns.identity.flight")}
 				description={t("campaigns.identity.flightDescription")}
+				icon={<CalendarDays className="size-5" />}
 			>
 				<FormField
+					caps
 					label={t("campaigns.identity.flightDates")}
 					hint={t("campaigns.identity.flightHint")}
 					error={flightError}
@@ -194,29 +197,41 @@ export function IdentityForm({
 						className="w-full text-body-md!"
 					/>
 				</FormField>
-			</FormSectionCard>
-			<FormSectionCard
+			</FormPanel>
+			<FormPanel
 				title={t("campaigns.identity.sections.budget")}
 				description={t("campaigns.identity.sections.budgetDescription")}
+				icon={<Wallet className="size-5" />}
 			>
-				<FormikTextInput
-					formik={formik}
+				<FormField
+					caps
+					htmlFor="totalAmount"
 					label={t("campaigns.identity.totalBudget")}
-					placeholder="0.00"
-					name="totalAmount"
-					hint={t("campaigns.identity.totalBudgetHint")}
-					disabled={isReadOnly}
-				/>
-				<FormikTextInput
-					formik={formik}
+				>
+					<FormikTextInput
+						formik={formik}
+						placeholder="0.00"
+						name="totalAmount"
+						hint={t("campaigns.identity.totalBudgetHint")}
+						disabled={isReadOnly}
+					/>
+				</FormField>
+				<FormField
+					caps
+					htmlFor="dailyAmount"
 					label={t("campaigns.identity.dailyBudget")}
-					placeholder="0.00"
-					name="dailyAmount"
-					hint={t("campaigns.identity.dailyBudgetHint")}
-					disabled={isReadOnly}
-				/>
+				>
+					<FormikTextInput
+						formik={formik}
+						placeholder="0.00"
+						name="dailyAmount"
+						hint={t("campaigns.identity.dailyBudgetHint")}
+						disabled={isReadOnly}
+					/>
+				</FormField>
 				{showCurrencyPicker ? (
 					<FormField
+						caps
 						label={t("campaigns.identity.currency")}
 						error={currencyError}
 					>
@@ -238,9 +253,19 @@ export function IdentityForm({
 						/>
 					</FormField>
 				) : null}
-			</FormSectionCard>
+			</FormPanel>
 			{isReadOnly ? null : (
-				<div className="flex justify-end">
+				<div className="sticky bottom-0 z-10 -mx-page -mb-page flex flex-col-reverse justify-between gap-2 border-t border-border bg-background px-page py-3 sm:flex-row">
+					<Button
+						type="button"
+						variant="secondary"
+						className="w-full sm:w-fit"
+						onClick={() => {
+							router.navigate({ to: "/campaigns" });
+						}}
+					>
+						{t("campaigns.identity.back")}
+					</Button>
 					<Button type="submit" className="w-full sm:w-fit" disabled={isSaving}>
 						{submitButtonTitle}
 					</Button>
