@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import ConfirmationDialog from "@/components/Dialogs/ConfirmationDialog";
 import { Button } from "@/components/ui/button";
 import { reviewActionVariant } from "@/features/admin/advertisers/review-action-style";
+import { ActionError } from "../../components/ActionError";
+import { ReviewActionArea } from "../../components/ReviewActionArea";
 import { documentName } from "../document-name";
 import {
 	ConsentNotice,
@@ -73,15 +75,10 @@ export function DriverActionButtons({
 		);
 	}
 	return (
-		<div className="flex flex-col gap-stack @md/formSection:col-span-2">
-			<div className="flex flex-col gap-1">
-				<h3 className="font-medium text-body-md">
-					{t("admin.drivers.detail.actions")}
-				</h3>
-				<p className="text-body-md text-muted-foreground">
-					{t("admin.drivers.detail.actionsDescription")}
-				</p>
-			</div>
+		<ReviewActionArea
+			title={t("admin.drivers.detail.actions")}
+			description={t("admin.drivers.detail.actionsDescription")}
+		>
 			{actions.error ? <ActionError message={actions.error} /> : null}
 			{approve && consentNotice !== null ? (
 				<DriverWarning>
@@ -151,17 +148,6 @@ export function DriverActionButtons({
 					onAction={actions.confirm}
 				/>
 			) : null}
-		</div>
-	);
-}
-
-function ActionError({ message }: { readonly message: string }) {
-	return (
-		<p
-			role="alert"
-			className="rounded-md bg-destructive-soft p-3 text-body-md text-destructive-soft-foreground @md/formSection:col-span-2"
-		>
-			{message}
-		</p>
+		</ReviewActionArea>
 	);
 }

@@ -73,6 +73,8 @@ Under `prefers-reduced-motion` the glow becomes transparent and transitions are 
 - A list with nothing in it at all says so and carries the first action in its `NoDataFound`; the header then drops its copy of that button. A filtered list with no results says nothing matches and offers no create action.
 - The Zone library is that list. Its empty state sends the Advertiser to Campaigns, because a Zone is saved from Targeting.
 - Zone edit puts the Point map, with its per-point radius control, in a flat panel above a `FormPanel` of caps-labelled details (the radius field included). Save and Discard sit in `StickyActionBar`. A Polygon Zone shows its shape read-only in that map panel.
+- A review queue is a list page with no create action. Empty, it says either that there is nobody yet (no status or search applied) or that nothing matches.
+- A review detail page has breadcrumbs, a title and a stack of `FormPanel`s holding `FactGrid` values under caps labels. The status panel comes first and holds the Review actions in `ReviewActionArea`: a named group below a rule, with its warnings above the buttons. Each Document's approve and reject sit in a footer row of that Document, also a named group.
 - Campaign steps open with `CampaignStepper` under the page header: `done` success with a check, `current` soft selection, `has-gaps` warning soft, `locked` dashed and muted.
 
 ## Do

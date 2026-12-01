@@ -18,6 +18,7 @@ type DriverQueueTableProps = {
 	readonly sortType: SortType;
 	readonly setSortType: (sortType: SortType) => void;
 	readonly loading: boolean;
+	readonly emptyState?: React.ReactNode;
 };
 
 const DASH = "—";
@@ -65,6 +66,7 @@ export function DriverQueueTable({
 	sortType,
 	setSortType,
 	loading,
+	emptyState,
 }: DriverQueueTableProps) {
 	const { t } = useTranslation();
 	const columns: Column[] = [
@@ -122,6 +124,7 @@ export function DriverQueueTable({
 			sortType={sortType}
 			setSortType={setSortType}
 			loading={loading}
+			emptyState={emptyState}
 		/>
 	);
 }

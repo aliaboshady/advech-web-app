@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
+import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { DriverActionButtons } from "../components/DriverActionButtons";
 import { DriverDetailFacts } from "../components/DriverDetailFacts";
 import { DriverDocumentList } from "../components/DriverDocumentList";
@@ -85,13 +85,14 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 				{ label: t("admin.drivers.title"), link: "/admin/drivers" },
 				{ label: title },
 			]}
+			title={title}
 			description={
 				detail.driver ? t("admin.drivers.detail.description") : undefined
 			}
 			className="gap-section"
 		>
 			{detail.driver === null && detail.isLoading ? (
-				<DriverDetailSkeleton label={t("admin.drivers.detail.loading")} />
+				<DetailSkeleton label={t("admin.drivers.detail.loading")} panels={5} />
 			) : null}
 			{detail.driver === null && loadError ? (
 				<LoadErrorState
@@ -130,27 +131,5 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 				</>
 			) : null}
 		</PageLayout>
-	);
-}
-
-/** Card-shaped placeholders that keep the layout of the loaded detail. */
-function DriverDetailSkeleton({ label }: { readonly label: string }) {
-	return (
-		<div role="status" aria-busy="true" className="flex flex-col gap-section">
-			<span className="sr-only">{label}</span>
-			{[0, 1, 2, 3, 4].map((card) => (
-				<div
-					key={card}
-					aria-hidden="true"
-					className="flex flex-col gap-stack rounded-lg border border-border bg-card p-4"
-				>
-					<Skeleton className="h-5 w-40" />
-					<div className="grid grid-cols-1 gap-stack @md/pageLayout:grid-cols-2">
-						<Skeleton className="h-10 w-full" />
-						<Skeleton className="h-10 w-full" />
-					</div>
-				</div>
-			))}
-		</div>
 	);
 }

@@ -1,15 +1,16 @@
 import { useTranslation } from "react-i18next";
-import { FormSectionCard } from "@/components/FormSectionCard";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
+import { FormPanel } from "@/features/campaigns/components/Forms/FormPanel";
+import { Fact, FactGrid } from "../../components/Fact";
 import { DriverDetail } from "../driver-detail";
+import { displayText, displayTime } from "../driver-display";
 import { ConsentNotice } from "../driver-review-rules";
-import { DriverFact, displayText, displayTime } from "./DriverFact";
 import { DriverWarning } from "./DriverWarning";
 
 type DriverDetailFactsProps = {
 	readonly driver: DriverDetail;
 	readonly consentNotice: ConsentNotice;
-	/** The Driver actions, shown in the status card. */
+	/** The Driver actions, shown in the status panel. */
 	readonly actions?: React.ReactNode;
 };
 
@@ -28,7 +29,7 @@ function usageTypeKey(
 	return USAGE_TYPE_KEYS[usageType as keyof typeof USAGE_TYPE_KEYS];
 }
 
-/** Status, personal details, vehicle and Consent, each in its own card. */
+/** Status, personal details, vehicle and Consent, each in its own panel. */
 export function DriverDetailFacts({
 	driver,
 	consentNotice,
@@ -64,49 +65,55 @@ export function DriverDetailFacts({
 	];
 	return (
 		<>
-			<FormSectionCard title={t("admin.drivers.detail.status")}>
-				<div className="flex flex-col items-start gap-1 @md/formSection:col-span-2">
+			<FormPanel title={t("admin.drivers.detail.status")}>
+				<div>
 					<StatusBadge kind="driver" status={driver.status} />
 				</div>
-				<DriverFact
-					label={t("admin.drivers.detail.createdAt")}
-					value={displayTime(driver.createdAt)}
-				/>
-				<DriverFact
-					label={t("admin.drivers.detail.updatedAt")}
-					value={displayTime(driver.updatedAt)}
-				/>
+				<FactGrid>
+					<Fact
+						label={t("admin.drivers.detail.createdAt")}
+						value={displayTime(driver.createdAt)}
+					/>
+					<Fact
+						label={t("admin.drivers.detail.updatedAt")}
+						value={displayTime(driver.updatedAt)}
+					/>
+				</FactGrid>
 				{actions}
-			</FormSectionCard>
-			<FormSectionCard
+			</FormPanel>
+			<FormPanel
 				title={t("admin.drivers.detail.personal")}
 				description={t("admin.drivers.detail.personalDescription")}
 			>
-				{personalFields.map((field) => (
-					<DriverFact
-						key={field.label}
-						label={field.label}
-						value={displayText(field.value)}
+				<FactGrid>
+					{personalFields.map((field) => (
+						<Fact
+							key={field.label}
+							label={field.label}
+							value={displayText(field.value)}
+						/>
+					))}
+					<Fact
+						label={t("admin.drivers.detail.dateOfBirth")}
+						value={displayTime(personal.dateOfBirth, "date")}
 					/>
-				))}
-				<DriverFact
-					label={t("admin.drivers.detail.dateOfBirth")}
-					value={displayTime(personal.dateOfBirth, "date")}
-				/>
-			</FormSectionCard>
-			<FormSectionCard
+				</FactGrid>
+			</FormPanel>
+			<FormPanel
 				title={t("admin.drivers.detail.vehicle")}
 				description={t("admin.drivers.detail.vehicleDescription")}
 			>
-				{vehicleFields.map((field) => (
-					<DriverFact
-						key={field.label}
-						label={field.label}
-						value={displayText(field.value)}
-					/>
-				))}
-			</FormSectionCard>
-			<FormSectionCard
+				<FactGrid>
+					{vehicleFields.map((field) => (
+						<Fact
+							key={field.label}
+							label={field.label}
+							value={displayText(field.value)}
+						/>
+					))}
+				</FactGrid>
+			</FormPanel>
+			<FormPanel
 				title={t("admin.drivers.detail.consent")}
 				description={
 					consentNotice === null
@@ -115,25 +122,25 @@ export function DriverDetailFacts({
 				}
 			>
 				{consentNotice !== null ? (
-					<div className="@md/formSection:col-span-2">
-						<DriverWarning>
-							{t(`admin.drivers.detail.${consentNotice}`)}
-						</DriverWarning>
-					</div>
+					<DriverWarning>
+						{t(`admin.drivers.detail.${consentNotice}`)}
+					</DriverWarning>
 				) : null}
-				<DriverFact
-					label={t("admin.drivers.detail.currentTermsVersion")}
-					value={displayText(consent.currentVersion)}
-				/>
-				<DriverFact
-					label={t("admin.drivers.detail.acceptedVersion")}
-					value={displayText(consent.acceptedVersion)}
-				/>
-				<DriverFact
-					label={t("admin.drivers.detail.acceptedAt")}
-					value={displayTime(consent.acceptedAt)}
-				/>
-			</FormSectionCard>
+				<FactGrid>
+					<Fact
+						label={t("admin.drivers.detail.currentTermsVersion")}
+						value={displayText(consent.currentVersion)}
+					/>
+					<Fact
+						label={t("admin.drivers.detail.acceptedVersion")}
+						value={displayText(consent.acceptedVersion)}
+					/>
+					<Fact
+						label={t("admin.drivers.detail.acceptedAt")}
+						value={displayTime(consent.acceptedAt)}
+					/>
+				</FactGrid>
+			</FormPanel>
 		</>
 	);
 }

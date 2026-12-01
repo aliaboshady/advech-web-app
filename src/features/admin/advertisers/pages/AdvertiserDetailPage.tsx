@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
+import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { AdvertiserDetailFacts } from "../components/AdvertiserDetailFacts";
 import { AdvertiserReviewActions } from "../components/AdvertiserReviewActions";
 import {
@@ -66,6 +66,7 @@ export function AdvertiserDetailPage({
 				},
 				{ label: title },
 			]}
+			title={title}
 			description={
 				detail.advertiser
 					? t("admin.advertisers.detail.description")
@@ -74,8 +75,9 @@ export function AdvertiserDetailPage({
 			className="gap-section"
 		>
 			{detail.advertiser === null && detail.isLoading ? (
-				<AdvertiserDetailSkeleton
+				<DetailSkeleton
 					label={t("admin.advertisers.detail.loading")}
+					panels={3}
 				/>
 			) : null}
 			{detail.advertiser === null && loadError ? (
@@ -92,39 +94,19 @@ export function AdvertiserDetailPage({
 				/>
 			) : null}
 			{detail.advertiser ? (
-				<>
-					<AdvertiserReviewActions
-						advertiser={detail.advertiser}
-						onUpdated={detail.setAdvertiser}
-						onInvalidTransition={async () => {
-							await detail.reload().catch(() => undefined);
-						}}
-					/>
-					<AdvertiserDetailFacts advertiser={detail.advertiser} />
-				</>
+				<AdvertiserDetailFacts
+					advertiser={detail.advertiser}
+					actions={
+						<AdvertiserReviewActions
+							advertiser={detail.advertiser}
+							onUpdated={detail.setAdvertiser}
+							onInvalidTransition={async () => {
+								await detail.reload().catch(() => undefined);
+							}}
+						/>
+					}
+				/>
 			) : null}
 		</PageLayout>
-	);
-}
-
-/** Card-shaped placeholders that keep the layout of the loaded detail. */
-function AdvertiserDetailSkeleton({ label }: { readonly label: string }) {
-	return (
-		<div role="status" aria-busy="true" className="flex flex-col gap-section">
-			<span className="sr-only">{label}</span>
-			{[0, 1, 2].map((card) => (
-				<div
-					key={card}
-					aria-hidden="true"
-					className="flex flex-col gap-stack rounded-lg border border-border bg-card p-4"
-				>
-					<Skeleton className="h-5 w-40" />
-					<div className="grid grid-cols-1 gap-stack @md/pageLayout:grid-cols-2">
-						<Skeleton className="h-10 w-full" />
-						<Skeleton className="h-10 w-full" />
-					</div>
-				</div>
-			))}
-		</div>
 	);
 }

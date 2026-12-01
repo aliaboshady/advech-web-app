@@ -1,5 +1,6 @@
 import { SearchIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { FilterField } from "@/components/FilterField";
 import Dropdown from "@/components/inputs/Dropdown";
 import TextInput from "@/components/inputs/TextInput";
 import { Item } from "@/types";
@@ -45,21 +46,27 @@ export function DriverQueueFilter({
 		}
 	};
 	return (
-		<div className="flex w-full flex-col gap-2 @lg/pageLayout:flex-row">
-			<TextInput
-				className="w-full @lg/pageLayout:w-1/2"
-				placeholder={t("admin.drivers.search")}
-				value={search}
-				setValue={onSearchChange}
-				icon={<SearchIcon size={15} className="text-muted-foreground" />}
-			/>
-			<Dropdown
-				items={statusItems}
-				selected={status}
-				setSelected={changeStatus}
-				placeholder="admin.drivers.statuses.ALL"
-				className="w-full @lg/pageLayout:w-1/4"
-			/>
+		<div className="grid w-full grid-cols-1 gap-stack @lg/pageLayout:grid-cols-4">
+			<FilterField
+				label={t("admin.drivers.filters.search")}
+				className="@lg/pageLayout:col-span-2"
+			>
+				<TextInput
+					placeholder={t("admin.drivers.search")}
+					value={search}
+					setValue={onSearchChange}
+					icon={<SearchIcon size={15} className="text-muted-foreground" />}
+				/>
+			</FilterField>
+			<FilterField label={t("admin.drivers.filters.status")}>
+				<Dropdown
+					items={statusItems}
+					selected={status}
+					setSelected={changeStatus}
+					placeholder="admin.drivers.statuses.ALL"
+					className="w-full text-sm"
+				/>
+			</FilterField>
 		</div>
 	);
 }
