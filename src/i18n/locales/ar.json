@@ -836,7 +836,7 @@
 					"PERSONAL": "شخصي",
 					"RIDE_HAILING": "نقل ركاب عبر التطبيقات"
 				},
-				"documentActions": "إجراءات المراجعة لـ {{name}}"
+				"documentActions": "إجراءات مراجعة المستند: {{name}}"
 			},
 			"documents": {
 				"statuses": {

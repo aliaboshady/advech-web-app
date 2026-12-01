@@ -836,7 +836,7 @@
 					"PERSONAL": "Personal",
 					"RIDE_HAILING": "Ride-hailing"
 				},
-				"documentActions": "Review actions for {{name}}"
+				"documentActions": "Document review actions for {{name}}"
 			},
 			"documents": {
 				"statuses": {

@@ -77,7 +77,7 @@ export function AdvertiserDetailPage({
 			{detail.advertiser === null && detail.isLoading ? (
 				<DetailSkeleton
 					label={t("admin.advertisers.detail.loading")}
-					panels={3}
+					panels={4}
 				/>
 			) : null}
 			{detail.advertiser === null && loadError ? (
