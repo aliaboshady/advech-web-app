@@ -19,6 +19,8 @@ type Props = {
 	sortType?: SortType;
 	setSortType?: (val: SortType) => void;
 	loading?: boolean;
+	/** Shown instead of the rows when there are none. */
+	emptyState?: React.ReactNode;
 	/** Reloads the current page after a lifecycle move or a stale refusal. */
 	reload?: () => void;
 };
@@ -34,6 +36,7 @@ const Table = ({
 	sortType,
 	setSortType,
 	loading,
+	emptyState,
 	reload = () => {},
 }: Props) => {
 	const { t, i18n } = useTranslation();
@@ -96,6 +99,7 @@ const Table = ({
 			sortType={sortType}
 			setSortType={setSortType}
 			loading={loading}
+			emptyState={emptyState}
 		/>
 	);
 };

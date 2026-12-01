@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DateRange } from "react-day-picker";
 import { useTranslation } from "react-i18next";
+import NoDataFound from "@/components/NoDataFound";
 import { PageLayout } from "@/components/PageLayout";
 import { TableCard, TableCardToolbar } from "@/components/TableCard";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function CampaignsPage() {
 		setLimit,
 		search,
 		setSearch,
+		debouncedSearch,
 		sortBy,
 		setSortBy,
 		sortType,
@@ -68,18 +70,47 @@ export function CampaignsPage() {
 		setStatuses(next);
 	};
 
+	const isFiltered = Boolean(
+		debouncedSearch.trim() || dateRange?.from || statuses.length,
+	);
+	// An empty page is not an empty result (a deleted row can leave the page past
+	// the end), and a result being replaced says nothing yet.
+	const foundNothing = !isLoading && data?.meta?.total === 0;
+	const hasNoCampaigns = foundNothing && !isFiltered;
+
+	const createButton = (
+		<Button
+			onClick={async () => await router.navigate({ to: "/campaigns/new" })}
+		>
+			<PlusIcon />
+			{t("campaigns.list.create")}
+		</Button>
+	);
+
+	let emptyState: React.ReactNode;
+	if (hasNoCampaigns) {
+		emptyState = (
+			<NoDataFound
+				title={t("campaigns.list.empty.title")}
+				description={t("campaigns.list.empty.description")}
+				action={createButton}
+			/>
+		);
+	} else if (foundNothing) {
+		emptyState = (
+			<NoDataFound
+				title={t("campaigns.list.noMatch.title")}
+				description={t("campaigns.list.noMatch.description")}
+			/>
+		);
+	}
+
 	return (
 		<PageLayout
 			title={t("sidebar.campaigns")}
 			description={t("campaigns.list.description")}
-			actions={
-				<Button
-					onClick={async () => await router.navigate({ to: "/campaigns/new" })}
-				>
-					<PlusIcon />
-					{t("campaigns.list.create")}
-				</Button>
-			}
+			// The empty state carries the same action; one primary per view.
+			actions={hasNoCampaigns ? undefined : createButton}
 		>
 			<TableCard>
 				<TableCardToolbar>
@@ -104,6 +135,7 @@ export function CampaignsPage() {
 					setSortType={setSortType}
 					loading={isLoading}
 					reload={refetch}
+					emptyState={emptyState}
 				/>
 			</TableCard>
 		</PageLayout>

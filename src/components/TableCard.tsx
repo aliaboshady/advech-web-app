@@ -12,7 +12,7 @@ export function TableCard({ className, ...props }: RootProps) {
 		<section
 			data-slot="table-card"
 			className={cn(
-				"flex w-full flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground",
+				"flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground",
 				className,
 			)}
 			{...props}
@@ -44,7 +44,7 @@ export function TableCardHeader({
 			{...props}
 		>
 			<div className="flex min-w-0 flex-col gap-1">
-				<h2 className="text-body-lg font-medium">{title}</h2>
+				<h2 className="text-headline-md">{title}</h2>
 				{description ? (
 					<p className="text-body-md text-muted-foreground">{description}</p>
 				) : null}

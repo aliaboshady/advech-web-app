@@ -270,7 +270,21 @@
 		"list": {
 			"description": "Create, edit and track your Campaigns.",
 			"create": "Create campaign",
-			"search": "Search campaigns"
+			"search": "Search campaigns",
+			"anyDates": "Any dates",
+			"filters": {
+				"search": "Search",
+				"flight": "Flight dates",
+				"status": "Status"
+			},
+			"empty": {
+				"title": "No Campaigns yet",
+				"description": "Create your first Campaign to start advertising. Archived Campaigns show when you pick Archived in the status filter."
+			},
+			"noMatch": {
+				"title": "No Campaigns match",
+				"description": "Try another search, other dates or another status."
+			}
 		},
 		"lifecycle": {
 			"statusNow": "Its status is now {{status}}.",
@@ -389,7 +403,8 @@
 		"required": "Required",
 		"loadErrorTitle": "Something went wrong",
 		"addNewOption": "Add new option",
-		"selectedItems": "Selected"
+		"selectedItems": "Selected",
+		"pickDate": "Pick a date"
 	},
 	"errors": {
 		"invalidEmail": "Please enter a valid email address.",

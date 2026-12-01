@@ -27,11 +27,11 @@ export function PageLayout({
 }: Props) {
 	return (
 		<div className="@container/pageLayout flex w-full flex-col items-center p-page">
-			<header className="mb-stack flex w-full flex-wrap items-start justify-between gap-x-4 gap-y-3">
+			<header className="mb-section flex w-full flex-wrap items-start justify-between gap-x-4 gap-y-3">
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					{breadcrumbs ? <Breadcrumb breadcrumbs={breadcrumbs} /> : null}
 					{title ? (
-						<h1 className="text-headline-md md:text-headline-lg">{title}</h1>
+						<h1 className="text-headline-lg md:text-display">{title}</h1>
 					) : null}
 					{description ? (
 						<p className="text-body-md text-muted-foreground">{description}</p>

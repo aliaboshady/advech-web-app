@@ -140,14 +140,14 @@ const DataTable = ({
 		<div
 			aria-busy={loading || undefined}
 			className={twMerge(
-				"relative w-full h-full flex flex-col justify-between border border-border rounded-lg overflow-hidden bg-card",
+				"relative w-full h-full flex flex-col justify-between border border-border rounded-xl overflow-hidden bg-card",
 				className,
 			)}
 		>
 			<div className="min-h-0 flex-1 overflow-auto">
 				<Table>
-					<TableHeader className="bg-muted h-12 sticky top-0 z-10">
-						<TableRow className="border-border/60">
+					<TableHeader className="bg-muted/50 sticky top-0 z-10">
+						<TableRow className="border-border hover:bg-transparent">
 							{selection && (
 								<TableHead className="w-10 h-10 ps-2! text-center text-foreground">
 									<Checkbox
@@ -160,11 +160,8 @@ const DataTable = ({
 								<TableHead
 									key={i}
 									className={twMerge(
-										`w-24 text-foreground text-nowrap ps-5 ${
-											sortBy && sortBy === column.sortKey
-												? "font-semibold"
-												: "font-normal"
-										}`,
+										"w-24 h-11 ps-5",
+										sortBy && sortBy === column.sortKey && "text-foreground",
 										column.headerClassName,
 									)}
 								>
@@ -172,7 +169,7 @@ const DataTable = ({
 										type="button"
 										disabled={!column.sortKey}
 										onClick={() => handleSort(column.sortKey)}
-										className="w-full h-full flex items-center gap-2 text-foreground/80 hover:text-foreground"
+										className="w-full h-full flex items-center gap-2 uppercase enabled:hover:text-foreground"
 									>
 										{column.header(column)}
 
@@ -235,7 +232,7 @@ const DataTable = ({
 									<TableCell
 										key={i}
 										className={twMerge(
-											"text-nowrap font-medium ps-5 text-foreground",
+											"h-14 text-nowrap ps-5 text-foreground first:font-medium",
 											column.cellClassName,
 										)}
 									>
@@ -259,10 +256,8 @@ const DataTable = ({
 				{!loading && isEmpty && (emptyState ?? <NoDataFound />)}
 			</div>
 
-			<div className="w-full p-4 flex justify-center sm:justify-end items-center">
-				{/* {selection && <div className="text-sm">Selected {selected.length}</div>} */}
-
-				{page && setPage && paginationMeta && (
+			{page && setPage && paginationMeta && paginationMeta.total > 0 ? (
+				<div className="w-full border-t border-border p-4 flex justify-center sm:justify-end items-center">
 					<Pagination
 						currentPage={page}
 						setPage={setPage}
@@ -270,8 +265,8 @@ const DataTable = ({
 						itemsPerPage={itemsPerPage}
 						setItemsPerPage={setItemsPerPage}
 					/>
-				)}
-			</div>
+				</div>
+			) : null}
 
 			{loading && !isEmpty && (
 				<div

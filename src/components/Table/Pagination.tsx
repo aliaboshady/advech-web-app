@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { PaginationMeta } from "@/types";
+import { SELECTED_CHOICE_CLASSES } from "../inputs/ToggleChip";
 import { DropdownItemsPerPage } from "./DropdownItemsPerPage";
 
 type Props = {
@@ -106,11 +107,12 @@ const Pagination = ({
 					<button
 						type="button"
 						key={pageNumber}
+						aria-current={currentPage === pageNumber ? "page" : undefined}
 						onClick={() => setPage?.(pageNumber)}
-						className={`px-2 h-8 rounded transition-all ${
+						className={`h-8 min-w-8 rounded-md border px-2 text-body-md transition-colors ${
 							currentPage === pageNumber
-								? "bg-secondary text-secondary-foreground"
-								: "text-muted-foreground hover:text-foreground hover:bg-muted"
+								? SELECTED_CHOICE_CLASSES
+								: "border-transparent text-muted-foreground hover:text-foreground hover:bg-accent"
 						}`}
 					>
 						{pageNumber}
