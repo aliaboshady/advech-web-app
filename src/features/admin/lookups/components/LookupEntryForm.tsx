@@ -2,6 +2,7 @@ import { useFormik } from "formik";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
+import { CAPS_LABEL_CLASSES } from "@/components/inputs/TextInput";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -13,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import useRequest from "@/hooks/useRequest";
 import { resolveErrorMessage } from "@/lib/error-messages";
-import { handleFormikError, isErrorResponse } from "@/lib/utils";
+import { cn, handleFormikError, isErrorResponse } from "@/lib/utils";
 import { BackendResponse, ErrorResponse } from "@/types";
 import { createLookupEntry } from "../api/create-lookup-entry";
 import { updateLookupEntry } from "../api/update-lookup-entry";
@@ -189,9 +190,11 @@ export function LookupEntryForm({
 			}}
 		>
 			<DialogContent
-				className={
-					resource.hasScheduleWindow === true ? "sm:max-w-lg" : "sm:max-w-md"
-				}
+				// A short screen scrolls the dialog instead of cutting its buttons off.
+				className={cn(
+					"max-h-dvh overflow-y-auto",
+					resource.hasScheduleWindow === true ? "sm:max-w-lg" : "sm:max-w-md",
+				)}
 			>
 				<DialogHeader>
 					<DialogTitle>
@@ -212,6 +215,7 @@ export function LookupEntryForm({
 					<FormikTextInput
 						formik={formik}
 						name="code"
+						labelClassName={CAPS_LABEL_CLASSES}
 						label={t("admin.lookups.code")}
 						dir="ltr"
 						disabled={isEditing}
@@ -221,6 +225,7 @@ export function LookupEntryForm({
 					<FormikTextInput
 						formik={formik}
 						name="name"
+						labelClassName={CAPS_LABEL_CLASSES}
 						label={t("admin.lookups.name")}
 						required
 						autoComplete="off"
@@ -228,6 +233,7 @@ export function LookupEntryForm({
 					<FormikTextInput
 						formik={formik}
 						name="description"
+						labelClassName={CAPS_LABEL_CLASSES}
 						label={t("admin.lookups.description")}
 						placeholder={t("admin.lookups.descriptionOptional")}
 						isTextArea
@@ -237,6 +243,7 @@ export function LookupEntryForm({
 					<FormikTextInput
 						formik={formik}
 						name="sortOrder"
+						labelClassName={CAPS_LABEL_CLASSES}
 						label={t("admin.lookups.sortOrder")}
 						placeholder={t("admin.lookups.sortOrderHint")}
 						dir="ltr"

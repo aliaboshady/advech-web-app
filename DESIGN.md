@@ -73,6 +73,9 @@ Under `prefers-reduced-motion` the glow becomes transparent and transitions are 
 - A list with nothing in it at all says so and carries the first action in its `NoDataFound`; the header then drops its copy of that button. A filtered list with no results says nothing matches and offers no create action.
 - The Zone library is that list. Its empty state sends the Advertiser to Campaigns, because a Zone is saved from Targeting.
 - Zone edit puts the Point map, with its per-point radius control, in a flat panel above a `FormPanel` of caps-labelled details (the radius field included). Save and Discard sit in `StickyActionBar`. A Polygon Zone shows its shape read-only in that map panel.
+- Admin Lookup and Role lists are list pages without filters. Their dialogs and forms label fields with `CAPS_LABEL_CLASSES` (`TextInput`) or `FormField caps`.
+- The Role form is two `FormPanel`s (details, Permissions) with Save in `StickyActionBar`. The Permission picker is a grid of `ToggleChip` tiles (`rounded-md`), each showing the key and its description. Weekdays of a Schedule Preset are `ToggleChip`s too.
+- Admin invites is one narrow `FormPanel`.
 - Campaign steps open with `CampaignStepper` under the page header: `done` success with a check, `current` soft selection, `has-gaps` warning soft, `locked` dashed and muted.
 
 ## Do

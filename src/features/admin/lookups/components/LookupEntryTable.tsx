@@ -16,6 +16,8 @@ type LookupEntryTableProps = {
 	readonly isLoading: boolean;
 	readonly isUpdating: boolean;
 	readonly showWindow: boolean;
+	/** The first action, offered when the Lookup has no entries. */
+	readonly emptyAction: React.ReactNode;
 	readonly onEdit: (entry: LookupEntry) => void;
 	readonly onSetActive: (entry: LookupEntry, isActive: boolean) => void;
 };
@@ -76,6 +78,7 @@ export function LookupEntryTable({
 	isLoading,
 	isUpdating,
 	showWindow,
+	emptyAction,
 	onEdit,
 	onSetActive,
 }: LookupEntryTableProps) {
@@ -85,6 +88,7 @@ export function LookupEntryTable({
 			<NoDataFound
 				title={t("admin.lookups.empty")}
 				description={t("admin.lookups.emptyDescription")}
+				action={emptyAction}
 			/>
 		);
 	}

@@ -69,6 +69,8 @@ function LookupManagementScreen({ resource }: LookupManagementPageProps) {
 	>(setLookupEntryActive);
 	const entries = data?.data ?? [];
 	const listError = readListError(entries, error, i18n.language);
+	// An empty list carries the first action itself, so the header drops its copy.
+	const hasNoEntries = !isLoading && !listError && entries.length === 0;
 	async function reloadEntries(): Promise<void> {
 		await loadEntries().catch(() => undefined);
 	}
@@ -96,7 +98,7 @@ function LookupManagementScreen({ resource }: LookupManagementPageProps) {
 		<PageLayout
 			title={t(resource.titleKey)}
 			description={t(resource.descriptionKey)}
-			actions={addButton}
+			actions={hasNoEntries ? undefined : addButton}
 			className="gap-section"
 		>
 			<TableCard>
@@ -107,6 +109,7 @@ function LookupManagementScreen({ resource }: LookupManagementPageProps) {
 						entries={entries}
 						isLoading={isLoading}
 						isUpdating={isUpdating}
+						emptyAction={addButton}
 						showWindow={resource.hasScheduleWindow === true}
 						onEdit={(entry) => setEditor({ mode: "edit", entry })}
 						onSetActive={(entry, isActive) => {

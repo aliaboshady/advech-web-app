@@ -3,9 +3,11 @@ import { useFormik } from "formik";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
-import { FormSectionCard } from "@/components/FormSectionCard";
+import { CAPS_LABEL_CLASSES } from "@/components/inputs/TextInput";
+import { StickyActionBar } from "@/components/StickyActionBar";
 import { Button } from "@/components/ui/button";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
+import { FormPanel } from "@/features/campaigns/components/Forms/FormPanel";
 import useRequest from "@/hooks/useRequest";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
@@ -74,59 +76,56 @@ export function RoleForm({ permissions, existingRole }: RoleFormProps) {
 		},
 	});
 	return (
-		<form
-			onSubmit={formik.handleSubmit}
-			className="flex w-full max-w-3xl flex-col gap-section"
-		>
-			<FormSectionCard
-				title={t("admin.roles.detailsTitle")}
-				description={t("admin.roles.detailsDescription")}
-			>
-				<FormikTextInput
-					formik={formik}
-					name="name"
-					label={t("admin.roles.name")}
-					placeholder={t("admin.roles.namePlaceholder")}
-					required
-				/>
-				<div className="col-span-full">
+		<form onSubmit={formik.handleSubmit} className="flex flex-col gap-section">
+			<div className="flex w-full max-w-3xl flex-col gap-section">
+				<FormPanel
+					title={t("admin.roles.detailsTitle")}
+					description={t("admin.roles.detailsDescription")}
+				>
+					<FormikTextInput
+						formik={formik}
+						name="name"
+						labelClassName={CAPS_LABEL_CLASSES}
+						label={t("admin.roles.name")}
+						placeholder={t("admin.roles.namePlaceholder")}
+						required
+					/>
 					<FormikTextInput
 						formik={formik}
 						name="description"
+						labelClassName={CAPS_LABEL_CLASSES}
 						label={t("admin.roles.description")}
 						placeholder={t("admin.roles.descriptionPlaceholder")}
 						isTextArea
 						textAreaClassName="h-24 min-h-24"
 					/>
-				</div>
-			</FormSectionCard>
-			<FormSectionCard
-				title={t("admin.roles.permissions")}
-				description={t("admin.roles.permissionsHint")}
-				footer={
-					<>
-						{formError ? (
-							<p
-								className="me-auto rounded-md bg-destructive-soft px-3 py-2 text-body-md text-destructive-soft-foreground"
-								role="alert"
-							>
-								{formError}
-							</p>
-						) : null}
-						<Button type="submit" disabled={isSaving}>
-							{isSaving ? t("admin.roles.saving") : t("admin.roles.save")}
-						</Button>
-					</>
-				}
-			>
-				<PermissionPicker
-					catalog={permissions}
-					selectedKeys={formik.values.permissions}
-					onChange={(keys) => {
-						formik.setFieldValue("permissions", keys);
-					}}
-				/>
-			</FormSectionCard>
+				</FormPanel>
+				<FormPanel
+					title={t("admin.roles.permissions")}
+					description={t("admin.roles.permissionsHint")}
+				>
+					<PermissionPicker
+						catalog={permissions}
+						selectedKeys={formik.values.permissions}
+						onChange={(keys) => {
+							formik.setFieldValue("permissions", keys);
+						}}
+					/>
+				</FormPanel>
+			</div>
+			<StickyActionBar>
+				{formError ? (
+					<p
+						className="rounded-md bg-destructive-soft px-3 py-2 text-body-md text-destructive-soft-foreground"
+						role="alert"
+					>
+						{formError}
+					</p>
+				) : null}
+				<Button type="submit" disabled={isSaving} className="sm:ms-auto">
+					{isSaving ? t("admin.roles.saving") : t("admin.roles.save")}
+				</Button>
+			</StickyActionBar>
 		</form>
 	);
 }
