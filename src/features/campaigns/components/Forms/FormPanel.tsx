@@ -11,7 +11,7 @@ type Props = {
 };
 
 /**
- * A titled panel of a Campaign step: headline, one line of description, an
+ * A titled panel of a Campaign step or another form page: headline, one line of description, an
  * optional icon, then its controls stacked. Flat (no shadow), like forms.
  */
 export function FormPanel({

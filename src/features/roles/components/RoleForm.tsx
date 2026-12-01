@@ -115,8 +115,9 @@ export function RoleForm({ permissions, existingRole }: RoleFormProps) {
 			</div>
 			<StickyActionBar>
 				{formError ? (
+					// The bar stacks bottom-up on phones; keep the error above Save.
 					<p
-						className="rounded-md bg-destructive-soft px-3 py-2 text-body-md text-destructive-soft-foreground"
+						className="order-last rounded-md bg-destructive-soft px-3 py-2 text-body-md text-destructive-soft-foreground sm:order-none"
 						role="alert"
 					>
 						{formError}
