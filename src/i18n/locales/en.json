@@ -324,13 +324,17 @@
 		"library": {
 			"description": "Every Zone you have saved, ready to use in any Campaign's Targeting.",
 			"search": "Search Zones by name",
+			"filters": {
+				"search": "Search"
+			},
 			"name": "Name",
 			"kind": "Kind",
 			"radius": "Radius",
 			"updatedAt": "Last updated",
 			"empty": {
 				"title": "No Zones yet",
-				"description": "Zones are created from a Campaign's Targeting step. Drop a point on its map and save it as a Zone."
+				"description": "Zones are created from a Campaign's Targeting step. Drop a point on its map and save it as a Zone.",
+				"action": "Go to Campaigns"
 			},
 			"noMatch": {
 				"title": "No Zones match",

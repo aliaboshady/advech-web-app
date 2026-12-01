@@ -21,7 +21,10 @@ export function isFromMapControl(target: EventTarget | null | undefined) {
 }
 
 type Props = {
+	/** Names the input when no visible label points at it. */
 	label: string;
+	/** Set when a visible label uses `htmlFor`, so that label names the input. */
+	id?: string;
 	radiusMeters: number;
 	onRadiusChange: (radiusMeters: number) => void;
 	disabled?: boolean;
@@ -38,6 +41,7 @@ const stopPropagation = (event: SyntheticEvent): void => {
  */
 export function RadiusMetersInput({
 	label,
+	id,
 	radiusMeters,
 	onRadiusChange,
 	disabled,
@@ -53,7 +57,8 @@ export function RadiusMetersInput({
 			{...{ [MAP_CONTROL_ATTRIBUTE]: "" }}
 		>
 			<Input
-				aria-label={label}
+				id={id}
+				aria-label={id ? undefined : label}
 				type="number"
 				inputMode="numeric"
 				min={ZONE_MIN_RADIUS_METERS}
