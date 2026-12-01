@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
+import { ListChecks } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormSectionCard } from "@/components/FormSectionCard";
 import { CampaignReviewSummary } from "../components/CampaignReviewSummary";
+import { CampaignStepActionBar } from "../components/CampaignStepActionBar";
 import { CampaignStepLayout } from "../components/CampaignStepLayout";
+import { FormPanel } from "../components/Forms/FormPanel";
 import { SubmitCampaignAction } from "../components/SubmitCampaignAction";
 import { WithdrawCampaignAction } from "../components/WithdrawCampaignAction";
 import { offersMove } from "../lifecycle-moves";
@@ -41,6 +43,8 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 		status: campaign.status,
 		missing,
 	});
+	const isNotEditable =
+		gaps.submit.isDisabled && gaps.submit.reason === "notEditable";
 	return (
 		<CampaignStepLayout
 			campaign={campaign}
@@ -50,36 +54,38 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 		>
 			<CampaignReviewSummary campaign={campaign} />
 			{gaps.missing.length > 0 ? (
-				<FormSectionCard title={t("campaigns.review.missingTitle")}>
-					<ul className="flex flex-col gap-2 @md/formSection:col-span-2">
+				<FormPanel
+					title={t("campaigns.review.missingTitle")}
+					icon={<ListChecks className="size-5" />}
+				>
+					<ul className="flex flex-col gap-2">
 						{gaps.missing.map((item) => (
 							<li key={item.code} className="text-body-md">
 								<MissingItem item={item} campaignId={id} />
 							</li>
 						))}
 					</ul>
-				</FormSectionCard>
+				</FormPanel>
 			) : null}
-			{offersMove(campaign.status, "submit") ? (
-				<SubmitCampaignAction
-					campaignId={id}
-					state={gaps.submit}
-					onRefusedWithGaps={(refusedMissing) =>
-						setRefusedGaps({ campaign, missing: refusedMissing })
-					}
-				/>
-			) : null}
-			{gaps.submit.isDisabled && gaps.submit.reason === "notEditable" ? (
-				<div className="flex flex-col items-end gap-2">
-					{offersMove(campaign.status, "withdraw") ? (
-						<WithdrawCampaignAction campaign={campaign} />
-					) : null}
-					{/* No Submit button here, so say why it is absent. */}
+			<CampaignStepActionBar>
+				{isNotEditable ? (
 					<p className="text-body-md text-muted-foreground">
 						{t("campaigns.review.submitDisabled.notEditable")}
 					</p>
-				</div>
-			) : null}
+				) : null}
+				{offersMove(campaign.status, "submit") ? (
+					<SubmitCampaignAction
+						campaignId={id}
+						state={gaps.submit}
+						onRefusedWithGaps={(refusedMissing) =>
+							setRefusedGaps({ campaign, missing: refusedMissing })
+						}
+					/>
+				) : null}
+				{isNotEditable && offersMove(campaign.status, "withdraw") ? (
+					<WithdrawCampaignAction campaign={campaign} />
+				) : null}
+			</CampaignStepActionBar>
 		</CampaignStepLayout>
 	);
 }
