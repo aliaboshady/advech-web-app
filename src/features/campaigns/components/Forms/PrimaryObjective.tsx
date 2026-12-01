@@ -1,11 +1,9 @@
 import { FormikProps } from "formik";
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Label } from "@/components/ui/label";
 import { Objective } from "@/features/Objectives/types";
-import { cn } from "@/lib/utils";
 import { CampaignDetailsFormValues } from "../../build-campaign-details-payload";
-import { FieldMessage } from "./FieldMessage";
+import { ChoiceButton } from "./ChoiceButton";
+import { FormField } from "./FormField";
 
 type Props = {
 	formik: FormikProps<CampaignDetailsFormValues>;
@@ -13,70 +11,44 @@ type Props = {
 	readOnly?: boolean;
 };
 
+/**
+ * One Objective for the Campaign. The chosen one uses the soft orange selection.
+ */
 export function PrimaryObjective({
 	formik,
 	objectives,
 	readOnly = false,
 }: Props) {
 	const { t } = useTranslation();
-	const labelId = useId();
 	const error = formik.touched.objectiveCode
 		? formik.errors.objectiveCode
 		: undefined;
 	return (
-		<div className="flex flex-col gap-2 @md/formSection:col-span-2">
-			<Label id={labelId}>{t("campaigns.identity.objective")}</Label>
-			<div
-				role="radiogroup"
-				aria-labelledby={labelId}
-				className="grid gap-3 @md/formSection:grid-cols-2"
-			>
-				{objectives?.map((option) => {
+		<FormField caps label={t("campaigns.identity.objective")} error={error}>
+			<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+				{objectives.map((option) => {
 					const isSelected = formik.values.objectiveCode === option.id;
 					return (
-						<button
+						<ChoiceButton
 							key={option.id}
-							type="button"
-							role="radio"
-							aria-checked={isSelected}
+							selected={isSelected}
 							disabled={readOnly}
-							className={cn(
-								"flex flex-col gap-1 rounded-lg border bg-background p-4 text-start outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default",
-								isSelected
-									? "border-foreground bg-accent"
-									: "border-input enabled:hover:bg-accent",
-							)}
+							className="h-auto w-full flex-col items-start gap-1 px-4 py-3 whitespace-normal text-start"
 							onClick={() => {
 								formik.setFieldValue("objectiveCode", option.id);
 								formik.setFieldTouched("objectiveCode", true, false);
 							}}
 						>
-							<span className="flex items-center gap-2 text-body-md font-medium">
-								<span
-									aria-hidden="true"
-									className={cn(
-										"flex size-4 shrink-0 items-center justify-center rounded-full border",
-										isSelected
-											? "border-foreground"
-											: "border-muted-foreground",
-									)}
-								>
-									{isSelected ? (
-										<span className="size-2 rounded-full bg-foreground" />
-									) : null}
-								</span>
-								{option.name}
-							</span>
+							<span className="text-body-md font-medium">{option.name}</span>
 							{option.description ? (
-								<span className="ps-6 text-body-md text-muted-foreground">
+								<span className="text-body-md font-normal text-muted-foreground">
 									{option.description}
 								</span>
 							) : null}
-						</button>
+						</ChoiceButton>
 					);
 				})}
 			</div>
-			<FieldMessage message={error ?? ""} />
-		</div>
+		</FormField>
 	);
 }

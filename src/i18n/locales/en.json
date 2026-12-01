@@ -126,6 +126,7 @@
 			"dailyBudget": "Daily budget",
 			"currency": "Currency",
 			"readOnly": "This Campaign can't be edited in its current status.",
+			"back": "Back",
 			"saveAndContinue": "Save and continue",
 			"createAndContinue": "Create and continue",
 			"description": "Name, Objective, Flight and Budget.",
