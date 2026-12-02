@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/features/campaigns/format-money";
 import type { AdvertiserDashboard } from "../advertiser-dashboard-data";
 import { DashboardPanel } from "../components/DashboardPanel";
-import { ImpressionsTrendChart } from "../components/ImpressionsTrendChart";
 import { RangePicker } from "../components/RangePicker";
 import { SampleBadge, WaitsOn } from "../components/SampleBadge";
 import { StatCard } from "../components/StatCard";
+import { TrendChart } from "../components/TrendChart";
 import { ZoneBars } from "../components/ZoneBars";
 import { type RangePreset, toDateRange } from "../date-range";
 import { SAMPLE_STATS, sampleImpressions } from "../sample-stats";
@@ -84,7 +84,14 @@ export function DashboardPage({ range, data, now = new Date() }: Props) {
 					aside={<SampleBadge />}
 					className="@3xl/pageLayout:col-span-2"
 				>
-					<ImpressionsTrendChart points={sample.series} bucket={bucket} />
+					<TrendChart
+						points={sample.series.map((point) => ({
+							bucketStart: point.bucketStart,
+							value: point.impressions,
+						}))}
+						bucket={bucket}
+						label={t("dashboard.panels.impressionsTrend")}
+					/>
 					<WaitsOn issue={SAMPLE_STATS.impressionsTrend.backendIssue} />
 				</DashboardPanel>
 				<DashboardPanel

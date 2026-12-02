@@ -904,7 +904,22 @@
 		},
 		"home": {
 			"title": "Home",
-			"welcome": "You are signed in to the back-office."
+			"description": "What is waiting for you, and how the platform is doing.",
+			"loadError": "We could not load the review queues.",
+			"queues": {
+				"advertisers": "Advertisers waiting for review",
+				"drivers": "Drivers waiting for review",
+				"hint": "Open the queue"
+			},
+			"stats": {
+				"campaignsLive": "Campaigns live",
+				"campaignsWaiting": "Campaigns waiting for review",
+				"screensOnline": "Screens online",
+				"advertisersApproved": "Advertisers approved"
+			},
+			"panels": {
+				"signups": "Advertiser sign-ups"
+			}
 		},
 		"noAccess": {
 			"title": "No access yet",
