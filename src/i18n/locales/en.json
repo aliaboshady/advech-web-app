@@ -79,26 +79,58 @@
 		"loggedIn": "You are logged in and on the home page."
 	},
 	"dashboard": {
-		"statistics": {
+		"description": "How your Campaigns are performing.",
+		"range": {
+			"label": "Date range",
+			"7d": "7 days",
+			"30d": "30 days",
+			"90d": "90 days",
+			"12m": "12 months"
+		},
+		"period": {
+			"7d": "Last 7 days",
+			"30d": "Last 30 days",
+			"90d": "Last 90 days",
+			"12m": "Last 12 months"
+		},
+		"stats": {
 			"totalImpressions": "Total Impressions",
-			"activeCampaigns": "Active Campaigns",
-			"reachByDistrict": "Reach by District",
-			"budgetSpent": "Budget Spent"
+			"liveCampaigns": "Live Campaigns",
+			"needsAction": "Need your action",
+			"zones": "Zones",
+			"hintNow": "Right now",
+			"hintSaved": "Saved"
 		},
-		"chart": {
-			"impressions": "Impressions",
-			"period": "January - December 2026",
-			"desktop": "Desktop"
-		},
-		"table": {
+		"panels": {
+			"impressionsTrend": "Impressions trend",
+			"impressionsByZone": "Impressions by Zone",
 			"recentCampaigns": "Recent Campaigns",
-			"description": "Manage your advertising campaigns",
+			"needsAction": "Need your action"
+		},
+		"sample": {
+			"badge": "Sample data",
+			"waitsOn": "Waits on advech-backend#{{issue}}"
+		},
+		"budget": {
+			"total": "Budget {{total}}",
+			"totalAndDaily": "Budget {{total}} · {{daily}} daily",
+			"none": "Budget —"
+		},
+		"reason": {
+			"needsChanges": "Reviewer asked for changes",
+			"gaps": "Missing {{steps}}"
+		},
+		"empty": {
+			"recent": "You have no Campaigns yet.",
+			"needsAction": "Nothing needs your action."
+		},
+		"loadError": "We could not load your Campaigns and Zones.",
+		"unavailable": "—",
+		"table": {
 			"campaignName": "Campaign Name",
 			"status": "Status",
-			"budget": "Budget",
-			"impressions": "Impressions"
-		},
-		"description": "How your Campaigns are performing."
+			"budget": "Budget"
+		}
 	},
 	"campaigns": {
 		"statuses": {
