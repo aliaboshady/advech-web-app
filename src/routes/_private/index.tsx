@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_private/")({
 		const range = parseRange(search.range);
 		return search.range === range ? { range } : {};
 	},
-	loader: async () => {
+	beforeLoad: async () => {
 		const [live, recent, needsAction, zones] = await Promise.all([
 			listCampaigns({ page: 1, limit: 1, status: ["LIVE"] }),
 			listCampaigns({
@@ -47,6 +47,6 @@ export const Route = createFileRoute("/_private/")({
 
 function Home() {
 	const { range } = Route.useSearch();
-	const { data } = Route.useLoaderData();
+	const { data } = Route.useRouteContext();
 	return <DashboardPage range={parseRange(range)} data={data} />;
 }

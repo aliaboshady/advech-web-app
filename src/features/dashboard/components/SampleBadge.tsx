@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 export function SampleBadge() {
 	const { t } = useTranslation();
 	return (
-		<Badge variant="warning">
+		<Badge variant="outline">
 			<FlaskConicalIcon aria-hidden="true" />
 			{t("dashboard.sample.badge")}
 		</Badge>
