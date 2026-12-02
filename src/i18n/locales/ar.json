@@ -904,7 +904,22 @@
 		},
 		"home": {
 			"title": "الرئيسية",
-			"welcome": "أنت مسجّل الدخول إلى لوحة الإدارة."
+			"description": "ما ينتظرك، وحال المنصة.",
+			"queues": {
+				"advertisers": "معلنون بانتظار المراجعة",
+				"drivers": "سائقون بانتظار المراجعة",
+				"hint": "افتح القائمة"
+			},
+			"stats": {
+				"campaignsLive": "حملات نشطة",
+				"campaignsWaiting": "حملات بانتظار المراجعة",
+				"screensOnline": "شاشات متصلة",
+				"advertisersApproved": "معلنون تمت الموافقة عليهم"
+			},
+			"panels": {
+				"signups": "تسجيلات المعلنين"
+			},
+			"noQueues": "لا توجد قوائم مراجعة متاحة لك."
 		},
 		"noAccess": {
 			"title": "لا صلاحية بعد",

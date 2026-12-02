@@ -39,8 +39,8 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 // The chart measures its container, which a static render never has.
-vi.mock("../components/ImpressionsTrendChart", () => ({
-	ImpressionsTrendChart: () => null,
+vi.mock("../components/TrendChart", () => ({
+	TrendChart: () => null,
 }));
 
 const { DashboardPage } = await import("./DashboardPage");

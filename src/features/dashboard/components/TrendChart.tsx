@@ -7,13 +7,17 @@ import {
 } from "@/components/ui/chart";
 import i18n from "@/i18n";
 import type { Bucket } from "../date-range";
-import type { ImpressionsPoint } from "../sample-stats";
 
-type Props = { points: ImpressionsPoint[]; bucket: Bucket };
+type Props = {
+	points: { bucketStart: string; value: number }[];
+	bucket: Bucket;
+	/** Names the series for the tooltip and screen readers. */
+	label: string;
+};
 
-/** Impressions over the range as an area chart. */
-export function ImpressionsTrendChart({ points, bucket }: Props) {
-	const { t, i18n: i18nInstance } = useTranslation();
+/** One count over the range as an area chart. */
+export function TrendChart({ points, bucket, label }: Props) {
+	const { i18n: i18nInstance } = useTranslation();
 	const rtl = i18n.dir() === "rtl";
 	const compact = new Intl.NumberFormat(i18nInstance.language, {
 		notation: "compact",
@@ -27,13 +31,13 @@ export function ImpressionsTrendChart({ points, bucket }: Props) {
 	);
 	const data = points.map((point) => ({
 		label: dateLabel.format(new Date(`${point.bucketStart}T00:00:00Z`)),
-		value: point.impressions,
+		value: point.value,
 	}));
 	return (
 		<ChartContainer
 			config={{
 				value: {
-					label: t("dashboard.panels.impressionsTrend"),
+					label,
 					color: "var(--chart-1)",
 				},
 			}}
