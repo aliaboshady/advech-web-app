@@ -63,7 +63,7 @@ const both: AdminHome = {
 
 const render = (props: {
 	access?: AdminAccess | null;
-	data?: AdminHome | null;
+	data?: AdminHome;
 	range?: "7d" | "30d" | "90d" | "12m";
 }) =>
 	renderToStaticMarkup(
@@ -131,10 +131,22 @@ describe("AdminHomePage", () => {
 		}
 	});
 
-	it("keeps the sample cards and says so when the queues could not load", () => {
-		const html = render({ data: null });
-		expect(html).toContain("admin.home.loadError");
+	it("says so when no queue is open to this Admin, keeping the sample cards", () => {
+		const html = render({ data: { queues: [] } });
+		expect(html).toContain("admin.home.noQueues");
 		expect(html).toContain("dashboard.sample.badge");
+	});
+
+	it("shows a queue whose count could not load, with no number", () => {
+		const html = render({
+			data: {
+				queues: [{ id: "drivers", href: "/admin/drivers", count: null }],
+			},
+		});
+		expect(html).toContain('href="/admin/drivers"');
+		expect(cardWith(html, "admin.home.queues.drivers")).toContain(
+			"dashboard.unavailable",
+		);
 	});
 
 	it("shows the no-access screen to an Admin with no Roles", () => {

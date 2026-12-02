@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { LoadErrorState } from "@/components/LoadErrorState";
 import { PageLayout } from "@/components/PageLayout";
 import type { AdminAccess } from "@/features/access/admin-access";
 import { adminHasNoRoles } from "@/features/access/admin-has-no-roles";
@@ -27,8 +26,7 @@ import { AdminNoAccess } from "../components/AdminNoAccess";
 type Props = {
 	access: AdminAccess | null;
 	range: RangePreset;
-	/** `null` when the review queues could not be loaded. */
-	data: AdminHome | null;
+	data: AdminHome;
 	now?: Date;
 };
 
@@ -58,8 +56,10 @@ export function AdminHomePage({
 			actions={<RangePicker range={range} to="/admin" />}
 			className="gap-section"
 		>
-			{data === null ? (
-				<LoadErrorState description={t("admin.home.loadError")} />
+			{data.queues.length === 0 ? (
+				<p className="text-body-md text-muted-foreground">
+					{t("admin.home.noQueues")}
+				</p>
 			) : (
 				<div className="grid grid-cols-1 gap-stack @3xl/pageLayout:grid-cols-2">
 					{data.queues.map((queue) => (
@@ -110,7 +110,7 @@ export function AdminHomePage({
 	);
 }
 
-const className =
+const QUEUE_CARD_CLASSES =
 	"flex min-w-0 items-center justify-between gap-4 rounded-xl border border-border bg-card p-6 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** A large card: the pending count and a link to the queue. Typed per queue. */
@@ -138,11 +138,11 @@ function QueueLink({ queue }: { queue: QueueCard }) {
 		</>
 	);
 	return queue.id === "drivers" ? (
-		<Link to="/admin/drivers" className={className}>
+		<Link to="/admin/drivers" className={QUEUE_CARD_CLASSES}>
 			{body}
 		</Link>
 	) : (
-		<Link to="/admin/advertisers" className={className}>
+		<Link to="/admin/advertisers" className={QUEUE_CARD_CLASSES}>
 			{body}
 		</Link>
 	);

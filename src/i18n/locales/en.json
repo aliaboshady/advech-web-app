@@ -905,7 +905,6 @@
 		"home": {
 			"title": "Home",
 			"description": "What is waiting for you, and how the platform is doing.",
-			"loadError": "We could not load the review queues.",
 			"queues": {
 				"advertisers": "Advertisers waiting for review",
 				"drivers": "Drivers waiting for review",
@@ -919,7 +918,8 @@
 			},
 			"panels": {
 				"signups": "Advertiser sign-ups"
-			}
+			},
+			"noQueues": "None of the review queues are open to you."
 		},
 		"noAccess": {
 			"title": "No access yet",
