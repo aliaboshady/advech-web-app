@@ -79,26 +79,58 @@
 		"loggedIn": "لقد سجلت الدخول وأنت الآن في الصفحة الرئيسية."
 	},
 	"dashboard": {
-		"statistics": {
+		"description": "أداء حملاتك.",
+		"range": {
+			"label": "الفترة الزمنية",
+			"7d": "٧ أيام",
+			"30d": "٣٠ يومًا",
+			"90d": "٩٠ يومًا",
+			"12m": "١٢ شهرًا"
+		},
+		"period": {
+			"7d": "آخر ٧ أيام",
+			"30d": "آخر ٣٠ يومًا",
+			"90d": "آخر ٩٠ يومًا",
+			"12m": "آخر ١٢ شهرًا"
+		},
+		"stats": {
 			"totalImpressions": "إجمالي مرات الظهور",
-			"activeCampaigns": "الحملات النشطة",
-			"reachByDistrict": "الوصول حسب المنطقة",
-			"budgetSpent": "الميزانية المنفقة"
+			"liveCampaigns": "الحملات المباشرة",
+			"needsAction": "تحتاج إلى إجراء منك",
+			"zones": "المناطق",
+			"hintNow": "الآن",
+			"hintSaved": "محفوظة"
 		},
-		"chart": {
-			"impressions": "مرات الظهور",
-			"period": "يناير - ديسمبر 2026",
-			"desktop": "سطح المكتب"
-		},
-		"table": {
+		"panels": {
+			"impressionsTrend": "اتجاه مرات الظهور",
+			"impressionsByZone": "مرات الظهور حسب المنطقة",
 			"recentCampaigns": "الحملات الأخيرة",
-			"description": "إدارة حملاتك الإعلانية",
+			"needsAction": "تحتاج إلى إجراء منك"
+		},
+		"sample": {
+			"badge": "بيانات تجريبية",
+			"waitsOn": "بانتظار advech-backend#{{issue}}"
+		},
+		"budget": {
+			"total": "الميزانية {{total}}",
+			"totalAndDaily": "الميزانية {{total}} · {{daily}} يوميًا",
+			"none": "الميزانية —"
+		},
+		"reason": {
+			"needsChanges": "طلب المراجع تعديلات",
+			"gaps": "ينقص {{steps}}"
+		},
+		"empty": {
+			"recent": "ليس لديك حملات بعد.",
+			"needsAction": "لا شيء يحتاج إلى إجراء منك."
+		},
+		"loadError": "تعذر تحميل حملاتك ومناطقك.",
+		"unavailable": "—",
+		"table": {
 			"campaignName": "اسم الحملة",
 			"status": "الحالة",
-			"budget": "الميزانية",
-			"impressions": "مرات الظهور"
-		},
-		"description": "أداء حملاتك."
+			"budget": "الميزانية"
+		}
 	},
 	"campaigns": {
 		"statuses": {
