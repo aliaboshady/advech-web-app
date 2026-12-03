@@ -1,35 +1,38 @@
-import { Outlet, useRouteContext } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
-import { AppSidebar } from "@/components/AppSidebar/AppSidebar";
-import { Navbar } from "@/components/Navbar";
+import { Outlet, useLocation, useRouteContext } from "@tanstack/react-router";
+import { ShellSidebar } from "@/components/Shell/ShellSidebar";
+import { ShellTopBar } from "@/components/Shell/ShellTopBar";
+import {
+	adminShellNav,
+	advertiserShellNav,
+	currentShellNav,
+	shellUser,
+} from "@/components/Shell/shell-nav";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useLogout } from "@/hooks/useLogout";
 
-const AdminSidebar = lazy(() =>
-	import("@/features/admin/components/AdminSidebar").then((module) => ({
-		default: module.AdminSidebar,
-	})),
-);
-const AdminNavbar = lazy(() =>
-	import("@/features/admin/components/AdminNavbar").then((module) => ({
-		default: module.AdminNavbar,
-	})),
-);
-
-/** Picks the Advertiser or Admin shell from the signed-in actor. */
+/** The sidebar and top bar for the signed-in Advertiser or Admin. */
 export function PrivateShell() {
 	const { me } = useRouteContext({ from: "__root__" });
+	const { pathname } = useLocation();
+	const { handleLogout } = useLogout();
 	const isAdmin = me?.actorType === "ADMIN";
+	const groups = isAdmin
+		? adminShellNav(me?.access ?? null)
+		: advertiserShellNav();
+	const current = currentShellNav(groups, pathname);
 	return (
 		<TooltipProvider>
 			<SidebarProvider>
-				<Suspense fallback={null}>
-					{isAdmin ? <AdminSidebar /> : <AppSidebar />}
-				</Suspense>
+				<ShellSidebar
+					area={isAdmin ? "admin" : "advertiser"}
+					groups={groups}
+					current={current}
+					user={shellUser(me ?? null)}
+					onLogout={() => void handleLogout()}
+				/>
 				<SidebarInset>
-					<Suspense fallback={null}>
-						{isAdmin ? <AdminNavbar /> : <Navbar />}
-					</Suspense>
+					<ShellTopBar current={current} />
 					<Outlet />
 				</SidebarInset>
 			</SidebarProvider>

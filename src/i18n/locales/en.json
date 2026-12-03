@@ -74,6 +74,20 @@
 		"settings": "Settings",
 		"zones": "Zones"
 	},
+	"shell": {
+		"area": {
+			"advertiser": "Advertiser",
+			"admin": "Back office"
+		},
+		"groups": {
+			"workspace": "Workspace",
+			"account": "Account",
+			"review": "Review",
+			"lookups": "Lookups",
+			"access": "Access"
+		},
+		"userMenu": "Account menu for {{name}}"
+	},
 	"home": {
 		"welcome": "Welcome to Advech",
 		"loggedIn": "You are logged in and on the home page."
