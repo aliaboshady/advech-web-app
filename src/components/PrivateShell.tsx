@@ -27,7 +27,7 @@ export function PrivateShell() {
 				<ShellSidebar
 					area={isAdmin ? "admin" : "advertiser"}
 					groups={groups}
-					currentId={current?.item.id ?? null}
+					current={current}
 					user={shellUser(me ?? null)}
 					onLogout={() => void handleLogout()}
 				/>

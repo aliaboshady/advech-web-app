@@ -110,6 +110,11 @@ describe("currentShellNav", () => {
 		expect(current(admin, "/admin/roles/new")).toEqual(["access", "roles"]);
 	});
 
+	it("tells the entry's own page from a page under it", () => {
+		expect(currentShellNav(advertiser, "/campaigns")?.isPage).toBe(true);
+		expect(currentShellNav(advertiser, "/campaigns/c-1")?.isPage).toBe(false);
+	});
+
 	it("does not match an entry by a shared prefix of its name", () => {
 		expect(current(advertiser, "/zonesettings")).toBeNull();
 	});

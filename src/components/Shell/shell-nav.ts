@@ -178,17 +178,24 @@ function matches(item: ShellNavItem, pathname: string): boolean {
 	return !item.exact && pathname.startsWith(`${item.to}/`);
 }
 
+export type ShellNavMatch = {
+	readonly group: ShellNavGroup;
+	readonly item: ShellNavItem;
+	/** The entry's own page, not a page under it. */
+	readonly isPage: boolean;
+};
+
 /** The entry for the page at `pathname`, with its group; the longest match wins. */
 export function currentShellNav(
 	groups: readonly ShellNavGroup[],
 	pathname: string,
-): { group: ShellNavGroup; item: ShellNavItem } | null {
-	let found: { group: ShellNavGroup; item: ShellNavItem } | null = null;
+): ShellNavMatch | null {
+	let found: ShellNavMatch | null = null;
 	for (const group of groups) {
 		for (const item of group.items) {
 			if (!matches(item, pathname)) continue;
 			if (found === null || item.to.length > found.item.to.length) {
-				found = { group, item };
+				found = { group, item, isPage: pathname === item.to };
 			}
 		}
 	}

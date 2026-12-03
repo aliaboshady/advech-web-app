@@ -4,14 +4,10 @@ import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useLanguageToggle } from "@/hooks/use-language-toggle";
 import { useThemeToggle } from "@/hooks/use-theme-toggle";
-import type { ShellNavGroup, ShellNavItem } from "./shell-nav";
+import type { ShellNavMatch } from "./shell-nav";
 
 /** Sidebar trigger, where you are (group / page), then theme and language. */
-export function ShellTopBar({
-	current,
-}: {
-	current: { group: ShellNavGroup; item: ShellNavItem } | null;
-}) {
+export function ShellTopBar({ current }: { current: ShellNavMatch | null }) {
 	const { t } = useTranslation();
 	return (
 		<header className="glass sticky top-0 z-50 flex h-14 items-center gap-3 border-b px-3">
@@ -36,7 +32,7 @@ export function ShellTopBar({
 						</>
 					) : null}
 					<span
-						aria-current="page"
+						aria-current={current.isPage ? "page" : undefined}
 						className="truncate text-body-md font-medium"
 					>
 						{t(current.item.labelKey)}
@@ -51,7 +47,9 @@ export function ShellTopBar({
 	);
 }
 
+/** A fixed name with a pressed state: pressed means dark mode is on. */
 function ThemeButton() {
+	const { t } = useTranslation();
 	const theme = useThemeToggle();
 	return (
 		<Button
@@ -59,7 +57,7 @@ function ThemeButton() {
 			variant="ghost"
 			size="icon"
 			onClick={theme.toggle}
-			aria-label={theme.actionLabel}
+			aria-label={t("common.darkMode")}
 			aria-pressed={theme.isDark}
 			className="text-muted-foreground hover:text-foreground"
 		>

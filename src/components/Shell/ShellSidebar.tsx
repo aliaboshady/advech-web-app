@@ -24,26 +24,26 @@ import {
 	useSidebar,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import type { ShellNavGroup, ShellUser } from "./shell-nav";
+import type { ShellNavGroup, ShellNavMatch, ShellUser } from "./shell-nav";
 
 /**
- * The current page uses neutral emphasis (the accent surface and a thin bar
- * at the start edge), never orange, and is not clickable.
+ * The current entry uses neutral emphasis (the accent surface and a thin bar
+ * at the start edge), never orange.
  */
 const CURRENT_ITEM_CLASSES =
-	"pointer-events-none before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground";
+	"before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground";
 
 export function ShellSidebar({
 	area,
 	groups,
-	currentId,
+	current,
 	user,
 	onLogout,
 }: {
 	area: "advertiser" | "admin";
 	groups: readonly ShellNavGroup[];
-	/** The id of the entry for the page on screen, if the sidebar lists it. */
-	currentId: string | null;
+	/** The entry for the page on screen, if the sidebar lists it. */
+	current: ShellNavMatch | null;
 	user: ShellUser;
 	onLogout: () => void;
 }) {
@@ -76,7 +76,11 @@ export function ShellSidebar({
 						) : null}
 						<SidebarMenu>
 							{group.items.map((item) => {
-								const isCurrent = item.id === currentId;
+								const isCurrent = item.id === current?.item.id;
+								// On the entry's own page the link goes nowhere new, so it
+								// is the page and is not clickable; under it (a Campaign of
+								// the list) it is a way back.
+								const isPage = isCurrent && current.isPage;
 								const label = t(item.labelKey);
 								return (
 									<SidebarMenuItem key={item.id}>
@@ -87,11 +91,15 @@ export function ShellSidebar({
 											className={cn(
 												"relative h-9",
 												isCurrent && CURRENT_ITEM_CLASSES,
+												isPage && "pointer-events-none",
 											)}
 										>
 											<Link
 												to={item.to}
-												aria-current={isCurrent ? "page" : undefined}
+												aria-current={
+													isPage ? "page" : isCurrent ? "true" : undefined
+												}
+												tabIndex={isPage ? -1 : undefined}
 											>
 												<item.icon aria-hidden />
 												<span>{label}</span>
@@ -105,7 +113,7 @@ export function ShellSidebar({
 				))}
 			</SidebarContent>
 			<SidebarFooter className="border-t border-sidebar-border">
-				<UserMenu user={user} onLogout={onLogout} isRtl={isRtl} />
+				<UserMenu user={user} onLogout={onLogout} />
 			</SidebarFooter>
 		</Sidebar>
 	);
@@ -114,14 +122,13 @@ export function ShellSidebar({
 function UserMenu({
 	user,
 	onLogout,
-	isRtl,
 }: {
 	user: ShellUser;
 	onLogout: () => void;
-	isRtl: boolean;
 }) {
 	const { isMobile } = useSidebar();
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const isRtl = i18n.dir() === "rtl";
 	return (
 		<SidebarMenu>
 			<SidebarMenuItem>
@@ -147,7 +154,7 @@ function UserMenu({
 										{user.roles}
 									</span>
 								) : (
-									<span className="truncate text-xs text-muted-foreground">
+									<span className="truncate text-body-md text-muted-foreground">
 										{user.email}
 									</span>
 								)}

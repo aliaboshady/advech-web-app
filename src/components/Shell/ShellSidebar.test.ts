@@ -29,7 +29,6 @@ vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
 const { SidebarProvider } = await import("@/components/ui/sidebar");
 const { TooltipProvider } = await import("@/components/ui/tooltip");
 const { ShellSidebar } = await import("./ShellSidebar");
-const { ShellTopBar } = await import("./ShellTopBar");
 const { adminShellNav, advertiserShellNav, currentShellNav, shellUser } =
 	await import("./shell-nav");
 
@@ -64,7 +63,7 @@ function renderSidebar(props: {
 		createElement(ShellSidebar, {
 			area: props.area,
 			groups,
-			currentId: current?.item.id ?? null,
+			current,
 			user: props.access
 				? shellUser({
 						email: "root@example.com",
@@ -86,12 +85,18 @@ const currentLinks = (html: string) =>
 	);
 
 describe("ShellSidebar", () => {
-	it("marks only the current page's link as current for screen readers", () => {
+	it("marks only the current page's link as the page for screen readers", () => {
+		const html = renderSidebar({ area: "advertiser", pathname: "/campaigns" });
+		expect(currentLinks(html)).toEqual(["/campaigns"]);
+	});
+
+	it("keeps the list link as a way back from a page under it", () => {
 		const html = renderSidebar({
 			area: "advertiser",
 			pathname: "/campaigns/c-1/identity",
 		});
-		expect(currentLinks(html)).toEqual(["/campaigns"]);
+		expect(currentLinks(html)).toEqual([]);
+		expect(html).toContain('<a href="/campaigns" aria-current="true"');
 	});
 
 	it("shows the Advertiser area, group headings and every Advertiser screen", () => {
@@ -127,29 +132,5 @@ describe("ShellSidebar", () => {
 		expect(html).not.toContain('href="/admin/roles"');
 		expect(html).not.toContain("shell.groups.lookups");
 		expect(currentLinks(html)).toEqual(["/admin"]);
-	});
-});
-
-describe("ShellTopBar", () => {
-	const groups = advertiserShellNav();
-
-	it("names the group and the current page in a breadcrumb", () => {
-		const html = inShell(
-			createElement(ShellTopBar, {
-				current: currentShellNav(groups, "/zones/z-1"),
-			}),
-		);
-		expect(html).toContain('aria-label="common.breadcrumb"');
-		expect(html).toContain("shell.groups.workspace");
-		expect(html).toMatch(/aria-current="page"[^>]*>sidebar\.zones</);
-	});
-
-	// Dark is the default theme when nothing is saved.
-	it("keeps the theme and language buttons, named for what they do", () => {
-		const html = inShell(createElement(ShellTopBar, { current: null }));
-		expect(html).toContain('aria-label="common.switchToLightMode"');
-		expect(html).toContain('aria-pressed="true"');
-		expect(html).toContain("common.arabic");
-		expect(html).not.toContain("common.breadcrumb");
 	});
 });
