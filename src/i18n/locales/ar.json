@@ -74,6 +74,20 @@
 		"settings": "الإعدادات",
 		"zones": "المناطق"
 	},
+	"shell": {
+		"area": {
+			"advertiser": "المعلن",
+			"admin": "لوحة الإدارة"
+		},
+		"groups": {
+			"workspace": "مساحة العمل",
+			"account": "الحساب",
+			"review": "المراجعة",
+			"lookups": "القوائم",
+			"access": "الصلاحيات"
+		},
+		"userMenu": "قائمة حساب {{name}}"
+	},
 	"home": {
 		"welcome": "مرحبًا بك في Advech",
 		"loggedIn": "لقد سجلت الدخول وأنت الآن في الصفحة الرئيسية."
