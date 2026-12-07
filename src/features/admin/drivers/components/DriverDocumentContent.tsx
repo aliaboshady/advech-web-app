@@ -39,7 +39,54 @@ export function DriverDocumentContent({
 			/>
 		);
 	}
+	if (content.kind === "signature") {
+		return (
+			<DriverSignature
+				viewBox={content.viewBox}
+				paths={content.paths}
+				documentName={documentName}
+			/>
+		);
+	}
 	return <DriverDocumentFields fields={content.fields} />;
+}
+
+/** The strokes the Driver drew on the app's signing pad, redrawn at the pad's proportions. */
+function DriverSignature({
+	viewBox,
+	paths,
+	documentName,
+}: {
+	readonly viewBox: string;
+	readonly paths: readonly string[];
+	readonly documentName: string;
+}) {
+	const { t } = useTranslation();
+	return (
+		<div className="w-full max-w-md overflow-hidden rounded-md border border-border bg-muted p-2 text-foreground">
+			<svg
+				role="img"
+				aria-label={t("admin.drivers.detail.signatureAlt", {
+					name: documentName,
+				})}
+				viewBox={viewBox}
+				className="h-auto w-full"
+			>
+				{paths.map((path, index) => (
+					<path
+						// Strokes never reorder, so their place is a stable key.
+						key={index}
+						d={path}
+						fill="none"
+						stroke="currentColor"
+						strokeWidth={2.5}
+						strokeLinecap="round"
+						strokeLinejoin="round"
+					/>
+				))}
+			</svg>
+		</div>
+	);
 }
 
 /**

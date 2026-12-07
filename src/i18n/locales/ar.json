@@ -838,6 +838,7 @@
 				"reviewedAt": "تاريخ المراجعة",
 				"rejectionReason": "السبب المُرسَل إلى السائق",
 				"noDocuments": "لا توجد مستندات في القائمة.",
+				"signatureAlt": "توقيع {{name}}",
 				"fileAlt": "الملف المرفوع لـ {{name}}",
 				"enlargeFile": "تكبير {{name}}",
 				"enlargedFileDescription": "الملف كما رفعه السائق.",

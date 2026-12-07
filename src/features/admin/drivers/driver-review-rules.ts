@@ -33,9 +33,16 @@ export type DocumentField = {
 	readonly value: string | null;
 };
 
-/** What the Driver submitted: a file to view, fields to read, or nothing yet. */
+/** What the Driver submitted: a file to view, a signature to draw, fields to read, or nothing yet. */
 export type DocumentContent =
 	| { readonly kind: "file"; readonly url: string }
+	| {
+			readonly kind: "signature";
+			/** The signing pad's size, as an SVG view box. */
+			readonly viewBox: string;
+			/** One SVG path per stroke. */
+			readonly paths: readonly string[];
+	  }
 	| { readonly kind: "fields"; readonly fields: readonly DocumentField[] }
 	| null;
 
@@ -93,6 +100,11 @@ function documentContent(document: DriverDocument): DocumentContent {
 		return { kind: "file", url: document.url };
 	}
 	if (document.data !== null) {
+		const signature =
+			document.kind === "SIGNATURE" ? drawnSignature(document.data) : null;
+		if (signature !== null) {
+			return signature;
+		}
 		return {
 			kind: "fields",
 			fields: Object.entries(document.data).map(([name, value]) => ({
@@ -102,6 +114,38 @@ function documentContent(document: DriverDocument): DocumentContent {
 		};
 	}
 	return null;
+}
+
+const VIEW_BOX = /^\s*-?[\d.]+\s+-?[\d.]+\s+([\d.]+)\s+([\d.]+)\s*$/;
+/** SVG path commands and numbers only. */
+const PATH_DATA = /^[MLHVCSQTAZmlhvcsqtaz\d\s.,eE+-]+$/;
+
+/**
+ * A signature as the Driver app draws it:
+ * `{ signature: { format: "svg", viewBox, paths } }`.
+ * Null for any other shape, which then shows as fields.
+ */
+function drawnSignature(data: Record<string, unknown>): DocumentContent | null {
+	const signature = data.signature;
+	if (typeof signature !== "object" || signature === null) {
+		return null;
+	}
+	const { format, viewBox, paths } = signature as Record<string, unknown>;
+	if (format !== "svg" || typeof viewBox !== "string") {
+		return null;
+	}
+	const size = VIEW_BOX.exec(viewBox);
+	if (size === null || !(Number(size[1]) > 0 && Number(size[2]) > 0)) {
+		return null;
+	}
+	if (
+		!Array.isArray(paths) ||
+		paths.length === 0 ||
+		!paths.every((path) => typeof path === "string" && PATH_DATA.test(path))
+	) {
+		return null;
+	}
+	return { kind: "signature", viewBox: viewBox.trim(), paths };
 }
 
 /** Any submitted value as text; nested values keep their structure as JSON. */
