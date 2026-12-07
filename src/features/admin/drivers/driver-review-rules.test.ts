@@ -299,6 +299,58 @@ describe("driverReviewRules: Document content", () => {
 	});
 });
 
+describe("driverReviewRules: signature drawn in the Driver app", () => {
+	function aSignature(signature: unknown): DriverDocument {
+		return aDocument({
+			key: "DRIVER_AGREEMENT",
+			kind: "SIGNATURE",
+			url: null,
+			urlExpiresAt: null,
+			data: { signature },
+		});
+	}
+
+	function contentOf(document: DriverDocument) {
+		return driverReviewRules(aDriver({ documents: [document] }), reviewer)
+			.documents[0].content;
+	}
+
+	it("offers the strokes to draw, in the pad's own coordinates", () => {
+		const content = contentOf(
+			aSignature({
+				format: "svg",
+				viewBox: "0 0 335 220",
+				paths: ["M 10.0 20.0 L 10.1 20.0 L 40.5 60.2", "M 50 60 L 70 80"],
+			}),
+		);
+		expect(content).toEqual({
+			kind: "signature",
+			viewBox: "0 0 335 220",
+			paths: ["M 10.0 20.0 L 10.1 20.0 L 40.5 60.2", "M 50 60 L 70 80"],
+		});
+	});
+
+	it.each([
+		["another format", { format: "png", viewBox: "0 0 1 1", paths: ["M 0 0"] }],
+		["no strokes", { format: "svg", viewBox: "0 0 1 1", paths: [] }],
+		[
+			"a broken view box",
+			{ format: "svg", viewBox: "0 0 wide", paths: ["M 0 0"] },
+		],
+		["an empty pad", { format: "svg", viewBox: "0 0 0 220", paths: ["M 0 0"] }],
+		[
+			"a stroke that is not a path",
+			{ format: "svg", viewBox: "0 0 1 1", paths: ["<script>"] },
+		],
+		[
+			"a stroke that is not text",
+			{ format: "svg", viewBox: "0 0 1 1", paths: [3] },
+		],
+	])("falls back to fields for %s", (_label, signature) => {
+		expect(contentOf(aSignature(signature))).toMatchObject({ kind: "fields" });
+	});
+});
+
 const documentReviewer: AdminAccess = {
 	isSuperAdmin: false,
 	roles: [],

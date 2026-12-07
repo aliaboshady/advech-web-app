@@ -852,6 +852,7 @@
 				"reviewedAt": "Reviewed",
 				"rejectionReason": "Reason given to the Driver",
 				"noDocuments": "There are no Documents on the checklist.",
+				"signatureAlt": "Signature for {{name}}",
 				"fileAlt": "Uploaded file for {{name}}",
 				"enlargeFile": "Enlarge {{name}}",
 				"enlargedFileDescription": "The file as the Driver uploaded it.",
