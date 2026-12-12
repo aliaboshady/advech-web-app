@@ -6,7 +6,7 @@ import { DriverReview } from "./review-history";
 
 type LoadedPage = {
 	/** The request these belong to. */
-	readonly request: string;
+	readonly requestKey: string;
 	readonly reviews: readonly DriverReview[];
 	readonly meta: PaginationMeta | null;
 	readonly error: Error | ErrorResponse | null;
@@ -21,14 +21,14 @@ export function useReviewHistory(driverId: string) {
 		ListReviewsInput,
 		BackendResponse<DriverReview[]>
 	>(listReviews, { showErrorToast: false, showTopLoader: false });
-	const wanted = JSON.stringify([driverId, page, attempt]);
+	const requestKey = JSON.stringify([driverId, page, attempt]);
 	useEffect(() => {
 		let isCurrent = true;
 		request({ driverId, page })
 			.then((result) => {
 				if (isCurrent) {
 					setLoaded({
-						request: wanted,
+						requestKey,
 						reviews: result.data ?? [],
 						meta: result.meta ?? null,
 						error: null,
@@ -39,7 +39,7 @@ export function useReviewHistory(driverId: string) {
 				if (isCurrent) {
 					// The page count stays, so the Admin can still move off this page.
 					setLoaded((previous) => ({
-						request: wanted,
+						requestKey,
 						reviews: [],
 						meta: previous?.meta ?? null,
 						error,
@@ -49,8 +49,8 @@ export function useReviewHistory(driverId: string) {
 		return () => {
 			isCurrent = false;
 		};
-	}, [wanted]);
-	const isLoading = loaded?.request !== wanted;
+	}, [requestKey]);
+	const isLoading = loaded?.requestKey !== requestKey;
 	return {
 		reviews: isLoading ? [] : loaded.reviews,
 		meta: loaded?.meta ?? null,
