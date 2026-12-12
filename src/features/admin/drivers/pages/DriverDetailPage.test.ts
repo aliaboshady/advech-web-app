@@ -3,10 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DriverDetail, DriverDocument } from "../driver-detail";
 
+const mockI18n = vi.hoisted(() => ({ language: "en" }));
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string) => key,
-		i18n: { language: "en", dir: () => "ltr" },
+		i18n: { language: mockI18n.language, dir: () => "ltr" },
 	}),
 }));
 
@@ -51,7 +52,7 @@ const nationalId: DriverDocument = {
 	kind: "STRUCTURED_FORM",
 	required: true,
 	status: "PENDING",
-	rejectionReason: null,
+	rejection: null,
 	submittedAt: "2026-11-01T10:00:00.000Z",
 	reviewedAt: null,
 	data: { idNumber: "29001010000000" },
@@ -96,6 +97,7 @@ const render = () =>
 describe("DriverDetailPage", () => {
 	beforeEach(() => {
 		detail.driver = omar;
+		mockI18n.language = "en";
 		admin.permissions = ["drivers:read", "drivers:approve", "documents:review"];
 	});
 
@@ -134,6 +136,86 @@ describe("DriverDetailPage", () => {
 		expect(html).not.toContain('role="group"');
 		expect(html).not.toContain("<button");
 	});
+
+	it("lists every Rejection reason of a rejected Document, in English", () => {
+		detail.driver = withDocument(rejected);
+		const html = render();
+		expect(html).toContain("admin.drivers.detail.rejectionReasons");
+		expect(html).toMatch(/<li[^>]*>Image is blurry<\/li>/);
+		expect(html).toMatch(/<li[^>]*>Document has expired<\/li>/);
+		expect(html).not.toContain("الصورة غير واضحة");
+	});
+
+	it("lists the Rejection reasons in Arabic on an Arabic dashboard", () => {
+		mockI18n.language = "ar";
+		detail.driver = withDocument(rejected);
+		const html = render();
+		expect(html).toMatch(/<li[^>]*>الصورة غير واضحة<\/li>/);
+		expect(html).toMatch(/<li[^>]*>المستند منتهي الصلاحية<\/li>/);
+		expect(html).not.toContain("Image is blurry");
+	});
+
+	it("shows the note with the reasons, keeping its line breaks", () => {
+		detail.driver = withDocument(rejected);
+		expect(render()).toMatch(
+			/<p[^>]*whitespace-pre-wrap[^>]*>Retake in daylight\nAll four corners<\/p>/,
+		);
+	});
+
+	it("shows the text of a rejection made without reasons", () => {
+		detail.driver = withDocument({
+			...rejected,
+			rejection: { reasons: [], note: "The photo is cut off" },
+		});
+		const html = render();
+		expect(html).toContain("The photo is cut off");
+		expect(html).not.toContain('<ul class="list-disc');
+	});
+
+	it("shows the reasons alone when there is no note", () => {
+		detail.driver = withDocument({
+			...rejected,
+			rejection: { reasons: rejected.rejection?.reasons ?? [], note: null },
+		});
+		const html = render();
+		// The block ends at the list: no empty paragraph for the missing note.
+		expect(html).toMatch(/Document has expired<\/li><\/ul><\/div>/);
+	});
+
+	it("shows no rejection block on a Document that is not rejected", () => {
+		for (const status of ["PENDING", "APPROVED"] as const) {
+			detail.driver = withDocument({ ...rejected, status });
+			const html = render();
+			expect(html).not.toContain("admin.drivers.detail.rejectionReasons");
+			expect(html).not.toContain("Image is blurry");
+		}
+	});
+});
+
+const rejected: DriverDocument = {
+	...nationalId,
+	status: "REJECTED",
+	reviewedAt: "2026-11-02T10:00:00.000Z",
+	rejection: {
+		reasons: [
+			{
+				key: "image-blurry",
+				labelAr: "الصورة غير واضحة",
+				labelEn: "Image is blurry",
+			},
+			{
+				key: "document-expired",
+				labelAr: "المستند منتهي الصلاحية",
+				labelEn: "Document has expired",
+			},
+		],
+		note: "Retake in daylight\nAll four corners",
+	},
+};
+
+const withDocument = (document: DriverDocument): DriverDetail => ({
+	...omar,
+	documents: [document],
 });
 
 /** The markup of the group whose accessible name includes this key. */

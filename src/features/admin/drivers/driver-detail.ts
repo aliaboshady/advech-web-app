@@ -46,6 +46,19 @@ export type DocumentDisplayStatus = (typeof DOCUMENT_DISPLAY_STATUSES)[number];
 
 export type DocumentKind = "FILE_UPLOAD" | "STRUCTURED_FORM" | "SIGNATURE";
 
+/** A catalog reason a Document was rejected for, labelled in both languages. */
+export type RejectionReason = {
+	readonly key: string;
+	readonly labelAr: string;
+	readonly labelEn: string;
+};
+
+/** Why a Document was rejected. Old rejections have a note and no reasons. */
+export type DocumentRejection = {
+	readonly reasons: readonly RejectionReason[];
+	readonly note: string | null;
+};
+
 /** One item on the Driver's checklist, submitted or not. */
 export type DriverDocument = {
 	readonly key: string;
@@ -53,7 +66,7 @@ export type DriverDocument = {
 	readonly kind: DocumentKind;
 	readonly required: boolean;
 	readonly status: DocumentStatus | null;
-	readonly rejectionReason: string | null;
+	readonly rejection: DocumentRejection | null;
 	readonly submittedAt: string | null;
 	readonly reviewedAt: string | null;
 	readonly data: Record<string, unknown> | null;
