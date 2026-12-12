@@ -86,7 +86,11 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 	return (
 		<PageLayout
 			breadcrumbs={[
-				{ label: t("admin.drivers.title"), link: "/admin/drivers" },
+				{
+					label: t("admin.drivers.title"),
+					link: "/admin/drivers",
+					search: lastListSearch("/admin/drivers"),
+				},
 				{ label: title },
 			]}
 			title={title}

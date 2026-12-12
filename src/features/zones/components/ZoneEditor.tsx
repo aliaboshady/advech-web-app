@@ -93,7 +93,11 @@ export function ZoneEditor({ zone }: Props) {
 	return (
 		<PageLayout
 			breadcrumbs={[
-				{ label: t("sidebar.zones"), link: "/zones" },
+				{
+					label: t("sidebar.zones"),
+					link: "/zones",
+					search: lastListSearch("/zones"),
+				},
 				{ label: saved.name },
 			]}
 			title={saved.name}

@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 export type BreadcrumbItem = {
 	label: string;
 	link?: string;
+	/** Search params to keep when the link returns to a list. */
+	search?: object;
 };
 
 type Props = {
@@ -24,6 +26,7 @@ const Breadcrumb = ({ breadcrumbs }: Props) => {
 					{i < breadcrumbs.length - 1 && breadcrumb.link ? (
 						<Link
 							to={breadcrumb.link || ""}
+							search={breadcrumb.search as never}
 							className="text-body-md text-nowrap text-muted-foreground underline underline-offset-2 hover:text-foreground"
 						>
 							{breadcrumb?.label}

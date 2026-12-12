@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { PageLayout } from "@/components/PageLayout";
 import { LookupItem } from "@/features/lookups/types";
 import { Objective } from "@/features/Objectives/types";
+import { lastListSearch } from "@/lib/last-list-search";
 import { getCampaignSteps } from "../campaign-steps";
 import { CampaignStepper } from "../components/CampaignStepper";
 import { IdentityForm } from "../components/Forms/IdentityForm";
@@ -20,6 +21,7 @@ export function NewCampaignPage({ objectives, currencies }: Props) {
 				{
 					label: t("sidebar.campaigns"),
 					link: "/campaigns",
+					search: lastListSearch("/campaigns"),
 				},
 				{ label: t("campaigns.new.breadcrumb") },
 			]}

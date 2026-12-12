@@ -64,6 +64,7 @@ export function AdvertiserDetailPage({
 				{
 					label: t("admin.advertisers.title"),
 					link: "/admin/advertisers",
+					search: lastListSearch("/admin/advertisers"),
 				},
 				{ label: title },
 			]}
