@@ -7,6 +7,7 @@ import { ActionError } from "../../components/ActionError";
 import { Fact, FactGrid } from "../../components/Fact";
 import { DocumentDecision } from "../api/review-driver-document";
 import { documentName } from "../document-name";
+import { DocumentRejection } from "../driver-detail";
 import { displayTime } from "../driver-display";
 import { OfferedDocument } from "../driver-review-rules";
 import { DocumentReview } from "../use-document-review";
@@ -120,17 +121,8 @@ function DriverDocumentItem({
 				/>
 			</FactGrid>
 			<DriverDocumentContent content={entry.content} documentName={name} />
-			{document.status === "REJECTED" &&
-			document.rejectionReason !== null &&
-			document.rejectionReason.trim().length > 0 ? (
-				<div className="flex flex-col gap-1 rounded-md bg-destructive-soft p-3 text-destructive-soft-foreground">
-					<span className="text-body-md font-medium">
-						{t("admin.drivers.detail.rejectionReason")}
-					</span>
-					<p className="wrap-break-word whitespace-pre-wrap text-body-md">
-						{document.rejectionReason}
-					</p>
-				</div>
+			{document.status === "REJECTED" && document.rejection ? (
+				<RejectionNotice rejection={document.rejection} />
 			) : null}
 			{entry.canReview ? (
 				<DocumentReviewButtons
@@ -142,6 +134,40 @@ function DriverDocumentItem({
 				/>
 			) : null}
 		</li>
+	);
+}
+
+/** What the Driver was told: each reason in the Admin's language, then the note. */
+function RejectionNotice({
+	rejection,
+}: {
+	readonly rejection: DocumentRejection;
+}) {
+	const { t, i18n } = useTranslation();
+	const note = rejection.note?.trim();
+	if (rejection.reasons.length === 0 && !note) {
+		return null;
+	}
+	return (
+		<div className="flex flex-col gap-1 rounded-md bg-destructive-soft p-3 text-destructive-soft-foreground">
+			<span className="text-body-md font-medium">
+				{t("admin.drivers.detail.rejectionReasons")}
+			</span>
+			{rejection.reasons.length > 0 ? (
+				<ul className="list-disc ps-5 text-body-md">
+					{rejection.reasons.map((reason) => (
+						<li key={reason.key} className="wrap-break-word">
+							{i18n.language === "ar" ? reason.labelAr : reason.labelEn}
+						</li>
+					))}
+				</ul>
+			) : null}
+			{note ? (
+				<p className="wrap-break-word whitespace-pre-wrap text-body-md">
+					{note}
+				</p>
+			) : null}
+		</div>
 	);
 }
 

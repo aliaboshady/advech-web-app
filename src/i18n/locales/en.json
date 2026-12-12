@@ -850,7 +850,7 @@
 				"optional": "Optional",
 				"submittedAt": "Submitted",
 				"reviewedAt": "Reviewed",
-				"rejectionReason": "Reason given to the Driver",
+				"rejectionReasons": "Reasons given to the Driver",
 				"noDocuments": "There are no Documents on the checklist.",
 				"signatureAlt": "Signature for {{name}}",
 				"fileAlt": "Uploaded file for {{name}}",

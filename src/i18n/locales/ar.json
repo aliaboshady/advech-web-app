@@ -850,7 +850,7 @@
 				"optional": "اختياري",
 				"submittedAt": "تاريخ الإرسال",
 				"reviewedAt": "تاريخ المراجعة",
-				"rejectionReason": "السبب المُرسَل إلى السائق",
+				"rejectionReasons": "الأسباب المُرسَلة إلى السائق",
 				"noDocuments": "لا توجد مستندات في القائمة.",
 				"signatureAlt": "توقيع {{name}}",
 				"fileAlt": "الملف المرفوع لـ {{name}}",

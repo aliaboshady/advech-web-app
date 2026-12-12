@@ -18,7 +18,7 @@ function aDocument(overrides: Partial<DriverDocument> = {}): DriverDocument {
 		kind: "FILE_UPLOAD",
 		required: true,
 		status: "PENDING",
-		rejectionReason: null,
+		rejection: null,
 		submittedAt: "2026-11-01T10:00:00.000Z",
 		reviewedAt: null,
 		data: null,
