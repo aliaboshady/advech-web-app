@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ToggleChip } from "@/components/inputs/ToggleChip";
+import { ToggleTile } from "@/components/inputs/ToggleTile";
 import { permissionPickerItems } from "../permission-picker-items";
 import { Permission } from "../types";
 
@@ -33,20 +33,18 @@ export function PermissionPicker({
 			<ul className="grid grid-cols-1 gap-2 @2xl/permissions:grid-cols-2">
 				{items.map((item) => (
 					<li key={item.key} className="flex min-w-0">
-						<ToggleChip
+						<ToggleTile
 							selected={selectedKeys.includes(item.key)}
 							onClick={() => onChange(togglePermission(selectedKeys, item.key))}
-							className="w-full items-start justify-start gap-3 rounded-md p-3 text-start [&>svg]:mt-0.5"
-						>
-							<span className="flex min-w-0 flex-col gap-1">
-								<span className="break-all font-medium text-foreground">
-									<bdi dir="ltr">{item.key}</bdi>
-								</span>
-								<span className="text-muted-foreground">
-									{item.description || t("admin.roles.unknownPermission")}
-								</span>
-							</span>
-						</ToggleChip>
+							title={
+								<bdi dir="ltr" className="break-all">
+									{item.key}
+								</bdi>
+							}
+							description={
+								item.description || t("admin.roles.unknownPermission")
+							}
+						/>
 					</li>
 				))}
 			</ul>

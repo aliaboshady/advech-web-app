@@ -111,7 +111,30 @@ describe("visibleAdminSidebarEntries", () => {
 		).toBe(false);
 	});
 
-	it("lists home, Advertiser review, Drivers, the Lookup screens, Roles and invites", () => {
+	it("shows Admins and opens its pages only with admins:read", () => {
+		const reader = {
+			isSuperAdmin: false,
+			roles: [{ id: "role-directory", name: "Directory" }],
+			permissions: ["admins:read"],
+		};
+		expect(
+			visibleAdminSidebarEntries(reader).map((entry) => entry.id),
+		).toContain("admins");
+		expect(adminMayOpenPath(reader, "/admin/admins")).toBe(true);
+		expect(adminMayOpenPath(reader, "/admin/admins/usr-1")).toBe(true);
+		const other = {
+			isSuperAdmin: false,
+			roles: [{ id: "role-access", name: "Access" }],
+			permissions: ["roles:manage", "admins:invite"],
+		};
+		expect(
+			visibleAdminSidebarEntries(other).map((entry) => entry.id),
+		).not.toContain("admins");
+		expect(adminMayOpenPath(other, "/admin/admins")).toBe(false);
+		expect(adminMayOpenPath(other, "/admin/admins/usr-1")).toBe(false);
+	});
+
+	it("lists home, Advertiser review, Drivers, the Lookup screens, Admins, Roles and invites", () => {
 		const superAdmin = {
 			isSuperAdmin: true,
 			roles: [{ id: "role-super-admin", name: "Super admin" }],
@@ -128,6 +151,7 @@ describe("visibleAdminSidebarEntries", () => {
 			"venue-types",
 			"schedule-presets",
 			"rejection-reasons",
+			"admins",
 			"roles",
 			"invites",
 		]);

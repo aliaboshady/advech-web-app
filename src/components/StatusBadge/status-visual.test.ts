@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ADMIN_STATES } from "@/features/admin/admins/admin-summary";
 import { ADVERTISER_STATUSES } from "@/features/admin/advertisers/advertiser-summary";
 import { DOCUMENT_DISPLAY_STATUSES } from "@/features/admin/drivers/driver-detail";
 import { DRIVER_STATUSES } from "@/features/admin/drivers/driver-summary";
@@ -113,5 +114,20 @@ describe("statusVisual", () => {
 	it("gives a final REJECTED a filled look and a recoverable SUSPENDED a soft one", () => {
 		expect(statusVisual("advertiser", "REJECTED").tone).toBe("filled");
 		expect(statusVisual("advertiser", "SUSPENDED").tone).toBe("soft");
+	});
+});
+
+describe("statusVisual for an Admin's directory state", () => {
+	it("tells Invited, Active and Suspended apart, in both languages", () => {
+		const visuals = ADMIN_STATES.map((state) => statusVisual("admin", state));
+		expect(visuals.map((visual) => visual.token)).toEqual([
+			"info",
+			"success",
+			"destructive",
+		]);
+		for (const { labelKey } of visuals) {
+			expect(lookup(en, labelKey)).toEqual(expect.any(String));
+			expect(lookup(ar, labelKey)).toEqual(expect.any(String));
+		}
 	});
 });
