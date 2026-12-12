@@ -9,11 +9,11 @@ const access = (permissions: string[]): AdminAccess => ({
 	permissions,
 });
 
-const advertisers = { data: [{}, {}, {}], meta: undefined };
+const advertisers = { data: [{}], meta: { total: 3 } };
 const drivers = { data: [{}], meta: { total: 7 } };
 
 describe("buildAdminHome", () => {
-	it("counts Advertisers from the list and Drivers from meta", () => {
+	it("counts Advertisers and Drivers from meta", () => {
 		const home = buildAdminHome({
 			access: access(["drivers:read"]),
 			advertisers,

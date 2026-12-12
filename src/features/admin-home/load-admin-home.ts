@@ -19,7 +19,7 @@ export async function loadAdminHome(
 	if (adminHasNoRoles(access)) return { queues: [] };
 	const [advertisers, drivers] = await Promise.all([
 		mayOpenQueue(access, "advertisers")
-			? listAdvertisers("PENDING_REVIEW")
+			? listAdvertisers({ page: 1, limit: 1, status: "PENDING_REVIEW" })
 			: null,
 		mayOpenQueue(access, "drivers")
 			? listDrivers({ page: 1, limit: 1, status: "PENDING_REVIEW" })
