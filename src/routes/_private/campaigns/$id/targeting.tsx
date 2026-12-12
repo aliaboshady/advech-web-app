@@ -1,24 +1,30 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { CampaignTargetingPage } from "@/features/campaigns/pages/CampaignTargetingPage";
 import { getLookupOptions } from "@/features/lookups/api/get-lookup-options";
 import { listZones } from "@/features/zones/api/list-zones";
 
+const campaignRoute = getRouteApi("/_private/campaigns/$id");
+
 export const Route = createFileRoute("/_private/campaigns/$id/targeting")({
-	beforeLoad: async () => {
-		const [lookupsResponse, zonesResponse] = await Promise.all([
-			getLookupOptions(),
-			listZones(),
-		]);
-		return {
-			lookups: lookupsResponse.data,
-			zones: zonesResponse.data ?? [],
-		};
+	loader: {
+		handler: async () => {
+			const [lookupsResponse, zonesResponse] = await Promise.all([
+				getLookupOptions(),
+				listZones(),
+			]);
+			return {
+				lookups: lookupsResponse.data,
+				zones: zonesResponse.data ?? [],
+			};
+		},
+		staleReloadMode: "blocking",
 	},
 	component: RouteComponent,
 });
 
 function RouteComponent() {
-	const { campaign, lookups, zones } = Route.useRouteContext();
+	const campaign = campaignRoute.useLoaderData();
+	const { lookups, zones } = Route.useLoaderData();
 	return (
 		<CampaignTargetingPage
 			id={campaign.id}

@@ -2,12 +2,16 @@ import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { getCampaign } from "@/features/campaigns/api/get-campaign";
 
 export const Route = createFileRoute("/_private/campaigns/$id")({
-	beforeLoad: async ({ params }) => {
-		const campaignResponse = await getCampaign(params.id);
-		if (!campaignResponse.data) {
-			throw notFound();
-		}
-		return { campaign: campaignResponse.data };
+	// A step never opens on a Campaign that may be out of date.
+	loader: {
+		handler: async ({ params }) => {
+			const campaignResponse = await getCampaign(params.id);
+			if (!campaignResponse.data) {
+				throw notFound();
+			}
+			return campaignResponse.data;
+		},
+		staleReloadMode: "blocking",
 	},
 	component: CampaignLayout,
 });

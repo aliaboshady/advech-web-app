@@ -1,17 +1,23 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { CampaignIdentityPage } from "@/features/campaigns/pages/CampaignIdentityPage";
 import { getLookupOptions } from "@/features/lookups/api/get-lookup-options";
 
+const campaignRoute = getRouteApi("/_private/campaigns/$id");
+
 export const Route = createFileRoute("/_private/campaigns/$id/identity")({
-	beforeLoad: async () => {
-		const lookupsResponse = await getLookupOptions();
-		return { lookups: lookupsResponse.data };
+	loader: {
+		handler: async () => {
+			const lookupsResponse = await getLookupOptions();
+			return { lookups: lookupsResponse.data };
+		},
+		staleReloadMode: "blocking",
 	},
 	component: RouteComponent,
 });
 
 function RouteComponent() {
-	const { campaign, lookups } = Route.useRouteContext();
+	const campaign = campaignRoute.useLoaderData();
+	const { lookups } = Route.useLoaderData();
 	return (
 		<CampaignIdentityPage
 			id={campaign.id}

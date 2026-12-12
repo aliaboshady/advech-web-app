@@ -59,7 +59,20 @@ export function isTokenExpired(token: string): boolean {
 	}
 }
 
-export async function refreshAccessToken(): Promise<boolean> {
+let refreshInFlight: Promise<boolean> | undefined;
+
+/**
+ * Callers asking at the same time share one refresh. The backend rotates the
+ * refresh token and ends the whole session when a used one comes back.
+ */
+export function refreshAccessToken(): Promise<boolean> {
+	refreshInFlight ??= requestRefresh().finally(() => {
+		refreshInFlight = undefined;
+	});
+	return refreshInFlight;
+}
+
+async function requestRefresh(): Promise<boolean> {
 	try {
 		if (ENV === ENV_MODES.dev) console.log("🟡 ⬅️ Trying to refresh tokens");
 
