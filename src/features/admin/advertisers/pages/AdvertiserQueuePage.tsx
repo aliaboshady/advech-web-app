@@ -14,7 +14,7 @@ import {
 	useAdvertiserQueue,
 } from "../use-advertiser-queue";
 
-/** Advertisers waiting for Review, with search, sort and paging in the browser. */
+/** Advertisers waiting for Review, paged, searched and sorted by the backend. */
 export function AdvertiserQueuePage() {
 	const { t, i18n } = useTranslation();
 	const queue = useAdvertiserQueue();

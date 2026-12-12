@@ -21,7 +21,7 @@ export type AdminHome = { queues: QueueCard[] };
 
 export type AdminHomeInput = {
 	access: AdminAccess | null;
-	/** Advertisers in `PENDING_REVIEW`; the backend does not page them. */
+	/** Advertisers in `PENDING_REVIEW`; only `meta.total` is needed. */
 	advertisers: ListResult;
 	/** Drivers in `PENDING_REVIEW`; only `meta.total` is needed. */
 	drivers: ListResult;
