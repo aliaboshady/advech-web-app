@@ -42,7 +42,13 @@ describe("adminShellNav", () => {
 			["review", ["advertisers", "drivers"]],
 			[
 				"lookups",
-				["objectives", "interests", "venue-types", "schedule-presets"],
+				[
+					"objectives",
+					"interests",
+					"venue-types",
+					"schedule-presets",
+					"rejection-reasons",
+				],
 			],
 			["access", ["roles", "invites"]],
 		]);

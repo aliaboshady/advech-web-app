@@ -5,6 +5,7 @@ import {
 	Clock,
 	House,
 	LayoutDashboardIcon,
+	ListChecks,
 	type LucideIcon,
 	MapPinnedIcon,
 	MegaphoneIcon,
@@ -130,6 +131,7 @@ const adminEntryGroup: Record<string, ShellGroupId> = {
 	interests: "lookups",
 	"venue-types": "lookups",
 	"schedule-presets": "lookups",
+	"rejection-reasons": "lookups",
 	roles: "access",
 	invites: "access",
 };
@@ -142,6 +144,7 @@ const adminEntryIcon: Record<string, LucideIcon> = {
 	interests: Sparkles,
 	"venue-types": Building2,
 	"schedule-presets": Clock,
+	"rejection-reasons": ListChecks,
 	roles: Shield,
 	invites: UserPlus,
 };

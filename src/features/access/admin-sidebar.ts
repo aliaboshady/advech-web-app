@@ -14,6 +14,7 @@ export type AdminSidebarLabelKey =
 	| "admin.sidebar.interests"
 	| "admin.sidebar.venueTypes"
 	| "admin.sidebar.schedulePresets"
+	| "admin.sidebar.rejectionReasons"
 	| "admin.sidebar.roles"
 	| "admin.sidebar.invites";
 
@@ -47,6 +48,12 @@ export const adminSidebarCatalog: readonly AdminSidebarEntry[] = [
 		permissionKey: LOOKUPS_MANAGE,
 		labelKey: resource.labelKey,
 	})),
+	{
+		id: "rejection-reasons",
+		path: "/admin/rejection-reasons",
+		permissionKey: "rejection-reasons:manage",
+		labelKey: "admin.sidebar.rejectionReasons",
+	},
 	{
 		id: "roles",
 		path: "/admin/roles",

@@ -501,6 +501,13 @@
 		"lookupDescriptionMax": "Description must be at most 500 characters.",
 		"lookupSortOrderInvalid": "Sort order must be a whole number from 0 to 100000.",
 		"lookupDayOutOfRange": "Choose a day from Monday to Sunday.",
+		"rejectionReasonKeyRequired": "Enter a key.",
+		"rejectionReasonKeyTooLong": "Use at most 64 characters.",
+		"rejectionReasonKeyInvalid": "Use lowercase words joined by single hyphens.",
+		"rejectionReasonLabelArRequired": "Enter the Arabic label.",
+		"rejectionReasonLabelEnRequired": "Enter the English label.",
+		"rejectionReasonLabelArMax": "A label must be at most 200 characters.",
+		"rejectionReasonLabelEnMax": "A label must be at most 200 characters.",
 		"CAMPAIGN_NOT_FOUND": "Campaign not found",
 		"CAMPAIGN_NOT_EDITABLE": "A Campaign can only be changed while it is a draft or has been returned for changes",
 		"CAMPAIGN_NOT_DELETABLE": "This Campaign is no longer a draft, so it cannot be deleted",
@@ -588,7 +595,10 @@
 		"DOCUMENT_NOT_REVISABLE": "A Document changed, so its decision can no longer be made. Check the Documents and submit again",
 		"REJECTION_REASON_REQUIRED": "Every rejection needs at least one reason",
 		"REJECTION_REASON_NOT_APPLICABLE": "A chosen reason can no longer be used for its Document. Edit the rejection and choose again",
-		"DUPLICATE_DECISION": "A Document was decided twice in this Review"
+		"DUPLICATE_DECISION": "A Document was decided twice in this Review",
+		"REJECTION_REASON_KEY_TAKEN": "That key is already used",
+		"REJECTION_REASON_NOT_FOUND": "That Rejection reason no longer exists",
+		"DOCUMENT_TYPE_NOT_FOUND": "One or more of those document types is not on the Driver checklist"
 	},
 	"admin": {
 		"login": {
@@ -642,6 +652,7 @@
 			"interests": "Interests",
 			"venueTypes": "Venue types",
 			"schedulePresets": "Schedule presets",
+			"rejectionReasons": "Rejection reasons",
 			"roles": "Roles",
 			"invites": "Invites"
 		},
@@ -704,6 +715,37 @@
 				"description": "A named Dayparting window. Advertisers pick one of these."
 			},
 			"emptyDescription": "Add the first entry to make it available to Advertisers."
+		},
+		"rejectionReasons": {
+			"title": "Rejection reasons",
+			"description": "The reasons Admins pick when they reject a Document. A retired reason stays on past rejections.",
+			"add": "Add reason",
+			"createTitle": "Add a Rejection reason",
+			"editTitle": "Edit Rejection reason",
+			"key": "Key",
+			"keyHint": "Lowercase words joined by hyphens, at most 64 characters. It stays fixed after you create the reason.",
+			"keyLocked": "The key is fixed and cannot be changed.",
+			"labelAr": "Arabic label",
+			"labelEn": "English label",
+			"documentTypes": "Document types",
+			"documentTypesHint": "Leave none selected to apply this reason to every document type.",
+			"allDocumentTypes": "All document types",
+			"save": "Save",
+			"saving": "Saving...",
+			"create": "Create",
+			"empty": "No Rejection reasons yet.",
+			"emptyDescription": "Add the first reason so Admins have something to pick from.",
+			"active": "Active",
+			"retired": "Retired",
+			"retire": "Retire",
+			"restore": "Restore",
+			"columns": {
+				"key": "Key",
+				"label": "Label",
+				"documentTypes": "Document types",
+				"status": "Status",
+				"actions": "Actions"
+			}
 		},
 		"invites": {
 			"title": "Invite an Admin",

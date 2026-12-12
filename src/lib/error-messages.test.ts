@@ -262,6 +262,28 @@ describe("resolveErrorMessage", () => {
 		).toBe("This link is invalid or has already been used");
 	});
 
+	it.each([
+		[
+			"REJECTION_REASON_KEY_TAKEN",
+			"That key is already used",
+			"هذا المفتاح مستخدم بالفعل",
+		],
+		[
+			"REJECTION_REASON_NOT_FOUND",
+			"That Rejection reason no longer exists",
+			"لم يعد سبب الرفض هذا موجودًا",
+		],
+		[
+			"DOCUMENT_TYPE_NOT_FOUND",
+			"One or more of those document types is not on the Driver checklist",
+			"أحد أنواع المستندات هذه ليس ضمن قائمة مستندات السائق",
+		],
+	])("maps the Rejection reason catalog refusal %s in en and ar", (code, english, arabic) => {
+		const error = { code, message: "from the server" };
+		expect(resolveErrorMessage(error, "en")).toBe(english);
+		expect(resolveErrorMessage(error, "ar")).toBe(arabic);
+	});
+
 	it("keeps the server message when the code is unknown", () => {
 		expect(
 			resolveErrorMessage(
