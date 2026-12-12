@@ -9,11 +9,11 @@ import { documentName } from "../document-name";
 import { DocumentRejection, DriverDetail } from "../driver-detail";
 import { displayTime } from "../driver-display";
 import { OfferedDocument, OfferedReview } from "../driver-review-rules";
-import { rejectionReasonLabel } from "../rejection-reason-label";
 import { ReviewDrafting } from "../use-review-draft";
 import { DriverDocumentContent } from "./DriverDocumentContent";
 import { DriverReviewSubmit } from "./DriverReviewSubmit";
 import { DriverWarning } from "./DriverWarning";
+import { ReasonsAndNote } from "./ReasonsAndNote";
 import { RejectionDialog } from "./RejectionDialog";
 
 type DriverDocumentListProps = {
@@ -176,33 +176,6 @@ function RejectionNotice({
 			</span>
 			<ReasonsAndNote rejection={rejection} />
 		</div>
-	);
-}
-
-function ReasonsAndNote({
-	rejection,
-}: {
-	readonly rejection: DocumentRejection;
-}) {
-	const { i18n } = useTranslation();
-	const note = rejection.note?.trim();
-	return (
-		<>
-			{rejection.reasons.length > 0 ? (
-				<ul className="list-disc ps-5 text-body-md">
-					{rejection.reasons.map((reason) => (
-						<li key={reason.key} className="wrap-break-word">
-							{rejectionReasonLabel(reason, i18n.language)}
-						</li>
-					))}
-				</ul>
-			) : null}
-			{note ? (
-				<p className="wrap-break-word whitespace-pre-wrap text-body-md">
-					{note}
-				</p>
-			) : null}
-		</>
 	);
 }
 

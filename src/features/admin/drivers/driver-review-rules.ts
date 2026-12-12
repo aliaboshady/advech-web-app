@@ -117,7 +117,9 @@ function isKnownDocumentKey(key: string): key is KnownDocumentKey {
 	return knownDocumentKeys.has(key);
 }
 
-function documentDisplayName(document: DriverDocument): DocumentDisplayName {
+export function documentDisplayName(
+	document: Pick<DriverDocument, "key" | "name">,
+): DocumentDisplayName {
 	if (isKnownDocumentKey(document.key)) {
 		return { nameKey: `admin.drivers.documents.names.${document.key}` };
 	}

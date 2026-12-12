@@ -942,6 +942,17 @@
 			"noMatch": {
 				"title": "No Drivers match",
 				"description": "Try another search or another status."
+			},
+			"history": {
+				"title": "Review history",
+				"description": "Every Review submitted for this Driver, newest first.",
+				"submittedBy": "Submitted by {{name}}",
+				"unknownAdmin": "Submitted by an Admin with no name",
+				"loading": "Loading the Review history...",
+				"loadError": "The Review history could not be loaded.",
+				"retry": "Try again",
+				"emptyTitle": "No Reviews yet",
+				"emptyDescription": "A Review appears here once one is submitted."
 			}
 		},
 		"home": {
