@@ -24,6 +24,7 @@ type DriverDocumentListProps = {
 	readonly review: ReviewDrafting;
 	/** A Driver action is sending, so the Review waits. */
 	readonly isOtherDecisionPending: boolean;
+	readonly isApproveAvailable: boolean;
 };
 
 /** Every Document on the checklist, submitted or not, and the Review of the pending ones. */
@@ -34,6 +35,7 @@ export function DriverDocumentList({
 	changesRequested,
 	review,
 	isOtherDecisionPending,
+	isApproveAvailable,
 }: DriverDocumentListProps) {
 	const { t } = useTranslation();
 	const documentBeingRejected = documents.find(
@@ -69,6 +71,7 @@ export function DriverDocumentList({
 				offered={offeredReview}
 				review={review}
 				isOtherDecisionPending={isOtherDecisionPending}
+				isSecondary={isApproveAvailable}
 			/>
 			{documentBeingRejected ? (
 				<RejectionDialog

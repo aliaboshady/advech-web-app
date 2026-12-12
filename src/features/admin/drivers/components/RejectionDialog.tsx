@@ -19,20 +19,18 @@ import { listRejectionReasons } from "../api/list-rejection-reasons";
 import { RejectionReason } from "../driver-detail";
 import { rejectionReasonLabel } from "../rejection-reason-label";
 import {
-	DraftDecision,
+	DraftedRejection,
 	REJECTION_NOTE_MAX_LENGTH,
 	rejectionIssue,
 } from "../review-draft";
-
-type Rejection = Extract<DraftDecision, { decision: "REJECTED" }>;
 
 type RejectionDialogProps = {
 	readonly documentKey: string;
 	readonly documentName: string;
 	/** The rejection already drafted for this Document, to edit. */
-	readonly drafted: Rejection | null;
+	readonly drafted: DraftedRejection | null;
 	readonly onClose: () => void;
-	readonly onSave: (rejection: Rejection) => void;
+	readonly onSave: (rejection: DraftedRejection) => void;
 };
 
 /**
@@ -48,6 +46,7 @@ export function RejectionDialog({
 }: RejectionDialogProps) {
 	const { t, i18n } = useTranslation();
 	const noteId = useId();
+	const noteCountId = useId();
 	const reasonsId = useId();
 	const [reasons, setReasons] = useState<readonly RejectionReason[] | null>(
 		null,
@@ -117,7 +116,10 @@ export function RejectionDialog({
 						aria-labelledby={reasonsId}
 						className="flex flex-col gap-2"
 					>
-						<span id={reasonsId} className="text-label-caps text-muted-foreground">
+						<span
+							id={reasonsId}
+							className="text-label-caps text-muted-foreground"
+						>
 							{t("admin.drivers.detail.reasons")}
 						</span>
 						{reasons === null && !error ? (
@@ -167,17 +169,24 @@ export function RejectionDialog({
 						) : null}
 					</div>
 					<div className="flex flex-col gap-2">
-						<Label htmlFor={noteId}>{t("admin.drivers.detail.note")}</Label>
+						<Label
+							htmlFor={noteId}
+							className="text-label-caps text-muted-foreground"
+						>
+							{t("admin.drivers.detail.note")}
+						</Label>
 						<Textarea
 							id={noteId}
 							value={note}
 							aria-invalid={issue === "noteTooLong" || undefined}
+							aria-describedby={noteCountId}
 							className="h-28"
 							onChange={(event) => {
 								setNote(event.target.value);
 							}}
 						/>
 						<p
+							id={noteCountId}
 							className={
 								issue === "noteTooLong"
 									? "text-body-md text-destructive"

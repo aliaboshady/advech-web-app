@@ -12,6 +12,8 @@ type DriverReviewSubmitProps = {
 	readonly review: ReviewDrafting;
 	/** A Driver action is sending, so the Review waits. */
 	readonly isOtherDecisionPending: boolean;
+	/** The Driver's Approve is available and already the page's primary action. */
+	readonly isSecondary: boolean;
 };
 
 /**
@@ -23,6 +25,7 @@ export function DriverReviewSubmit({
 	offered,
 	review,
 	isOtherDecisionPending,
+	isSecondary,
 }: DriverReviewSubmitProps) {
 	const { t } = useTranslation();
 	if (!offered.isOffered && !review.isStale) {
@@ -55,6 +58,7 @@ export function DriverReviewSubmit({
 				) : (
 					<Button
 						type="button"
+						variant={isSecondary ? "secondary" : "default"}
 						disabled={
 							!offered.canSubmit ||
 							review.isSubmitting ||

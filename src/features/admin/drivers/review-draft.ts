@@ -13,6 +13,8 @@ export type DraftDecision =
 			readonly note: string;
 	  };
 
+export type DraftedRejection = Extract<DraftDecision, { decision: "REJECTED" }>;
+
 export type DraftedDecision = DraftDecision & {
 	/** The submission judged: a resubmitted Document drops the decision. */
 	readonly submittedAt: string | null;

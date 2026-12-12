@@ -127,6 +127,10 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 						latestReviewId={detail.driver.latestReviewId}
 						documents={rules.documents}
 						offeredReview={rules.review}
+						isApproveAvailable={rules.actions.some(
+							(offer) =>
+								offer.action === "approve" && offer.blockedBy.length === 0,
+						)}
 						changesRequested={rules.changesRequested}
 						review={review}
 						isOtherDecisionPending={driverActions.pending !== null}

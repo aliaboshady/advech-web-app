@@ -7,7 +7,12 @@ import { isErrorResponse } from "@/lib/utils";
 import { BackendResponse } from "@/types";
 import { SubmitReviewInput, submitReview } from "./api/submit-review";
 import { DriverDetail, DriverDocument } from "./driver-detail";
-import { DraftDecision, ReviewDecision, ReviewDraft } from "./review-draft";
+import {
+	DraftDecision,
+	DraftedRejection,
+	ReviewDecision,
+	ReviewDraft,
+} from "./review-draft";
 import { reviewRefusal } from "./review-refusal";
 
 type UseReviewDraftOptions = {
@@ -26,7 +31,7 @@ export function useReviewDraft({
 	onUpdated,
 	reload,
 }: UseReviewDraftOptions) {
-	const { i18n } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const [draft, setDraft] = useState<ReviewDraft>({});
 	const [rejectingKey, setRejectingKey] = useState<string | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -75,6 +80,7 @@ export function useReviewDraft({
 			}
 			if (refusal === "reload") {
 				// The draft stays; the rules drop what no longer applies.
+				setRejectingKey(null);
 				await reload().catch(() => undefined);
 			}
 		} finally {
@@ -88,10 +94,12 @@ export function useReviewDraft({
 		try {
 			await reload();
 			setDraft({});
+			setRejectingKey(null);
 			setError(null);
 			setIsStale(false);
 		} catch {
 			// The prompt stays, so the Admin can try again.
+			setError(t("admin.drivers.detail.loadError"));
 		} finally {
 			setIsReloading(false);
 		}
@@ -113,10 +121,7 @@ export function useReviewDraft({
 		cancelReject: (): void => {
 			setRejectingKey(null);
 		},
-		reject: (
-			document: DriverDocument,
-			rejection: Extract<DraftDecision, { decision: "REJECTED" }>,
-		): void => {
+		reject: (document: DriverDocument, rejection: DraftedRejection): void => {
 			decide(document, rejection);
 			setRejectingKey(null);
 		},
