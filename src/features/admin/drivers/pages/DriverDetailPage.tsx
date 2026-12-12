@@ -12,6 +12,7 @@ import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { DriverActionButtons } from "../components/DriverActionButtons";
 import { DriverDetailFacts } from "../components/DriverDetailFacts";
 import { DriverDocumentList } from "../components/DriverDocumentList";
+import { DriverReviewHistory } from "../components/DriverReviewHistory";
 import { DriverDetail } from "../driver-detail";
 import { driverReviewRules } from "../driver-review-rules";
 import { useDriverActions } from "../use-driver-actions";
@@ -135,6 +136,19 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 						changesRequested={rules.changesRequested}
 						review={review}
 						isOtherDecisionPending={driverActions.pending !== null}
+					/>
+					{/* Keyed so a new Review reloads the history from the newest page. */}
+					<DriverReviewHistory
+						key={detail.driver.latestReviewId ?? "none"}
+						driverId={driverId}
+						documentNames={
+							new Map(
+								rules.documents.map((entry) => [
+									entry.document.key,
+									entry.displayName,
+								]),
+							)
+						}
 					/>
 				</>
 			) : null}
