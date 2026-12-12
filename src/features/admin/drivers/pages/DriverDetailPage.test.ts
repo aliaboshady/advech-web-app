@@ -143,12 +143,12 @@ describe("DriverDetailPage", () => {
 		);
 	});
 
-	it("shows pending Documents read-only to a Driver asked for changes", () => {
+	it("offers a Review of pending Documents to a Driver asked for changes", () => {
 		detail.driver = { ...omar, status: "NEEDS_CHANGES" };
 		const html = render();
 		expect(html).toContain("admin.drivers.detail.changesRequested");
-		expect(html).not.toContain("admin.drivers.detail.approveDocument");
-		expect(html).not.toContain("admin.drivers.detail.submitReview");
+		expect(html).toContain("admin.drivers.detail.approveDocument");
+		expect(html).toContain("admin.drivers.detail.submitReview");
 	});
 
 	it("starts a decided Document on its current decision", () => {

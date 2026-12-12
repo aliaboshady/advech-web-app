@@ -364,7 +364,7 @@ describe("driverReviewRules: Document review", () => {
 		["REGISTERED", false],
 		["IN_PROGRESS", false],
 		["PENDING_REVIEW", true],
-		["NEEDS_CHANGES", false],
+		["NEEDS_CHANGES", true],
 		["APPROVED", false],
 		["REJECTED", false],
 		["SUSPENDED", false],
@@ -491,7 +491,6 @@ describe("driverReviewRules: drafted Review", () => {
 	it.each([
 		"REGISTERED",
 		"IN_PROGRESS",
-		"NEEDS_CHANGES",
 		"APPROVED",
 		"REJECTED",
 		"SUSPENDED",
@@ -534,12 +533,17 @@ describe("driverReviewRules: drafted Review", () => {
 			{ NATIONAL_ID_FRONT: approved, NATIONAL_ID_BACK: rejected },
 		);
 		expect(rules.review.decisions).toEqual([
-			{ documentTypeKey: "NATIONAL_ID_FRONT", decision: "APPROVED" },
+			{
+				documentTypeKey: "NATIONAL_ID_FRONT",
+				decision: "APPROVED",
+				submittedAt: "2026-11-01T10:00:00.000Z",
+			},
 			{
 				documentTypeKey: "NATIONAL_ID_BACK",
 				decision: "REJECTED",
 				reasonKeys: ["image-blurry"],
 				note: "Retake in daylight",
+				submittedAt: "2026-11-01T10:00:00.000Z",
 			},
 		]);
 	});
@@ -566,7 +570,7 @@ describe("driverReviewRules: what can be decided, by Driver and Document status"
 		["REGISTERED", ["no", "no", "no", "no"]],
 		["IN_PROGRESS", ["no", "no", "no", "no"]],
 		["PENDING_REVIEW", ["decide", "revise", "revise", "no"]],
-		["NEEDS_CHANGES", ["no", "revise", "revise", "no"]],
+		["NEEDS_CHANGES", ["decide", "revise", "revise", "no"]],
 		["APPROVED", ["no", "no", "no", "no"]],
 		["REJECTED", ["no", "no", "no", "no"]],
 		["SUSPENDED", ["no", "no", "no", "no"]],
@@ -700,13 +704,13 @@ describe("driverReviewRules: revisions", () => {
 			"NEEDS_CHANGES, a change while a Document is pending",
 			"NEEDS_CHANGES",
 			{ NATIONAL_ID_BACK: approved },
-			true,
+			false,
 		],
 		[
 			"NEEDS_CHANGES, only the pending Document drafted",
 			"NEEDS_CHANGES",
 			{ DRIVING_LICENSE: approved },
-			false,
+			true,
 		],
 	])("decides whether to enable Submit for %s", (_label, status, draft, canSubmit) => {
 		const rules = driverReviewRules(
@@ -736,6 +740,12 @@ describe("driverReviewRules: revisions", () => {
 				decision: "REJECTED",
 				reasonKeys: ["image-blurry"],
 				note: "Retake it",
+				submittedAt: "2026-11-01T10:00:00.000Z",
+			},
+			{
+				documentTypeKey: "DRIVING_LICENSE",
+				decision: "APPROVED",
+				submittedAt: "2026-11-01T10:00:00.000Z",
 			},
 		]);
 	});

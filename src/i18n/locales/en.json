@@ -913,7 +913,7 @@
 				"openFile": "Open file",
 				"opensInNewTab": "{{name}}, opens in a new tab",
 				"noData": "No data was submitted.",
-				"changesRequested": "This Driver has been asked for changes. Resubmitted Documents are reviewed once the Driver is pending review again.",
+				"changesRequested": "This Driver has been asked for changes. Pending Documents can be reviewed now; a new rejection is added to what the Driver has to fix.",
 				"approveDocument": "Approve",
 				"rejectDocument": "Reject",
 				"acting": "Sending...",

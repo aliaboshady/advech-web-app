@@ -26,14 +26,18 @@ export type DraftedDecision = DraftDecision & {
 export type ReviewDraft = Readonly<Record<string, DraftedDecision>>;
 
 /** One decision as the Review endpoint takes it. */
-export type ReviewDecision =
-	| { readonly documentTypeKey: string; readonly decision: "APPROVED" }
+export type ReviewDecision = {
+	readonly documentTypeKey: string;
+	/** The submission judged; the backend refuses it if since replaced. */
+	readonly submittedAt?: string;
+} & (
+	| { readonly decision: "APPROVED" }
 	| {
-			readonly documentTypeKey: string;
 			readonly decision: "REJECTED";
 			readonly reasonKeys: readonly string[];
 			readonly note?: string;
-	  };
+	  }
+);
 
 export type RejectionIssue = "noReason" | "noteTooLong";
 
@@ -102,14 +106,18 @@ export function draftedBeforeReview(
 
 export function reviewDecision(
 	documentTypeKey: string,
-	drafted: DraftDecision,
+	drafted: DraftedDecision,
 ): ReviewDecision {
+	const judged = {
+		documentTypeKey,
+		...(drafted.submittedAt ? { submittedAt: drafted.submittedAt } : {}),
+	};
 	if (drafted.decision === "APPROVED") {
-		return { documentTypeKey, decision: "APPROVED" };
+		return { ...judged, decision: "APPROVED" };
 	}
 	const note = drafted.note.trim();
 	return {
-		documentTypeKey,
+		...judged,
 		decision: "REJECTED",
 		reasonKeys: drafted.reasons.map((reason) => reason.key),
 		...(note ? { note } : {}),
