@@ -600,7 +600,9 @@
 		"REJECTION_REASON_NOT_FOUND": "لم يعد سبب الرفض هذا موجودًا",
 		"DOCUMENT_TYPE_NOT_FOUND": "أحد أنواع المستندات هذه ليس ضمن قائمة مستندات السائق",
 		"ADMIN_NOT_FOUND": "المسؤول غير موجود. ربما تمت إزالته، أو أن الرابط غير صحيح.",
-		"CANNOT_MODIFY_OWN_ROLES": "لا يمكنك تغيير أدوارك. يجب أن يقوم بذلك مسؤول آخر."
+		"CANNOT_MODIFY_OWN_ROLES": "لا يمكنك تغيير أدوارك. يجب أن يقوم بذلك مسؤول آخر.",
+		"AUDIT_INVALID_DATE_RANGE": "الفترة تنتهي قبل أن تبدأ",
+		"AUDIT_EXPORT_TOO_LARGE": "يطابق أكثر من 10,000 حدث. اختر فترة أقصر ثم صدّر مرة أخرى"
 	},
 	"admin": {
 		"login": {
@@ -657,7 +659,8 @@
 			"rejectionReasons": "أسباب الرفض",
 			"roles": "الأدوار",
 			"invites": "الدعوات",
-			"admins": "المسؤولون"
+			"admins": "المسؤولون",
+			"auditLog": "سجل التدقيق"
 		},
 		"lookups": {
 			"add": "إضافة بند",
@@ -1103,6 +1106,10 @@
 				"rejectionReasonsManage": {
 					"name": "إدارة أسباب الرفض",
 					"description": "إضافة الأسباب التي يختار منها المراجعون وإعادة تسميتها وإيقافها واستعادتها."
+				},
+				"auditRead": {
+					"name": "عرض سجل التدقيق",
+					"description": "الاطلاع على ما قام به المسؤولون وتصديره بصيغة CSV."
 				}
 			}
 		},
@@ -1171,6 +1178,169 @@
 				"removeAllTitle": "إزالة كل الأدوار؟",
 				"removeAllBody": "سيفقد هذا المسؤول الوصول الذي تمنحه أدواره.",
 				"removeAllConfirm": "إزالة الكل"
+			}
+		},
+		"auditLog": {
+			"title": "سجل التدقيق",
+			"eventCount_zero": "لا توجد أحداث",
+			"eventCount_one": "حدث واحد",
+			"eventCount_two": "حدثان",
+			"eventCount_few": "{{count}} أحداث",
+			"eventCount_many": "{{count}} حدثًا",
+			"eventCount_other": "{{count}} حدث",
+			"loading": "جارٍ تحميل الأحداث...",
+			"loadError": "تعذّر تحميل سجل التدقيق.",
+			"retry": "حاول مرة أخرى",
+			"loadMore": "عرض المزيد",
+			"empty": {
+				"title": "لا توجد أحداث تدقيق بعد",
+				"description": "تظهر الأحداث هنا عندما يقوم المسؤولون بإجراءات."
+			},
+			"noMatch": {
+				"title": "لا توجد نتائج مطابقة",
+				"description": "لا توجد أحداث تطابق هذه الفئة والفترة.",
+				"showAnyDates": "عرض كل التواريخ"
+			},
+			"days": {
+				"today": "اليوم، {{date}}",
+				"yesterday": "أمس، {{date}}"
+			},
+			"noActor": "لا يوجد مستخدم مسجّل الدخول",
+			"severity": {
+				"critical": "حرج",
+				"notice": "تنبيه",
+				"info": "معلومة"
+			},
+			"categories": {
+				"label": "الفئة",
+				"all": "الكل",
+				"auth": "الدخول",
+				"access": "الأدوار",
+				"advertisers": "المعلنون",
+				"drivers": "السائقون",
+				"catalogs": "القوائم"
+			},
+			"range": {
+				"label": "الفترة",
+				"24h": "آخر 24 ساعة",
+				"7d": "آخر 7 أيام",
+				"30d": "آخر 30 يومًا",
+				"any": "كل التواريخ",
+				"custom": "مخصص",
+				"customTitle": "فترة مخصصة",
+				"customDescription": "اختر اليوم الأول والأخير. يشمل كلاهما.",
+				"start": "من",
+				"end": "إلى",
+				"endBeforeStart": "لا يمكن أن يسبق اليوم الأخير اليوم الأول.",
+				"pickBoth": "اختر اليوم الأول والأخير.",
+				"apply": "تطبيق"
+			},
+			"export": {
+				"button": "تصدير CSV",
+				"preparing": "جارٍ تجهيز الملف..."
+			},
+			"details": {
+				"target": "الهدف",
+				"actor": "المنفّذ",
+				"sourceIp": "عنوان IP",
+				"session": "الجلسة",
+				"changes": "التغييرات",
+				"reason": "السبب",
+				"reference": "مرجع الحدث",
+				"copyReference": "نسخ المرجع",
+				"copied": "تم نسخ المرجع",
+				"copyFailed": "تعذّر نسخ المرجع."
+			},
+			"detail": {
+				"fromTo": "{{from}} إلى {{to}}"
+			},
+			"values": {
+				"yes": "نعم",
+				"no": "لا",
+				"none": "لا شيء"
+			},
+			"fields": {
+				"status": "الحالة",
+				"roles": "الأدوار",
+				"holders": "يحمله",
+				"permissions": "الصلاحيات",
+				"permissionsAdded": "صلاحيات مضافة",
+				"permissionsRemoved": "صلاحيات محذوفة",
+				"name": "الاسم",
+				"description": "الوصف",
+				"sortOrder": "ترتيب العرض",
+				"days": "الأيام",
+				"startTime": "وقت البدء",
+				"endTime": "وقت الانتهاء",
+				"labelAr": "التسمية العربية",
+				"labelEn": "التسمية الإنجليزية",
+				"documentTypeKeys": "أنواع المستندات",
+				"active": "مفعّل",
+				"isActive": "مفعّل",
+				"reasons": "أسباب الرفض"
+			},
+			"actions": {
+				"advertiser": {
+					"approved": "تمت الموافقة على المعلن",
+					"rejected": "تم رفض المعلن",
+					"changes_requested": "طُلبت تعديلات",
+					"suspended": "تم إيقاف المعلن",
+					"unsuspended": "تم رفع الإيقاف عن المعلن"
+				},
+				"driver": {
+					"approved": "تمت الموافقة على السائق",
+					"rejected": "تم رفض السائق",
+					"suspended": "تم إيقاف السائق",
+					"unsuspended": "تم رفع الإيقاف عن السائق",
+					"documents_reviewed": "تمت مراجعة المستندات"
+				},
+				"role": {
+					"created": "تم إنشاء دور",
+					"updated": "تم تعديل دور",
+					"deleted": "تم حذف دور"
+				},
+				"admin": {
+					"role_assigned": "تم إسناد دور",
+					"role_removed": "تمت إزالة دور",
+					"roles_replaced": "تم تغيير الأدوار",
+					"invited": "تمت دعوة مسؤول",
+					"invite_accepted": "تم قبول الدعوة",
+					"login_succeeded": "تسجيل دخول ناجح",
+					"login_failed": "فشل تسجيل الدخول",
+					"password_reset_requested": "طُلبت إعادة تعيين كلمة المرور",
+					"password_reset_completed": "تمت إعادة تعيين كلمة المرور",
+					"logged_out": "تسجيل خروج"
+				},
+				"objective": {
+					"created": "تمت إضافة هدف",
+					"updated": "تم تعديل هدف",
+					"activated": "تم تفعيل هدف",
+					"deactivated": "تم إلغاء تفعيل هدف"
+				},
+				"schedule_preset": {
+					"created": "تمت إضافة جدول عرض جاهز",
+					"updated": "تم تعديل جدول عرض جاهز",
+					"activated": "تم تفعيل جدول عرض جاهز",
+					"deactivated": "تم إلغاء تفعيل جدول عرض جاهز"
+				},
+				"interest": {
+					"created": "تمت إضافة اهتمام",
+					"updated": "تم تعديل اهتمام",
+					"activated": "تم تفعيل اهتمام",
+					"deactivated": "تم إلغاء تفعيل اهتمام"
+				},
+				"venue_type": {
+					"created": "تمت إضافة نوع مكان",
+					"updated": "تم تعديل نوع مكان",
+					"activated": "تم تفعيل نوع مكان",
+					"deactivated": "تم إلغاء تفعيل نوع مكان"
+				},
+				"rejection_reason": {
+					"created": "تمت إضافة سبب رفض",
+					"updated": "تم تعديل سبب رفض",
+					"retired": "تم إيقاف سبب رفض",
+					"restored": "تمت استعادة سبب رفض"
+				}
 			}
 		}
 	},

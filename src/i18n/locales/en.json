@@ -600,7 +600,9 @@
 		"REJECTION_REASON_NOT_FOUND": "That Rejection reason no longer exists",
 		"DOCUMENT_TYPE_NOT_FOUND": "One or more of those document types is not on the Driver checklist",
 		"ADMIN_NOT_FOUND": "Admin not found. They may have been removed, or the link is wrong.",
-		"CANNOT_MODIFY_OWN_ROLES": "You can't change your own Roles. Another Admin has to do it."
+		"CANNOT_MODIFY_OWN_ROLES": "You can't change your own Roles. Another Admin has to do it.",
+		"AUDIT_INVALID_DATE_RANGE": "The date range ends before it starts",
+		"AUDIT_EXPORT_TOO_LARGE": "More than 10,000 events match. Narrow the date range and export again"
 	},
 	"admin": {
 		"login": {
@@ -657,7 +659,8 @@
 			"rejectionReasons": "Rejection reasons",
 			"roles": "Roles",
 			"invites": "Invites",
-			"admins": "Admins"
+			"admins": "Admins",
+			"auditLog": "Audit log"
 		},
 		"lookups": {
 			"add": "Add entry",
@@ -1103,6 +1106,10 @@
 				"rejectionReasonsManage": {
 					"name": "Manage Rejection reasons",
 					"description": "Add, relabel, retire and restore the reasons reviewers pick from."
+				},
+				"auditRead": {
+					"name": "View Audit log",
+					"description": "See what Admins did, and export it as CSV."
 				}
 			}
 		},
@@ -1171,6 +1178,169 @@
 				"removeAllTitle": "Remove every Role?",
 				"removeAllBody": "This Admin will lose the access their Roles give them.",
 				"removeAllConfirm": "Remove all"
+			}
+		},
+		"auditLog": {
+			"title": "Audit log",
+			"eventCount_zero": "{{count}} events",
+			"eventCount_one": "{{count}} event",
+			"eventCount_two": "{{count}} events",
+			"eventCount_few": "{{count}} events",
+			"eventCount_many": "{{count}} events",
+			"eventCount_other": "{{count}} events",
+			"loading": "Loading events...",
+			"loadError": "The Audit log could not be loaded.",
+			"retry": "Try again",
+			"loadMore": "Load more",
+			"empty": {
+				"title": "No Audit events yet",
+				"description": "Events appear here as Admins act."
+			},
+			"noMatch": {
+				"title": "Nothing matches",
+				"description": "No events match this category and date range.",
+				"showAnyDates": "Show any dates"
+			},
+			"days": {
+				"today": "Today, {{date}}",
+				"yesterday": "Yesterday, {{date}}"
+			},
+			"noActor": "No signed-in actor",
+			"severity": {
+				"critical": "Critical",
+				"notice": "Notice",
+				"info": "Info"
+			},
+			"categories": {
+				"label": "Category",
+				"all": "All",
+				"auth": "Auth",
+				"access": "Roles",
+				"advertisers": "Advertisers",
+				"drivers": "Drivers",
+				"catalogs": "Catalogs"
+			},
+			"range": {
+				"label": "Date range",
+				"24h": "Last 24 hours",
+				"7d": "Last 7 days",
+				"30d": "Last 30 days",
+				"any": "Any dates",
+				"custom": "Custom",
+				"customTitle": "Custom range",
+				"customDescription": "Pick the first and last day. Both are included.",
+				"start": "From",
+				"end": "To",
+				"endBeforeStart": "The last day can't be before the first.",
+				"pickBoth": "Pick a first and a last day.",
+				"apply": "Apply"
+			},
+			"export": {
+				"button": "Export CSV",
+				"preparing": "Preparing file..."
+			},
+			"details": {
+				"target": "Target",
+				"actor": "Actor",
+				"sourceIp": "Source IP",
+				"session": "Session",
+				"changes": "Changes",
+				"reason": "Reason",
+				"reference": "Event reference",
+				"copyReference": "Copy reference",
+				"copied": "Reference copied",
+				"copyFailed": "The reference could not be copied."
+			},
+			"detail": {
+				"fromTo": "{{from}} to {{to}}"
+			},
+			"values": {
+				"yes": "Yes",
+				"no": "No",
+				"none": "None"
+			},
+			"fields": {
+				"status": "Status",
+				"roles": "Roles",
+				"holders": "Held by",
+				"permissions": "Permissions",
+				"permissionsAdded": "Permissions added",
+				"permissionsRemoved": "Permissions removed",
+				"name": "Name",
+				"description": "Description",
+				"sortOrder": "Sort order",
+				"days": "Days",
+				"startTime": "Start time",
+				"endTime": "End time",
+				"labelAr": "Arabic label",
+				"labelEn": "English label",
+				"documentTypeKeys": "Document types",
+				"active": "Active",
+				"isActive": "Active",
+				"reasons": "Rejection reasons"
+			},
+			"actions": {
+				"advertiser": {
+					"approved": "Advertiser approved",
+					"rejected": "Advertiser rejected",
+					"changes_requested": "Changes requested",
+					"suspended": "Advertiser suspended",
+					"unsuspended": "Advertiser unsuspended"
+				},
+				"driver": {
+					"approved": "Driver approved",
+					"rejected": "Driver rejected",
+					"suspended": "Driver suspended",
+					"unsuspended": "Driver unsuspended",
+					"documents_reviewed": "Documents reviewed"
+				},
+				"role": {
+					"created": "Role created",
+					"updated": "Role updated",
+					"deleted": "Role deleted"
+				},
+				"admin": {
+					"role_assigned": "Role assigned",
+					"role_removed": "Role removed",
+					"roles_replaced": "Roles changed",
+					"invited": "Admin invited",
+					"invite_accepted": "Invite accepted",
+					"login_succeeded": "Login success",
+					"login_failed": "Login failed",
+					"password_reset_requested": "Password reset requested",
+					"password_reset_completed": "Password reset",
+					"logged_out": "Logged out"
+				},
+				"objective": {
+					"created": "Objective created",
+					"updated": "Objective updated",
+					"activated": "Objective activated",
+					"deactivated": "Objective deactivated"
+				},
+				"schedule_preset": {
+					"created": "Schedule preset created",
+					"updated": "Schedule preset updated",
+					"activated": "Schedule preset activated",
+					"deactivated": "Schedule preset deactivated"
+				},
+				"interest": {
+					"created": "Interest created",
+					"updated": "Interest updated",
+					"activated": "Interest activated",
+					"deactivated": "Interest deactivated"
+				},
+				"venue_type": {
+					"created": "Venue type created",
+					"updated": "Venue type updated",
+					"activated": "Venue type activated",
+					"deactivated": "Venue type deactivated"
+				},
+				"rejection_reason": {
+					"created": "Rejection reason created",
+					"updated": "Rejection reason updated",
+					"retired": "Rejection reason retired",
+					"restored": "Rejection reason restored"
+				}
 			}
 		}
 	},

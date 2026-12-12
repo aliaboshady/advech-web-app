@@ -19,7 +19,16 @@ import {
 	statusVisual,
 } from "./status-visual";
 
-const ICONS: Record<StatusIcon, LucideIcon> = {
+/** A small solid dot in the status colour, for severities. */
+const DOT: Record<StatusToken, string> = {
+	success: "bg-success",
+	warning: "bg-warning",
+	info: "bg-info",
+	destructive: "bg-destructive",
+	neutral: "bg-muted-foreground",
+};
+
+const ICONS: Record<Exclude<StatusIcon, "dot">, LucideIcon> = {
 	check: CheckCircle2Icon,
 	clock: ClockIcon,
 	alert: AlertCircleIcon,
@@ -60,7 +69,7 @@ export function StatusBadge<K extends StatusKind>({
 }: StatusBadgeProps<K>) {
 	const { t } = useTranslation();
 	const { token, tone, labelKey, icon } = statusVisual(kind, status);
-	const Icon = icon ? ICONS[icon] : null;
+	const Icon = icon && icon !== "dot" ? ICONS[icon] : null;
 
 	return (
 		<Badge
@@ -69,6 +78,12 @@ export function StatusBadge<K extends StatusKind>({
 			className={cn(tone === "filled" && FILLED[token], className)}
 		>
 			{Icon && <Icon aria-hidden="true" />}
+			{icon === "dot" && (
+				<span
+					aria-hidden="true"
+					className={cn("size-1.5 rounded-full", DOT[token])}
+				/>
+			)}
 			{t(labelKey)}
 		</Badge>
 	);

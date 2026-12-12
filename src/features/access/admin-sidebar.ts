@@ -17,7 +17,8 @@ export type AdminSidebarLabelKey =
 	| "admin.sidebar.rejectionReasons"
 	| "admin.sidebar.admins"
 	| "admin.sidebar.roles"
-	| "admin.sidebar.invites";
+	| "admin.sidebar.invites"
+	| "admin.sidebar.auditLog";
 
 export type AdminSidebarEntry = {
 	readonly id: string;
@@ -72,6 +73,12 @@ export const adminSidebarCatalog: readonly AdminSidebarEntry[] = [
 		path: "/admin/invites",
 		permissionKey: "admins:invite",
 		labelKey: "admin.sidebar.invites",
+	},
+	{
+		id: "audit-log",
+		path: "/admin/audit-log",
+		permissionKey: "audit:read",
+		labelKey: "admin.sidebar.auditLog",
 	},
 ];
 

@@ -154,12 +154,34 @@ describe("visibleAdminSidebarEntries", () => {
 			"admins",
 			"roles",
 			"invites",
+			"audit-log",
 		]);
 		expect(adminMayOpenPath(superAdmin, "/admin/advertisers")).toBe(true);
 		expect(adminMayOpenPath(superAdmin, "/admin/objectives")).toBe(true);
 		expect(adminMayOpenPath(superAdmin, "/admin/schedule-presets")).toBe(true);
 		expect(adminMayOpenPath(superAdmin, "/admin/roles")).toBe(true);
 		expect(adminMayOpenPath(superAdmin, "/admin/invites")).toBe(true);
+	});
+
+	it("shows the Audit log and opens it only with audit:read", () => {
+		const auditor = {
+			isSuperAdmin: false,
+			roles: [{ id: "role-audit", name: "Auditor" }],
+			permissions: ["audit:read"],
+		};
+		const other = {
+			isSuperAdmin: false,
+			roles: [{ id: "role-access", name: "Access" }],
+			permissions: ["admins:read", "roles:manage"],
+		};
+		expect(
+			visibleAdminSidebarEntries(auditor).map((entry) => entry.id),
+		).toContain("audit-log");
+		expect(adminMayOpenPath(auditor, "/admin/audit-log")).toBe(true);
+		expect(
+			visibleAdminSidebarEntries(other).map((entry) => entry.id),
+		).not.toContain("audit-log");
+		expect(adminMayOpenPath(other, "/admin/audit-log")).toBe(false);
 	});
 
 	it("shows Drivers and opens its pages only with drivers:read", () => {

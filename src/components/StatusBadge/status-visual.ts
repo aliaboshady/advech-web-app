@@ -1,5 +1,6 @@
 import type { AdminState } from "@/features/admin/admins/admin-summary";
 import type { AdvertiserStatus } from "@/features/admin/advertisers/advertiser-summary";
+import type { AuditSeverity } from "@/features/admin/audit-log/audit-actions";
 import type { DocumentDisplayStatus } from "@/features/admin/drivers/driver-detail";
 import type { DriverStatus } from "@/features/admin/drivers/driver-summary";
 import type { CampaignStatus } from "@/features/campaigns/types";
@@ -19,7 +20,8 @@ export type StatusIcon =
 	| "x"
 	| "ban"
 	| "radio"
-	| "pause";
+	| "pause"
+	| "dot";
 
 export type StatusVisual = {
 	readonly token: StatusToken;
@@ -29,7 +31,8 @@ export type StatusVisual = {
 		| `admin.advertisers.statuses.${AdvertiserStatus}`
 		| `admin.drivers.statuses.${DriverStatus}`
 		| `admin.drivers.documents.statuses.${DocumentDisplayStatus}`
-		| `campaigns.statuses.${CampaignStatus}`;
+		| `campaigns.statuses.${CampaignStatus}`
+		| `admin.auditLog.severity.${AuditSeverity}`;
 	readonly icon?: StatusIcon;
 };
 
@@ -38,7 +41,8 @@ export type StatusKind =
 	| "driver"
 	| "document"
 	| "campaign"
-	| "admin";
+	| "admin"
+	| "audit";
 export type StatusOf<K extends StatusKind> = K extends "advertiser"
 	? AdvertiserStatus
 	: K extends "driver"
@@ -47,7 +51,9 @@ export type StatusOf<K extends StatusKind> = K extends "advertiser"
 			? DocumentDisplayStatus
 			: K extends "admin"
 				? AdminState
-				: CampaignStatus;
+				: K extends "audit"
+					? AuditSeverity
+					: CampaignStatus;
 
 type Shape = Omit<StatusVisual, "labelKey">;
 
@@ -94,10 +100,23 @@ const ADMIN_SHAPES: Record<AdminState, Shape> = {
 	SUSPENDED: { token: "destructive", tone: "soft", icon: "ban" },
 };
 
+/** An Audit event's severity: a soft badge with a dot. */
+const AUDIT_SHAPES: Record<AuditSeverity, Shape> = {
+	critical: { token: "destructive", tone: "soft", icon: "dot" },
+	notice: { token: "warning", tone: "soft", icon: "dot" },
+	info: { token: "success", tone: "soft", icon: "dot" },
+};
+
 export function statusVisual<K extends StatusKind>(
 	kind: K,
 	status: StatusOf<K>,
 ): StatusVisual {
+	if (kind === "audit") {
+		return {
+			...AUDIT_SHAPES[status as AuditSeverity],
+			labelKey: `admin.auditLog.severity.${status as AuditSeverity}`,
+		};
+	}
 	if (kind === "admin") {
 		return {
 			...ADMIN_SHAPES[status as AdminState],

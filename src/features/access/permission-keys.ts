@@ -12,6 +12,7 @@ export const PERMISSION_KEYS = [
 	"campaigns:read",
 	"lookups:manage",
 	"rejection-reasons:manage",
+	"audit:read",
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];

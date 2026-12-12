@@ -113,7 +113,7 @@ export type DriverReviewRules = {
 
 const knownDocumentKeys: ReadonlySet<string> = new Set(KNOWN_DOCUMENT_KEYS);
 
-function isKnownDocumentKey(key: string): key is KnownDocumentKey {
+export function isKnownDocumentKey(key: string): key is KnownDocumentKey {
 	return knownDocumentKeys.has(key);
 }
 

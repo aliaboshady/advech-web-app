@@ -7,7 +7,10 @@ const GROUPS = [
 		id: "drivers",
 		keys: ["drivers:read", "drivers:approve", "documents:review"],
 	},
-	{ id: "access", keys: ["admins:read", "admins:invite", "roles:manage"] },
+	{
+		id: "access",
+		keys: ["admins:read", "admins:invite", "roles:manage", "audit:read"],
+	},
 	{ id: "campaigns", keys: ["campaigns:read"] },
 	{ id: "setup", keys: ["lookups:manage", "rejection-reasons:manage"] },
 ] as const satisfies readonly {
