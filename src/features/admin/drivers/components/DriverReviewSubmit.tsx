@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ActionError } from "../../components/ActionError";
 import { ReviewActionArea } from "../../components/ReviewActionArea";
+import { DriverDetail } from "../driver-detail";
 import { OfferedReview } from "../driver-review-rules";
 import { ReviewDrafting } from "../use-review-draft";
 
 type DriverReviewSubmitProps = {
-	readonly latestReviewId: string | null;
+	/** The Driver on the page, as the decisions were made from it. */
+	readonly driver: DriverDetail;
 	readonly offered: OfferedReview;
 	readonly review: ReviewDrafting;
 	/** A Driver action is sending, so the Review waits. */
@@ -21,7 +23,7 @@ type DriverReviewSubmitProps = {
  * A refusal stays on screen even when the reload leaves nothing to submit.
  */
 export function DriverReviewSubmit({
-	latestReviewId,
+	driver,
 	offered,
 	review,
 	isOtherDecisionPending,
@@ -37,12 +39,26 @@ export function DriverReviewSubmit({
 			description={t("admin.drivers.detail.reviewDescription")}
 		>
 			{review.error ? <ActionError message={review.error} /> : null}
-			<p aria-live="polite" className="text-body-md text-muted-foreground">
-				{t("admin.drivers.detail.reviewProgress", {
-					decided: offered.decided,
-					pending: offered.pending,
-				})}
-			</p>
+			<div aria-live="polite" className="text-body-md text-muted-foreground">
+				{offered.pending > 0 ? (
+					<p>
+						{t("admin.drivers.detail.reviewProgress", {
+							decided: offered.decided,
+							pending: offered.pending,
+						})}
+					</p>
+				) : null}
+				{offered.changed > 0 ? (
+					<p>
+						{t("admin.drivers.detail.reviewChanged", {
+							changed: offered.changed,
+						})}
+					</p>
+				) : null}
+				{offered.pending === 0 && offered.changed === 0 ? (
+					<p>{t("admin.drivers.detail.reviewNothingChanged")}</p>
+				) : null}
+			</div>
 			<div className="flex flex-wrap gap-2">
 				{review.isStale ? (
 					<Button
@@ -65,7 +81,7 @@ export function DriverReviewSubmit({
 							isOtherDecisionPending
 						}
 						onClick={() => {
-							void review.submit(latestReviewId, offered.decisions);
+							void review.submit(driver, offered.decisions);
 						}}
 					>
 						<SendIcon aria-hidden="true" className="rtl:-scale-x-100" />

@@ -151,6 +151,32 @@ describe("DriverDetailPage", () => {
 		expect(html).not.toContain("admin.drivers.detail.submitReview");
 	});
 
+	it("starts a decided Document on its current decision", () => {
+		detail.driver = { ...withDocument(rejected), status: "NEEDS_CHANGES" };
+		const html = render();
+		const area = group(html, "admin.drivers.detail.documentActions");
+		expect(buttonIn(area, "admin.drivers.detail.rejectDocument")).toContain(
+			'aria-pressed="true"',
+		);
+		expect(buttonIn(area, "admin.drivers.detail.approveDocument")).toContain(
+			'aria-pressed="false"',
+		);
+		expect(area).toContain("admin.drivers.detail.editRejection");
+		expect(area).not.toContain("admin.drivers.detail.undoChange");
+		const submit = group(html, "admin.drivers.detail.review");
+		expect(submit).toContain("admin.drivers.detail.reviewNothingChanged");
+		expect(buttonIn(submit, "admin.drivers.detail.submitReview")).toContain(
+			'disabled=""',
+		);
+	});
+
+	it("leaves a decided Document of an approved Driver read-only", () => {
+		detail.driver = { ...withDocument(rejected), status: "APPROVED" };
+		const html = render();
+		expect(html).not.toContain("admin.drivers.detail.rejectDocument");
+		expect(html).not.toContain("admin.drivers.detail.submitReview");
+	});
+
 	it("offers no actions to an Admin who may only read", () => {
 		admin.permissions = ["drivers:read"];
 		const html = render();

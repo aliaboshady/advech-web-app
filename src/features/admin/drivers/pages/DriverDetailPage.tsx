@@ -60,6 +60,7 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 	};
 	const review = useReviewDraft({
 		driverId,
+		latestReviewId: detail.driver?.latestReviewId ?? null,
 		onUpdated: detail.setDriver,
 		reload: detail.reload,
 	});
@@ -124,7 +125,7 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 						}
 					/>
 					<DriverDocumentList
-						latestReviewId={detail.driver.latestReviewId}
+						driver={detail.driver}
 						documents={rules.documents}
 						offeredReview={rules.review}
 						isApproveAvailable={rules.actions.some(

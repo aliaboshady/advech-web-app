@@ -900,13 +900,17 @@
 				"draftedApproval": "Approval not sent yet",
 				"draftedRejection": "Rejection not sent yet",
 				"review": "Review",
-				"reviewDescription": "Decide every pending Document, then send it all at once. The Driver sees nothing until you do.",
+				"reviewDescription": "Send your decisions all at once. Every pending Document offered here needs one; earlier decisions can be changed. The Driver sees nothing until you submit.",
 				"reviewProgress": "Decided {{decided}} of {{pending}} pending Documents",
 				"submitReview": "Submit review",
 				"reload": "Reload",
 				"leaveTitle": "Leave without submitting the Review?",
 				"leaveDescription": "Your decisions have not been sent and will be lost.",
-				"leaveConfirm": "Leave"
+				"leaveConfirm": "Leave",
+				"reviewChanged": "Changed decisions: {{changed}}",
+				"reviewNothingChanged": "No decision has been changed yet.",
+				"undoChange": "Undo change",
+				"documentsChanged": "A Document changed since you opened this Driver, so nothing was sent. Check the Documents before deciding again."
 			},
 			"documents": {
 				"statuses": {
