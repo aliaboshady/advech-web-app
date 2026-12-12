@@ -50,7 +50,7 @@ describe("adminShellNav", () => {
 					"rejection-reasons",
 				],
 			],
-			["access", ["admins", "roles", "invites"]],
+			["access", ["admins", "roles", "invites", "audit-log"]],
 		]);
 	});
 

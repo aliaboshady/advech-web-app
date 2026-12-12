@@ -131,3 +131,22 @@ describe("statusVisual for an Admin's directory state", () => {
 		}
 	});
 });
+
+describe("statusVisual for an Audit event's severity", () => {
+	it("shows Critical destructive, Notice warning and Info success, each with a dot", () => {
+		const visuals = (["critical", "notice", "info"] as const).map((severity) =>
+			statusVisual("audit", severity),
+		);
+		expect(visuals.map(({ token, tone, icon }) => [token, tone, icon])).toEqual(
+			[
+				["destructive", "soft", "dot"],
+				["warning", "soft", "dot"],
+				["success", "soft", "dot"],
+			],
+		);
+		for (const { labelKey } of visuals) {
+			expect(lookup(en, labelKey)).toEqual(expect.any(String));
+			expect(lookup(ar, labelKey)).toEqual(expect.any(String));
+		}
+	});
+});

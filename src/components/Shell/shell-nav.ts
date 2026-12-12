@@ -10,6 +10,7 @@ import {
 	MapPinnedIcon,
 	MegaphoneIcon,
 	ReceiptIcon,
+	ScrollText,
 	SettingsIcon,
 	Shield,
 	Sparkles,
@@ -136,6 +137,7 @@ const adminEntryGroup: Record<string, ShellGroupId> = {
 	admins: "access",
 	roles: "access",
 	invites: "access",
+	"audit-log": "access",
 };
 
 const adminEntryIcon: Record<string, LucideIcon> = {
@@ -150,6 +152,7 @@ const adminEntryIcon: Record<string, LucideIcon> = {
 	admins: Users,
 	roles: Shield,
 	invites: UserPlus,
+	"audit-log": ScrollText,
 };
 
 /**

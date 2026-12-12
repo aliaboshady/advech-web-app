@@ -9,7 +9,8 @@ export type ListPath =
 	| "/zones"
 	| "/admin/admins"
 	| "/admin/drivers"
-	| "/admin/advertisers";
+	| "/admin/advertisers"
+	| "/admin/audit-log";
 
 export function rememberListSearch(path: ListPath, search: object): void {
 	lastSearches.set(path, search);

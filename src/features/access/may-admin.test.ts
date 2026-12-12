@@ -47,6 +47,22 @@ describe("mayAdmin", () => {
 		).toBe(false);
 	});
 
+	it("knows audit:read, and still says no to an unknown key for a super-admin", () => {
+		const superAdmin = { isSuperAdmin: true, roles: [], permissions: [] };
+		expect(mayAdmin(superAdmin, "audit:read")).toBe(true);
+		expect(mayAdmin(superAdmin, "audit:write")).toBe(false);
+		expect(
+			mayAdmin(
+				{
+					isSuperAdmin: false,
+					roles: [lookupsRole],
+					permissions: ["audit:read"],
+				},
+				"audit:read",
+			),
+		).toBe(true);
+	});
+
 	it("lets a super-admin do a known thing with no Roles", () => {
 		expect(
 			mayAdmin(
