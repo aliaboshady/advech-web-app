@@ -1,7 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
-import { format } from "date-fns";
+import { parseISO } from "date-fns";
 import { PlusIcon } from "lucide-react";
-import { useEffect, useState } from "react";
 import { DateRange } from "react-day-picker";
 import { useTranslation } from "react-i18next";
 import NoDataFound from "@/components/NoDataFound";
@@ -9,20 +8,27 @@ import { PageLayout } from "@/components/PageLayout";
 import { TableCard, TableCardToolbar } from "@/components/TableCard";
 import { Button } from "@/components/ui/button";
 import { useGetPaginated } from "@/hooks/useGetPaginated";
-import { pageWithinResults } from "@/lib/page-within-results";
+import { useListSearch } from "@/hooks/useListSearch";
 import { listCampaigns } from "../api/list-campaigns";
 import Filter from "../components/Filter";
 import Table from "../components/Table";
+import {
+	completesDateRange,
+	DEFAULT_CAMPAIGN_LIST_SORT,
+	parseCampaignListSearch,
+	toCalendarDay,
+} from "../list-search";
 import { listStatuses } from "../list-statuses";
 import { Campaign, CampaignStatus, ListCampaignsPayload } from "../types";
-
-const toCalendarDay = (date: Date) => format(date, "yyyy-MM-dd");
 
 export function CampaignsPage() {
 	const { t } = useTranslation();
 	const router = useRouter();
-	const [dateRange, setDateRange] = useState<DateRange>();
-	const [statuses, setStatuses] = useState<CampaignStatus[]>([]);
+	const url = useListSearch("/campaigns", parseCampaignListSearch);
+	const { from, to, status: statuses = [] } = url.search;
+	const dateRange: DateRange | undefined = from
+		? { from: parseISO(from), to: to ? parseISO(to) : undefined }
+		: undefined;
 
 	const {
 		data,
@@ -35,44 +41,38 @@ export function CampaignsPage() {
 		setSearch,
 		debouncedSearch,
 		sortBy,
-		setSortBy,
 		sortType,
-		setSortType,
+		setSort,
 		refetch,
 	} = useGetPaginated<ListCampaignsPayload, Campaign[]>({
 		request: listCampaigns,
-		dependencies: [dateRange?.from, dateRange?.to, statuses],
+		list: url,
+		initialSort: DEFAULT_CAMPAIGN_LIST_SORT,
 		requestExtraPayload: () => ({
 			// The filter keeps the Advertiser's own pick; an empty pick still
 			// hides archived Campaigns.
 			status: listStatuses(statuses),
-			flightFrom: dateRange?.from && toCalendarDay(dateRange.from),
-			flightTo: dateRange?.to && toCalendarDay(dateRange.to),
+			flightFrom: from,
+			flightTo: to,
 		}),
 	});
 
-	// A row leaving the list (for example a deleted draft) can leave the
-	// current page past the end of the results.
-	useEffect(() => {
-		const next = pageWithinResults(page, data?.meta);
-		if (next !== page) {
-			setPage(next);
-		}
-	}, [data]);
-
 	// A filter change can leave the current page past the end of the results.
-	const changeDateRange = (range: DateRange) => {
-		setPage(1);
-		setDateRange(range);
+	const changeDateRange = (range: DateRange | undefined) => {
+		const next = {
+			from: range?.from && toCalendarDay(range.from),
+			to: range?.to && toCalendarDay(range.to),
+		};
+		url.write(
+			{ ...next, page: undefined },
+			{ replace: completesDateRange(url.search, next) },
+		);
 	};
 	const changeStatuses = (next: CampaignStatus[]) => {
-		setPage(1);
-		setStatuses(next);
+		url.write({ status: next, page: undefined });
 	};
 
-	const isFiltered = Boolean(
-		debouncedSearch.trim() || dateRange?.from || statuses.length,
-	);
+	const isFiltered = Boolean(debouncedSearch.trim() || from || statuses.length);
 	// An empty page is not an empty result (a deleted row can leave the page past
 	// the end), and a result being replaced says nothing yet.
 	const foundNothing = !isLoading && data?.meta?.total === 0;
@@ -130,9 +130,8 @@ export function CampaignsPage() {
 					limit={limit}
 					setLimit={setLimit}
 					sortBy={sortBy}
-					setSortBy={setSortBy}
 					sortType={sortType}
-					setSortType={setSortType}
+					setSort={setSort}
 					loading={isLoading}
 					reload={refetch}
 					emptyState={emptyState}

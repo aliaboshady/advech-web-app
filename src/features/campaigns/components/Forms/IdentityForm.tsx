@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { LookupItem } from "@/features/lookups/types";
 import { Objective } from "@/features/Objectives/types";
 import useRequest from "@/hooks/useRequest";
+import { lastListSearch } from "@/lib/last-list-search";
 import { handleFormikError } from "@/lib/utils";
 import { BackendResponse } from "@/types";
 import { createCampaign } from "../../api/create-campaign";
@@ -261,7 +262,10 @@ export function IdentityForm({
 						variant="secondary"
 						className="w-full sm:w-fit"
 						onClick={() => {
-							router.navigate({ to: "/campaigns" });
+							router.navigate({
+								to: "/campaigns",
+								search: lastListSearch("/campaigns"),
+							});
 						}}
 					>
 						{t("campaigns.identity.back")}

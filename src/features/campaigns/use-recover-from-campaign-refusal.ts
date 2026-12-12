@@ -1,4 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
+import { lastListSearch } from "@/lib/last-list-search";
 import { isErrorResponse } from "@/lib/utils";
 import { isStaleCampaignRefusal } from "./lifecycle-refusal";
 
@@ -11,7 +12,10 @@ export function useRecoverFromCampaignRefusal() {
 	const router = useRouter();
 	return async (error: unknown) => {
 		if (isErrorResponse(error) && error.code === "CAMPAIGN_NOT_FOUND") {
-			await router.navigate({ to: "/campaigns" });
+			await router.navigate({
+				to: "/campaigns",
+				search: lastListSearch("/campaigns"),
+			});
 		} else if (isStaleCampaignRefusal(error)) {
 			await router.invalidate();
 		}

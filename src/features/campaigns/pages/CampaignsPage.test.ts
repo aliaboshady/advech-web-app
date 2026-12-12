@@ -13,6 +13,7 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("@tanstack/react-router", () => ({
 	useRouter: () => ({ navigate: () => Promise.resolve() }),
+	useSearch: () => ({}),
 	Link: ({ to, children }: { to: string; children: ReactNode }) =>
 		createElement("a", { href: to }, children),
 }));
@@ -34,8 +35,7 @@ vi.mock("@/hooks/useGetPaginated", () => ({
 		setPage: () => {},
 		setLimit: () => {},
 		setSearch: () => {},
-		setSortBy: () => {},
-		setSortType: () => {},
+		setSort: () => {},
 		refetch: () => Promise.resolve(),
 	}),
 }));

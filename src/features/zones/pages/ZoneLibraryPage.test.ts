@@ -11,6 +11,8 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
+	useRouter: () => ({}),
+	useSearch: () => ({}),
 	Link: ({
 		to,
 		params,

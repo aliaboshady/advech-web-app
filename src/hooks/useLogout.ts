@@ -9,6 +9,7 @@ import { logoutSession } from "@/features/auth/api/logout-session";
 import { clearCachedOnboarding } from "@/features/onboarding/load-cached-onboarding";
 import { clearDraft } from "@/features/onboarding/onboarding-draft";
 import { clearCachedMe } from "@/features/users/load-cached-me";
+import { forgetListSearches } from "@/lib/last-list-search";
 import { clearTokens } from "@/lib/tokenUtils";
 
 export function useLogout() {
@@ -35,6 +36,7 @@ export function useLogout() {
 		clearCachedMe();
 		clearCachedOnboarding();
 		clearPermissionDenied();
+		forgetListSearches();
 		await router.invalidate();
 		if (navigation.kind === "href") {
 			await navigate({ href: navigation.href });
