@@ -5,11 +5,15 @@ import useRequest from "@/hooks/useRequest";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
 import { BackendResponse } from "@/types";
+import { getDriver } from "./api/get-driver";
 import { SubmitReviewInput, submitReview } from "./api/submit-review";
 import { DriverDetail, DriverDocument } from "./driver-detail";
+import { changeSince } from "./driver-review-rules";
 import {
 	DraftDecision,
 	DraftedRejection,
+	draftDecision,
+	draftedBeforeReview,
 	ReviewDecision,
 	ReviewDraft,
 } from "./review-draft";
@@ -17,6 +21,8 @@ import { reviewRefusal } from "./review-refusal";
 
 type UseReviewDraftOptions = {
 	readonly driverId: string;
+	/** The latest Review of the Driver on the page. */
+	readonly latestReviewId: string | null;
 	readonly onUpdated: (driver: DriverDetail) => void;
 	/** Fetches the Driver again; rejects if that fails. */
 	readonly reload: () => Promise<void>;
@@ -24,10 +30,12 @@ type UseReviewDraftOptions = {
 
 /**
  * Holds the Review an Admin is drafting and submits it whole.
+ * The Driver is fetched again first, so nothing is sent over changes unseen.
  * A submit's response replaces the page's Driver.
  */
 export function useReviewDraft({
 	driverId,
+	latestReviewId,
 	onUpdated,
 	reload,
 }: UseReviewDraftOptions) {
@@ -43,22 +51,56 @@ export function useReviewDraft({
 		SubmitReviewInput,
 		BackendResponse<DriverDetail>
 	>(submitReview, { showErrorToast: false });
+	const { request: fetchDriver } = useRequest<
+		string,
+		BackendResponse<DriverDetail>
+	>(getDriver, { showErrorToast: false });
 
 	const decide = (document: DriverDocument, decision: DraftDecision): void => {
-		setDraft((current) => ({
-			...current,
-			[document.key]: { ...decision, submittedAt: document.submittedAt },
-		}));
+		setDraft((current) =>
+			draftDecision(current, document, decision, latestReviewId),
+		);
 	};
 
+	/** The page keeps the draft in view until the Admin reloads. */
+	const promptReload = (): void => {
+		setError(t("errors.REVIEW_STALE"));
+		setIsStale(true);
+	};
+
+	/** `seen` is the Driver the decisions were made from. */
 	const submit = async (
-		latestReviewId: string | null,
+		seen: DriverDetail,
 		decisions: readonly ReviewDecision[],
 	): Promise<void> => {
 		setError(null);
+		// A refused action may have refetched the Driver under the draft.
+		if (draftedBeforeReview(draft, seen.latestReviewId)) {
+			promptReload();
+			return;
+		}
 		setIsSubmitting(true);
 		try {
-			const result = await request({ driverId, latestReviewId, decisions });
+			const latest = (await fetchDriver(driverId)).data;
+			if (!latest) {
+				setError(t("admin.drivers.detail.loadError"));
+				return;
+			}
+			const change = changeSince(seen, latest);
+			if (change === "review") {
+				promptReload();
+				return;
+			}
+			if (change === "documents") {
+				onUpdated(latest);
+				setError(t("admin.drivers.detail.documentsChanged"));
+				return;
+			}
+			const result = await request({
+				driverId,
+				latestReviewId: seen.latestReviewId,
+				decisions,
+			});
 			if (result.data) {
 				setDraft({});
 				onUpdated(result.data);
@@ -114,6 +156,9 @@ export function useReviewDraft({
 		isStale,
 		approve: (document: DriverDocument): void => {
 			decide(document, { decision: "APPROVED" });
+		},
+		discard: (documentKey: string): void => {
+			setDraft(({ [documentKey]: _discarded, ...rest }) => rest);
 		},
 		startReject: (documentKey: string): void => {
 			setRejectingKey(documentKey);

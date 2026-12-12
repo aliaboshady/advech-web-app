@@ -3,7 +3,7 @@ import { AdminAccess } from "@/features/access/admin-access";
 import ar from "@/i18n/locales/ar.json";
 import en from "@/i18n/locales/en.json";
 import { DriverDetail, DriverDocument } from "./driver-detail";
-import { driverReviewRules } from "./driver-review-rules";
+import { changeSince, driverReviewRules } from "./driver-review-rules";
 import { DraftedDecision, ReviewDraft, rejectionIssue } from "./review-draft";
 
 const reviewer: AdminAccess = {
@@ -373,19 +373,6 @@ describe("driverReviewRules: Document review", () => {
 		expect(rules.documents[0].canReview).toBe(canReview);
 	});
 
-	it.each([
-		["APPROVED", false],
-		["REJECTED", false],
-		[null, false],
-		["PENDING", true],
-	] as const)("a Document whose status is %s can be reviewed: %s", (documentStatus, canReview) => {
-		const rules = driverReviewRules(
-			aDriver({ documents: [aDocument({ status: documentStatus })] }),
-			documentReviewer,
-		);
-		expect(rules.documents[0].canReview).toBe(canReview);
-	});
-
 	it.each<[string, boolean, AdminAccess | null]>([
 		["without documents:review", false, reviewer],
 		[
@@ -415,6 +402,7 @@ const blurry = {
 const approved: DraftedDecision = {
 	decision: "APPROVED",
 	submittedAt: "2026-11-01T10:00:00.000Z",
+	latestReviewId: null,
 };
 
 const rejected: DraftedDecision = {
@@ -422,6 +410,7 @@ const rejected: DraftedDecision = {
 	reasons: [blurry],
 	note: "  Retake in daylight ",
 	submittedAt: "2026-11-01T10:00:00.000Z",
+	latestReviewId: null,
 };
 
 const front = aDocument({ key: "NATIONAL_ID_FRONT" });
@@ -430,8 +419,8 @@ const back = aDocument({ key: "NATIONAL_ID_BACK" });
 describe("driverReviewRules: drafted Review", () => {
 	it.each<[string, DriverDocument[], ReviewDraft, boolean, boolean, boolean]>([
 		[
-			"nothing pending",
-			[aDocument({ status: "APPROVED" })],
+			"nothing submitted",
+			[aDocument({ status: null })],
 			{},
 			false,
 			false,
@@ -560,6 +549,259 @@ describe("driverReviewRules: drafted Review", () => {
 			NATIONAL_ID_FRONT: { ...rejected, note: "  \n " },
 		});
 		expect(rules.review.decisions[0]).not.toHaveProperty("note");
+	});
+});
+
+const expired = {
+	key: "document-expired",
+	labelAr: "المستند منتهي الصلاحية",
+	labelEn: "Document has expired",
+};
+
+const DOCUMENT_STATES = ["PENDING", "APPROVED", "REJECTED", null] as const;
+
+describe("driverReviewRules: what can be decided, by Driver and Document status", () => {
+	/** In the order of DOCUMENT_STATES: a first decision, a revision or nothing. */
+	const table = [
+		["REGISTERED", ["no", "no", "no", "no"]],
+		["IN_PROGRESS", ["no", "no", "no", "no"]],
+		["PENDING_REVIEW", ["decide", "revise", "revise", "no"]],
+		["NEEDS_CHANGES", ["no", "revise", "revise", "no"]],
+		["APPROVED", ["no", "no", "no", "no"]],
+		["REJECTED", ["no", "no", "no", "no"]],
+		["SUSPENDED", ["no", "no", "no", "no"]],
+	] as const;
+
+	it.each(
+		table.flatMap(([status, offers]) =>
+			DOCUMENT_STATES.map(
+				(documentStatus, index) =>
+					[status, documentStatus, offers[index]] as const,
+			),
+		),
+	)("%s Driver, %s Document: %s", (status, documentStatus, offer) => {
+		const [entry] = driverReviewRules(
+			aDriver({
+				status,
+				documents: [aDocument({ status: documentStatus })],
+			}),
+			documentReviewer,
+		).documents;
+		expect({
+			canReview: entry.canReview,
+			isRevision: entry.isRevision,
+		}).toEqual({
+			canReview: offer !== "no",
+			isRevision: offer === "revise",
+		});
+	});
+
+	it("offers no revision without documents:review", () => {
+		const rules = driverReviewRules(
+			aDriver({ documents: [aDocument({ status: "APPROVED" })] }),
+			reviewer,
+		);
+		expect(rules.documents[0].canReview).toBe(false);
+		expect(rules.review.isOffered).toBe(false);
+	});
+});
+
+describe("driverReviewRules: revisions", () => {
+	const wasApproved = aDocument({
+		key: "NATIONAL_ID_FRONT",
+		status: "APPROVED",
+	});
+	const wasRejected = aDocument({
+		key: "NATIONAL_ID_BACK",
+		status: "REJECTED",
+		rejection: { reasons: [blurry, expired], note: "Retake it" },
+	});
+	const reworded = (
+		reasons: (typeof blurry)[],
+		note: string,
+	): DraftedDecision => ({
+		decision: "REJECTED",
+		reasons,
+		note,
+		submittedAt: "2026-11-01T10:00:00.000Z",
+		latestReviewId: null,
+	});
+
+	it.each<[string, DriverDocument, DraftedDecision, boolean]>([
+		["an approved Document approved again", wasApproved, approved, false],
+		["an approved Document rejected", wasApproved, rejected, true],
+		["a rejected Document approved", wasRejected, approved, true],
+		[
+			"the same reasons and note, in another order",
+			wasRejected,
+			reworded([expired, blurry], " Retake it "),
+			false,
+		],
+		["a reason fewer", wasRejected, reworded([blurry], "Retake it"), true],
+		[
+			"another note",
+			wasRejected,
+			reworded([blurry, expired], "In daylight"),
+			true,
+		],
+		["the note removed", wasRejected, reworded([blurry, expired], ""), true],
+	])("compares %s with what was submitted", (_label, document, drafted, isChanged) => {
+		const rules = driverReviewRules(
+			aDriver({ status: "NEEDS_CHANGES", documents: [document] }),
+			documentReviewer,
+			{ [document.key]: drafted },
+		);
+		expect(rules.documents[0].drafted).toEqual(isChanged ? drafted : null);
+		expect(rules.review).toMatchObject({
+			changed: isChanged ? 1 : 0,
+			canSubmit: isChanged,
+			isUnsent: isChanged,
+		});
+	});
+
+	it("selects the current decision until a change is drafted", () => {
+		const driver = aDriver({ documents: [wasApproved, wasRejected, front] });
+		const before = driverReviewRules(driver, documentReviewer);
+		expect(before.documents.map((entry) => entry.selected)).toEqual([
+			"APPROVED",
+			"REJECTED",
+			null,
+		]);
+		const after = driverReviewRules(driver, documentReviewer, {
+			NATIONAL_ID_BACK: approved,
+		});
+		expect(after.documents[1].selected).toBe("APPROVED");
+	});
+
+	const pending = aDocument({ key: "DRIVING_LICENSE" });
+
+	it.each<[string, "PENDING_REVIEW" | "NEEDS_CHANGES", ReviewDraft, boolean]>([
+		["PENDING_REVIEW, nothing drafted", "PENDING_REVIEW", {}, false],
+		[
+			"PENDING_REVIEW, a change but a pending Document undecided",
+			"PENDING_REVIEW",
+			{ NATIONAL_ID_BACK: approved },
+			false,
+		],
+		[
+			"PENDING_REVIEW, the pending Document decided and no change",
+			"PENDING_REVIEW",
+			{ DRIVING_LICENSE: approved },
+			true,
+		],
+		[
+			"PENDING_REVIEW, a change and the pending Document decided",
+			"PENDING_REVIEW",
+			{ NATIONAL_ID_BACK: approved, DRIVING_LICENSE: approved },
+			true,
+		],
+		["NEEDS_CHANGES, nothing drafted", "NEEDS_CHANGES", {}, false],
+		[
+			"NEEDS_CHANGES, a change while a Document is pending",
+			"NEEDS_CHANGES",
+			{ NATIONAL_ID_BACK: approved },
+			true,
+		],
+		[
+			"NEEDS_CHANGES, only the pending Document drafted",
+			"NEEDS_CHANGES",
+			{ DRIVING_LICENSE: approved },
+			false,
+		],
+	])("decides whether to enable Submit for %s", (_label, status, draft, canSubmit) => {
+		const rules = driverReviewRules(
+			aDriver({ status, documents: [wasApproved, wasRejected, pending] }),
+			documentReviewer,
+			draft,
+		);
+		expect(rules.review.canSubmit).toBe(canSubmit);
+	});
+
+	it("sends only the changed Documents", () => {
+		const rules = driverReviewRules(
+			aDriver({
+				status: "NEEDS_CHANGES",
+				documents: [wasApproved, wasRejected, pending],
+			}),
+			documentReviewer,
+			{
+				NATIONAL_ID_FRONT: approved,
+				NATIONAL_ID_BACK: reworded([blurry], "Retake it"),
+				DRIVING_LICENSE: approved,
+			},
+		);
+		expect(rules.review.decisions).toEqual([
+			{
+				documentTypeKey: "NATIONAL_ID_BACK",
+				decision: "REJECTED",
+				reasonKeys: ["image-blurry"],
+				note: "Retake it",
+			},
+		]);
+	});
+
+	it("drops a revision of a submission since replaced", () => {
+		const rules = driverReviewRules(
+			aDriver({
+				documents: [
+					aDocument({
+						status: "APPROVED",
+						submittedAt: "2026-11-05T10:00:00.000Z",
+					}),
+				],
+			}),
+			documentReviewer,
+			{ NATIONAL_ID_FRONT: rejected },
+		);
+		expect(rules.documents[0].drafted).toBeNull();
+		expect(rules.review.isUnsent).toBe(false);
+	});
+});
+
+describe("changeSince", () => {
+	const seen = aDriver({
+		latestReviewId: "review-1",
+		documents: [front, back],
+	});
+
+	it.each<[string, DriverDetail, "review" | "documents" | null]>([
+		["nothing moved", seen, null],
+		[
+			"only the signed link renewed",
+			{
+				...seen,
+				documents: [{ ...front, url: "https://files.example/new" }, back],
+			},
+			null,
+		],
+		["a later Review", { ...seen, latestReviewId: "review-2" }, "review"],
+		[
+			"a status changed",
+			{ ...seen, documents: [front, { ...back, status: "REJECTED" }] },
+			"documents",
+		],
+		[
+			"a Document resubmitted",
+			{
+				...seen,
+				documents: [
+					{ ...front, submittedAt: "2026-11-05T10:00:00.000Z" },
+					back,
+				],
+			},
+			"documents",
+		],
+		["a Document gone", { ...seen, documents: [front] }, "documents"],
+		[
+			"a Document added",
+			{
+				...seen,
+				documents: [front, back, aDocument({ key: "BANK_INFO" })],
+			},
+			"documents",
+		],
+	])("sees %s", (_label, latest, change) => {
+		expect(changeSince(seen, latest)).toBe(change);
 	});
 });
 

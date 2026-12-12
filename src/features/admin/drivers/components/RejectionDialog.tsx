@@ -27,8 +27,8 @@ import {
 type RejectionDialogProps = {
 	readonly documentKey: string;
 	readonly documentName: string;
-	/** The rejection already drafted for this Document, to edit. */
-	readonly drafted: DraftedRejection | null;
+	/** The rejection to edit: the drafted one, or the one already submitted. */
+	readonly initial: Pick<DraftedRejection, "reasons" | "note"> | null;
 	readonly onClose: () => void;
 	readonly onSave: (rejection: DraftedRejection) => void;
 };
@@ -40,7 +40,7 @@ type RejectionDialogProps = {
 export function RejectionDialog({
 	documentKey,
 	documentName,
-	drafted,
+	initial,
 	onClose,
 	onSave,
 }: RejectionDialogProps) {
@@ -52,9 +52,9 @@ export function RejectionDialog({
 		null,
 	);
 	const [selected, setSelected] = useState<ReadonlySet<string>>(
-		() => new Set(drafted?.reasons.map((reason) => reason.key)),
+		() => new Set(initial?.reasons.map((reason) => reason.key)),
 	);
-	const [note, setNote] = useState(drafted?.note ?? "");
+	const [note, setNote] = useState(initial?.note ?? "");
 	const { request, error } = useRequest<
 		string,
 		BackendResponse<RejectionReason[]>

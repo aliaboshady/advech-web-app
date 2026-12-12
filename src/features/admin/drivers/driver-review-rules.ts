@@ -8,6 +8,7 @@ import {
 } from "./driver-detail";
 import { DriverStatus } from "./driver-summary";
 import {
+	changesDecision,
 	DraftedDecision,
 	ReviewDecision,
 	ReviewDraft,
@@ -59,16 +60,24 @@ export type OfferedDocument = {
 	readonly content: DocumentContent;
 	/** Whether this Admin may decide the Document in the Review being drafted. */
 	readonly canReview: boolean;
-	/** The unsent decision, if it still applies to what is submitted now. */
+	/** The Document is already decided, so a decision here revises it. */
+	readonly isRevision: boolean;
+	/** The unsent decision, if it still applies and changes something. */
 	readonly drafted: DraftedDecision | null;
+	/** The choice to show as picked: the drafted one, else the one a revision starts from. */
+	readonly selected: ReviewDecision["decision"] | null;
 };
 
-/** The Review being drafted: every pending Document, decided and sent at once. */
+/** The Review being drafted: pending Documents decided and earlier decisions revised. */
 export type OfferedReview = {
 	readonly isOffered: boolean;
+	/** Pending Documents this Review must decide. */
 	readonly pending: number;
+	/** How many of those have a decision. */
 	readonly decided: number;
-	/** Every pending Document has a decision. */
+	/** Decided Documents whose decision the draft changes. */
+	readonly changed: number;
+	/** There is something to send and no pending Document is left out. */
 	readonly canSubmit: boolean;
 	/** Leaving the page would lose decisions. */
 	readonly isUnsent: boolean;
@@ -184,11 +193,14 @@ function offeredReview(documents: readonly OfferedDocument[]): OfferedReview {
 	const decisions = reviewable.flatMap((entry) =>
 		entry.drafted ? [reviewDecision(entry.document.key, entry.drafted)] : [],
 	);
+	const pending = reviewable.filter((entry) => !entry.isRevision);
+	const decided = pending.filter((entry) => entry.drafted).length;
 	return {
 		isOffered: reviewable.length > 0,
-		pending: reviewable.length,
-		decided: decisions.length,
-		canSubmit: reviewable.length > 0 && decisions.length === reviewable.length,
+		pending: pending.length,
+		decided,
+		changed: decisions.length - decided,
+		canSubmit: decisions.length > 0 && decided === pending.length,
 		isUnsent: decisions.length > 0,
 		decisions,
 	};
@@ -241,6 +253,37 @@ function consentNotice(driver: DriverDetail): ConsentNotice {
 		: "consentOutdated";
 }
 
+/** What moved on the server since the Admin's copy was loaded. */
+export type DriverChange = "review" | "documents" | null;
+
+/**
+ * Compares the Driver an Admin decided from with a fresh one.
+ * `review`: another Review was submitted. `documents`: a Document's status
+ * changed, which a resubmission does without a new Review.
+ */
+export function changeSince(
+	seen: DriverDetail,
+	latest: DriverDetail,
+): DriverChange {
+	if (seen.latestReviewId !== latest.latestReviewId) {
+		return "review";
+	}
+	const seenByKey = new Map(
+		seen.documents.map((document) => [document.key, document]),
+	);
+	const isSame =
+		latest.documents.length === seen.documents.length &&
+		latest.documents.every((document) => {
+			const before = seenByKey.get(document.key);
+			return (
+				before !== undefined &&
+				before.status === document.status &&
+				before.submittedAt === document.submittedAt
+			);
+		});
+	return isSame ? null : "documents";
+}
+
 /**
  * What the Driver page offers for this Driver and this Admin.
  * Permissions go through the Effective-permissions check, never Role names.
@@ -250,22 +293,36 @@ export function driverReviewRules(
 	access: AdminAccess | null,
 	draft: ReviewDraft = {},
 ): DriverReviewRules {
-	// In NEEDS_CHANGES the backend takes no decision on a pending Document.
-	const mayReviewDocuments =
-		mayAdmin(access, "documents:review") && driver.status === "PENDING_REVIEW";
+	const mayReviewDocuments = mayAdmin(access, "documents:review");
+	// In NEEDS_CHANGES the backend takes no first decision, only revisions.
+	const takesDecisions = driver.status === "PENDING_REVIEW";
+	const takesRevisions = takesDecisions || driver.status === "NEEDS_CHANGES";
 	const documents = driver.documents.map((document): OfferedDocument => {
-		const canReview = mayReviewDocuments && document.status === "PENDING";
-		const drafted = draft[document.key];
+		const isRevision =
+			mayReviewDocuments &&
+			takesRevisions &&
+			(document.status === "APPROVED" || document.status === "REJECTED");
+		const canReview =
+			isRevision ||
+			(mayReviewDocuments && takesDecisions && document.status === "PENDING");
+		const held = draft[document.key];
+		const drafted =
+			canReview &&
+			held?.submittedAt === document.submittedAt &&
+			(!isRevision || changesDecision(document, held))
+				? held
+				: null;
 		return {
 			document,
 			displayName: documentDisplayName(document),
 			status: document.status ?? DOCUMENT_NOT_SUBMITTED,
 			content: documentContent(document),
 			canReview,
-			drafted:
-				canReview && drafted?.submittedAt === document.submittedAt
-					? drafted
-					: null,
+			isRevision,
+			drafted,
+			selected:
+				drafted?.decision ??
+				(isRevision ? (document.status as ReviewDecision["decision"]) : null),
 		};
 	});
 	return {

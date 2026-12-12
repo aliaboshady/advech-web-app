@@ -1,4 +1,4 @@
-import { PencilIcon } from "lucide-react";
+import { PencilIcon, Undo2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ToggleChip } from "@/components/inputs/ToggleChip";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FormPanel } from "@/features/campaigns/components/Forms/FormPanel";
 import { Fact, FactGrid } from "../../components/Fact";
 import { documentName } from "../document-name";
-import { DocumentRejection } from "../driver-detail";
+import { DocumentRejection, DriverDetail } from "../driver-detail";
 import { displayTime } from "../driver-display";
 import { OfferedDocument, OfferedReview } from "../driver-review-rules";
 import { rejectionReasonLabel } from "../rejection-reason-label";
@@ -17,7 +17,7 @@ import { DriverWarning } from "./DriverWarning";
 import { RejectionDialog } from "./RejectionDialog";
 
 type DriverDocumentListProps = {
-	readonly latestReviewId: string | null;
+	readonly driver: DriverDetail;
 	readonly documents: readonly OfferedDocument[];
 	readonly offeredReview: OfferedReview;
 	readonly changesRequested: boolean;
@@ -27,9 +27,9 @@ type DriverDocumentListProps = {
 	readonly isApproveAvailable: boolean;
 };
 
-/** Every Document on the checklist, submitted or not, and the Review of the pending ones. */
+/** Every Document on the checklist, submitted or not, and the Review being drafted. */
 export function DriverDocumentList({
-	latestReviewId,
+	driver,
 	documents,
 	offeredReview,
 	changesRequested,
@@ -67,7 +67,7 @@ export function DriverDocumentList({
 				</ul>
 			)}
 			<DriverReviewSubmit
-				latestReviewId={latestReviewId}
+				driver={driver}
 				offered={offeredReview}
 				review={review}
 				isOtherDecisionPending={isOtherDecisionPending}
@@ -78,11 +78,7 @@ export function DriverDocumentList({
 					key={documentBeingRejected.document.key}
 					documentKey={documentBeingRejected.document.key}
 					documentName={documentName(documentBeingRejected.displayName, t)}
-					drafted={
-						documentBeingRejected.drafted?.decision === "REJECTED"
-							? documentBeingRejected.drafted
-							: null
-					}
+					initial={rejectionToEdit(documentBeingRejected)}
 					onClose={review.cancelReject}
 					onSave={(rejection) => {
 						review.reject(documentBeingRejected.document, rejection);
@@ -91,6 +87,18 @@ export function DriverDocumentList({
 			) : null}
 		</FormPanel>
 	);
+}
+
+/** The drafted rejection, else the one a revision would reword. */
+function rejectionToEdit({ drafted, document, isRevision }: OfferedDocument) {
+	if (drafted?.decision === "REJECTED") {
+		return drafted;
+	}
+	if (!isRevision || !document.rejection) {
+		return null;
+	}
+	const { reasons, note } = document.rejection;
+	return { reasons, note: note ?? "" };
 }
 
 function DriverDocumentItem({
@@ -198,7 +206,10 @@ function ReasonsAndNote({
 	);
 }
 
-/** Approve or Reject, changeable until the Review is submitted. */
+/**
+ * Approve or Reject, changeable until the Review is submitted.
+ * On a decided Document the current decision starts out picked.
+ */
 function DocumentChoices({
 	entry,
 	documentName: name,
@@ -222,7 +233,7 @@ function DocumentChoices({
 			<div className="flex flex-wrap gap-2">
 				<ToggleChip
 					className="rounded-md"
-					selected={drafted?.decision === "APPROVED"}
+					selected={entry.selected === "APPROVED"}
 					disabled={isLocked}
 					aria-describedby={headingId}
 					onClick={() => {
@@ -233,7 +244,7 @@ function DocumentChoices({
 				</ToggleChip>
 				<ToggleChip
 					className="rounded-md"
-					selected={drafted?.decision === "REJECTED"}
+					selected={entry.selected === "REJECTED"}
 					disabled={isLocked}
 					aria-describedby={headingId}
 					onClick={() => {
@@ -254,10 +265,13 @@ function DocumentChoices({
 						{t("admin.drivers.detail.draftedRejection")}
 					</span>
 					<ReasonsAndNote rejection={drafted} />
+				</div>
+			) : null}
+			<div className="flex flex-wrap gap-2 empty:hidden">
+				{entry.selected === "REJECTED" ? (
 					<Button
 						type="button"
 						variant="ghost"
-						className="w-fit"
 						disabled={isLocked}
 						aria-describedby={headingId}
 						onClick={() => {
@@ -267,8 +281,22 @@ function DocumentChoices({
 						<PencilIcon aria-hidden="true" />
 						{t("admin.drivers.detail.editRejection")}
 					</Button>
-				</div>
-			) : null}
+				) : null}
+				{entry.isRevision && drafted ? (
+					<Button
+						type="button"
+						variant="ghost"
+						disabled={isLocked}
+						aria-describedby={headingId}
+						onClick={() => {
+							review.discard(document.key);
+						}}
+					>
+						<Undo2Icon aria-hidden="true" className="rtl:-scale-x-100" />
+						{t("admin.drivers.detail.undoChange")}
+					</Button>
+				) : null}
+			</div>
 		</div>
 	);
 }
