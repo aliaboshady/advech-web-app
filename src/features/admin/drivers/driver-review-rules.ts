@@ -296,16 +296,16 @@ export function driverReviewRules(
 	draft: ReviewDraft = {},
 ): DriverReviewRules {
 	const mayReviewDocuments = mayAdmin(access, "documents:review");
-	const takesDecisions =
+	const isReviewOpen =
 		driver.status === "PENDING_REVIEW" || driver.status === "NEEDS_CHANGES";
 	const documents = driver.documents.map((document): OfferedDocument => {
 		const isRevision =
 			mayReviewDocuments &&
-			takesDecisions &&
+			isReviewOpen &&
 			(document.status === "APPROVED" || document.status === "REJECTED");
 		const canReview =
 			isRevision ||
-			(mayReviewDocuments && takesDecisions && document.status === "PENDING");
+			(mayReviewDocuments && isReviewOpen && document.status === "PENDING");
 		const held = draft[document.key];
 		const drafted =
 			canReview &&
