@@ -14,6 +14,10 @@ import "react-toastify/dist/ReactToastify.css";
 import "../styles.css";
 import { NotFoundPage } from "@/components/NotFoundPage";
 import { useTopLoader } from "@/components/TopLoader";
+import {
+	primeOnboarding,
+	rememberAdvertiser,
+} from "@/features/onboarding/prime-onboarding";
 import { me } from "@/features/users/api/me";
 import { loadCachedMe } from "@/features/users/load-cached-me";
 import { registerSessionRefresh } from "@/features/users/refresh-session";
@@ -49,7 +53,11 @@ export const Route = createRootRoute({
 		}
 
 		const accessToken = getAccessToken();
+		primeOnboarding(accessToken);
 		const user = await loadCachedMe(accessToken, fetchSessionUser);
+		if (user?.actorType === "ADVERTISER") {
+			rememberAdvertiser(accessToken);
+		}
 		return {
 			me: user,
 			bypassAuth: false,

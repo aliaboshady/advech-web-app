@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AdminHomePage } from "@/features/admin/pages/AdminHomePage";
 import { loadAdminHome } from "@/features/admin-home/load-admin-home";
 import { parseRange, type RangePreset } from "@/features/dashboard/date-range";
+import { sessionKey } from "@/features/users/session-key";
 
 type HomeSearch = { range?: RangePreset };
 
@@ -10,7 +11,8 @@ export const Route = createFileRoute("/_private/admin/")({
 		const range = parseRange(search.range);
 		return search.range === range ? { range } : {};
 	},
-	beforeLoad: async ({ context }) => ({
+	loaderDeps: () => ({ session: sessionKey() }),
+	loader: async ({ context }) => ({
 		home: await loadAdminHome(context.me?.access ?? null),
 	}),
 	component: AdminHomeRoute,
@@ -18,7 +20,8 @@ export const Route = createFileRoute("/_private/admin/")({
 
 function AdminHomeRoute() {
 	const { range } = Route.useSearch();
-	const { home, me } = Route.useRouteContext();
+	const { me } = Route.useRouteContext();
+	const { home } = Route.useLoaderData();
 	return (
 		<AdminHomePage
 			access={me?.access ?? null}

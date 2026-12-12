@@ -57,6 +57,24 @@ describe("loadCachedOnboarding", () => {
 		expect(calls.count).toBe(2);
 	});
 
+	it("shares one request between callers asking at the same time", async () => {
+		const { calls, fetchOnboarding } = counting(state("IN_PROGRESS"));
+		await Promise.all([
+			loadCachedOnboarding("token-a", fetchOnboarding),
+			loadCachedOnboarding("token-a", fetchOnboarding),
+		]);
+		expect(calls.count).toBe(1);
+	});
+
+	it("keeps a save that lands while a load is in flight", async () => {
+		const { fetchOnboarding } = counting(state("IN_PROGRESS"));
+		const loading = loadCachedOnboarding("token-a", fetchOnboarding);
+		storeOnboarding("token-a", state("PENDING_REVIEW"));
+		await loading;
+		const next = await loadCachedOnboarding("token-a", fetchOnboarding);
+		expect(next?.status).toBe("PENDING_REVIEW");
+	});
+
 	it("does not cache a failed load", async () => {
 		const { calls, fetchOnboarding } = counting(null);
 		expect(await loadCachedOnboarding("token-a", fetchOnboarding)).toBeNull();
