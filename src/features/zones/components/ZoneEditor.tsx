@@ -4,6 +4,7 @@ import { MapPin, TrashIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import { LeaveUnsavedGuard } from "@/components/Dialogs/LeaveUnsavedGuard";
 import FormikTextInput from "@/components/FormikInputs/FormikTextInput";
 import { PageLayout } from "@/components/PageLayout";
 import { StickyActionBar } from "@/components/StickyActionBar";
@@ -22,7 +23,6 @@ import {
 } from "../zone-edit";
 import { zoneNameSchema } from "../zone-name-schema";
 import { DeleteZoneDialog } from "./DeleteZoneDialog";
-import { LeaveUnsavedGuard } from "./LeaveUnsavedGuard";
 import { PointZoneEditMap } from "./PointZoneEditMap";
 import { RadiusMetersInput } from "./RadiusMetersInput";
 import { ZoneShapeMap } from "./ZoneShapeMap";
@@ -197,6 +197,9 @@ export function ZoneEditor({ zone }: Props) {
 			/>
 
 			<LeaveUnsavedGuard
+				title={t("zones.edit.leave.title")}
+				description={t("zones.edit.leave.description")}
+				confirmLabel={t("zones.edit.leave.confirm")}
 				shouldBlock={() => hasChanges && !deletedRef.current}
 			/>
 		</PageLayout>

@@ -582,7 +582,13 @@
 		"VERIFICATION_HANDLE_EXPIRED": "انتهت صلاحية التسجيل. يرجى التسجيل من جديد",
 		"TOO_MANY_REQUESTS": "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى",
 		"ADVERTISER_INVALID_CREDENTIALS": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
-		"ADVERTISER_EMAIL_NOT_VERIFIED": "تحقق من بريدك الإلكتروني للمتابعة"
+		"ADVERTISER_EMAIL_NOT_VERIFIED": "تحقق من بريدك الإلكتروني للمتابعة",
+		"REVIEW_STALE": "أرسل شخص آخر مراجعة لهذا السائق بعد أن فتحت صفحته. أعد التحميل ثم اتخذ قراراتك من جديد",
+		"REVIEW_INCOMPLETE": "كل مستند قيد الانتظار يحتاج إلى قرار. راجع المستندات ثم أرسل مرة أخرى",
+		"DOCUMENT_NOT_REVISABLE": "تغيّر أحد المستندات، فلم يعد القرار بشأنه ممكنًا. راجع المستندات ثم أرسل مرة أخرى",
+		"REJECTION_REASON_REQUIRED": "كل رفض يحتاج إلى سبب واحد على الأقل",
+		"REJECTION_REASON_NOT_APPLICABLE": "أحد الأسباب المختارة لم يعد صالحًا لمستنده. عدّل الرفض واختر من جديد",
+		"DUPLICATE_DECISION": "تم اتخاذ قرارين للمستند نفسه في هذه المراجعة"
 	},
 	"admin": {
 		"login": {
@@ -859,14 +865,12 @@
 				"openFile": "فتح الملف",
 				"opensInNewTab": "{{name}}، يُفتح في علامة تبويب جديدة",
 				"noData": "لم تُرسَل أي بيانات.",
-				"changesRequested": "طُلب من هذا السائق إجراء تعديلات. لا يزال بإمكانك مراجعة باقي المستندات.",
+				"changesRequested": "طُلبت من هذا السائق تعديلات. تُراجَع المستندات المعاد إرسالها عندما يعود السائق إلى انتظار المراجعة.",
 				"approveDocument": "قبول",
 				"rejectDocument": "رفض",
 				"acting": "جارٍ الإرسال...",
 				"rejectDocumentTitle": "رفض {{name}}",
-				"rejectDocumentDescription": "سيقرأ السائق هذا السبب. وضّح المشكلة وما الذي يجب أن يرسله بدلاً منه.",
-				"reason": "السبب",
-				"reasonCount": "{{count}} من {{max}} حرفاً",
+				"rejectDocumentDescription": "يقرأ السائق الأسباب والملاحظة بعد إرسال المراجعة.",
 				"actions": "الإجراءات",
 				"actionsDescription": "تظهر فقط الإجراءات التي تسمح بها حالة هذا السائق.",
 				"approve": "قبول",
@@ -883,7 +887,26 @@
 					"PERSONAL": "شخصي",
 					"RIDE_HAILING": "نقل ركاب عبر التطبيقات"
 				},
-				"documentActions": "إجراءات مراجعة المستند: {{name}}"
+				"documentActions": "إجراءات مراجعة المستند: {{name}}",
+				"reasons": "الأسباب",
+				"reasonsLoading": "جارٍ تحميل الأسباب...",
+				"reasonsLoadError": "تعذّر تحميل الأسباب.",
+				"reasonsEmpty": "لا توجد أسباب لهذا النوع من المستندات.",
+				"reasonRequired": "اختر سببًا واحدًا على الأقل.",
+				"note": "ملاحظة (اختيارية)",
+				"noteCount": "{{count}} من {{max}} حرف",
+				"saveRejection": "حفظ الرفض",
+				"editRejection": "تعديل الأسباب",
+				"draftedApproval": "قبول لم يُرسل بعد",
+				"draftedRejection": "رفض لم يُرسل بعد",
+				"review": "المراجعة",
+				"reviewDescription": "اتخذ قرارًا بشأن كل مستند قيد الانتظار، ثم أرسلها كلها دفعة واحدة. لا يرى السائق شيئًا قبل ذلك.",
+				"reviewProgress": "تم البت في {{decided}} من {{pending}} من المستندات قيد الانتظار",
+				"submitReview": "إرسال المراجعة",
+				"reload": "إعادة التحميل",
+				"leaveTitle": "المغادرة دون إرسال المراجعة؟",
+				"leaveDescription": "لم تُرسل قراراتك وستفقدها.",
+				"leaveConfirm": "مغادرة"
 			},
 			"documents": {
 				"statuses": {

@@ -1,16 +1,22 @@
 import { useBlocker } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
 import ConfirmationDialog from "@/components/Dialogs/ConfirmationDialog";
 import { getAccessToken } from "@/lib/tokenUtils";
 
 type Props = {
 	/** Asked on every attempt to leave, including closing the tab. */
 	shouldBlock: () => boolean;
+	title: string;
+	description: string;
+	confirmLabel: string;
 };
 
 /** Asks for confirmation before leaving the page with unsaved changes. */
-export function LeaveUnsavedGuard({ shouldBlock }: Props) {
-	const { t } = useTranslation();
+export function LeaveUnsavedGuard({
+	shouldBlock,
+	title,
+	description,
+	confirmLabel,
+}: Props) {
 	// Signed out, nothing can be saved, and the redirect to login must go through.
 	const guard = () => getAccessToken() !== null && shouldBlock();
 	const blocker = useBlocker({
@@ -33,9 +39,9 @@ export function LeaveUnsavedGuard({ shouldBlock }: Props) {
 			}}
 			onAction={() => blocker.proceed()}
 			closeOnAction={false}
-			title={t("zones.edit.leave.title")}
-			description={t("zones.edit.leave.description")}
-			confirmLabel={t("zones.edit.leave.confirm")}
+			title={title}
+			description={description}
+			confirmLabel={confirmLabel}
 			destructive
 		/>
 	);

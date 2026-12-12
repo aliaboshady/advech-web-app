@@ -7,6 +7,12 @@ import {
 	DriverDocument,
 } from "./driver-detail";
 import { DriverStatus } from "./driver-summary";
+import {
+	DraftedDecision,
+	ReviewDecision,
+	ReviewDraft,
+	reviewDecision,
+} from "./review-draft";
 
 export const KNOWN_DOCUMENT_KEYS = [
 	"NATIONAL_ID_FRONT",
@@ -51,8 +57,22 @@ export type OfferedDocument = {
 	readonly displayName: DocumentDisplayName;
 	readonly status: DocumentDisplayStatus;
 	readonly content: DocumentContent;
-	/** Whether this Admin may approve or reject the Document now. */
+	/** Whether this Admin may decide the Document in the Review being drafted. */
 	readonly canReview: boolean;
+	/** The unsent decision, if it still applies to what is submitted now. */
+	readonly drafted: DraftedDecision | null;
+};
+
+/** The Review being drafted: every pending Document, decided and sent at once. */
+export type OfferedReview = {
+	readonly isOffered: boolean;
+	readonly pending: number;
+	readonly decided: number;
+	/** Every pending Document has a decision. */
+	readonly canSubmit: boolean;
+	/** Leaving the page would lose decisions. */
+	readonly isUnsent: boolean;
+	readonly decisions: readonly ReviewDecision[];
 };
 
 /** Why the Consent card warns, or null when Consent is current. */
@@ -75,7 +95,8 @@ export type DriverReviewRules = {
 	readonly actions: readonly OfferedDriverAction[];
 	readonly documents: readonly OfferedDocument[];
 	readonly consentNotice: ConsentNotice;
-	/** The Driver was asked for changes; the other Documents can still be reviewed. */
+	readonly review: OfferedReview;
+	/** The Driver was asked for changes; pending Documents wait until they are back. */
 	readonly changesRequested: boolean;
 	/** An optional Document is still pending; it cannot be reviewed once the Driver is approved. */
 	readonly optionalDocumentPending: boolean;
@@ -158,11 +179,20 @@ function fieldText(value: unknown): string | null {
 	return text.trim().length > 0 ? text : null;
 }
 
-/** Driver statuses in which the backend accepts a Document decision. */
-const DOCUMENT_REVIEW_STATUSES: ReadonlySet<DriverStatus> = new Set([
-	"PENDING_REVIEW",
-	"NEEDS_CHANGES",
-]);
+function offeredReview(documents: readonly OfferedDocument[]): OfferedReview {
+	const reviewable = documents.filter((entry) => entry.canReview);
+	const decisions = reviewable.flatMap((entry) =>
+		entry.drafted ? [reviewDecision(entry.document.key, entry.drafted)] : [],
+	);
+	return {
+		isOffered: reviewable.length > 0,
+		pending: reviewable.length,
+		decided: decisions.length,
+		canSubmit: reviewable.length > 0 && decisions.length === reviewable.length,
+		isUnsent: decisions.length > 0,
+		decisions,
+	};
+}
 
 /**
  * Documents that stop the backend approving the Driver:
@@ -218,24 +248,32 @@ function consentNotice(driver: DriverDetail): ConsentNotice {
 export function driverReviewRules(
 	driver: DriverDetail,
 	access: AdminAccess | null,
+	draft: ReviewDraft = {},
 ): DriverReviewRules {
+	// In NEEDS_CHANGES the backend takes no decision on a pending Document.
 	const mayReviewDocuments =
-		mayAdmin(access, "documents:review") &&
-		DOCUMENT_REVIEW_STATUSES.has(driver.status);
-	const documents = driver.documents.map(
-		(document): OfferedDocument => ({
+		mayAdmin(access, "documents:review") && driver.status === "PENDING_REVIEW";
+	const documents = driver.documents.map((document): OfferedDocument => {
+		const canReview = mayReviewDocuments && document.status === "PENDING";
+		const drafted = draft[document.key];
+		return {
 			document,
 			displayName: documentDisplayName(document),
 			status: document.status ?? DOCUMENT_NOT_SUBMITTED,
 			content: documentContent(document),
-			canReview: mayReviewDocuments && document.status === "PENDING",
-		}),
-	);
+			canReview,
+			drafted:
+				canReview && drafted?.submittedAt === document.submittedAt
+					? drafted
+					: null,
+		};
+	});
 	return {
 		actions: mayAdmin(access, "drivers:approve")
 			? driverActions(driver.status, documents)
 			: [],
 		documents,
+		review: offeredReview(documents),
 		consentNotice: consentNotice(driver),
 		changesRequested: driver.status === "NEEDS_CHANGES",
 		optionalDocumentPending:
