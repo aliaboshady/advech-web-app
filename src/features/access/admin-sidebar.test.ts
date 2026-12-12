@@ -127,6 +127,7 @@ describe("visibleAdminSidebarEntries", () => {
 			"interests",
 			"venue-types",
 			"schedule-presets",
+			"rejection-reasons",
 			"roles",
 			"invites",
 		]);
@@ -242,5 +243,26 @@ describe("visibleAdminSidebarEntries", () => {
 		};
 		expect(adminMayOpenPath(withInvite, "/admin/invites")).toBe(true);
 		expect(adminMayOpenPath(withoutInvite, "/admin/invites")).toBe(false);
+	});
+
+	it("shows the Rejection reason catalog only with rejection-reasons:manage", () => {
+		const manager = {
+			isSuperAdmin: false,
+			roles: [{ id: "role-reasons", name: "Reason manager" }],
+			permissions: ["rejection-reasons:manage"],
+		};
+		const reviewer = {
+			isSuperAdmin: false,
+			roles: [{ id: "role-documents", name: "Documents" }],
+			permissions: ["documents:review", "drivers:read"],
+		};
+		expect(
+			visibleAdminSidebarEntries(manager).map((entry) => entry.id),
+		).toContain("rejection-reasons");
+		expect(adminMayOpenPath(manager, "/admin/rejection-reasons")).toBe(true);
+		expect(
+			visibleAdminSidebarEntries(reviewer).map((entry) => entry.id),
+		).not.toContain("rejection-reasons");
+		expect(adminMayOpenPath(reviewer, "/admin/rejection-reasons")).toBe(false);
 	});
 });

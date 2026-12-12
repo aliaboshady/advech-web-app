@@ -501,6 +501,13 @@
 		"lookupDescriptionMax": "يجب ألا يتجاوز الوصف 500 حرف.",
 		"lookupSortOrderInvalid": "يجب أن يكون ترتيب العرض عددًا صحيحًا من 0 إلى 100000.",
 		"lookupDayOutOfRange": "اختر يومًا من الإثنين إلى الأحد.",
+		"rejectionReasonKeyRequired": "أدخل مفتاحًا.",
+		"rejectionReasonKeyTooLong": "استخدم 64 حرفًا على الأكثر.",
+		"rejectionReasonKeyInvalid": "استخدم كلمات صغيرة مفصولة بشرطات مفردة.",
+		"rejectionReasonLabelArRequired": "أدخل التسمية العربية.",
+		"rejectionReasonLabelEnRequired": "أدخل التسمية الإنجليزية.",
+		"rejectionReasonLabelArMax": "يجب ألا تتجاوز التسمية 200 حرف.",
+		"rejectionReasonLabelEnMax": "يجب ألا تتجاوز التسمية 200 حرف.",
 		"CAMPAIGN_NOT_FOUND": "الحملة غير موجودة",
 		"CAMPAIGN_NOT_EDITABLE": "لا يمكن تعديل الحملة إلا وهي مسودة أو بعد إعادتها للتعديل",
 		"CAMPAIGN_NOT_DELETABLE": "لم تعد هذه الحملة مسودة، لذلك لا يمكن حذفها",
@@ -588,7 +595,10 @@
 		"DOCUMENT_NOT_REVISABLE": "تغيّر أحد المستندات، فلم يعد القرار بشأنه ممكنًا. راجع المستندات ثم أرسل مرة أخرى",
 		"REJECTION_REASON_REQUIRED": "كل رفض يحتاج إلى سبب واحد على الأقل",
 		"REJECTION_REASON_NOT_APPLICABLE": "أحد الأسباب المختارة لم يعد صالحًا لمستنده. عدّل الرفض واختر من جديد",
-		"DUPLICATE_DECISION": "تم اتخاذ قرارين للمستند نفسه في هذه المراجعة"
+		"DUPLICATE_DECISION": "تم اتخاذ قرارين للمستند نفسه في هذه المراجعة",
+		"REJECTION_REASON_KEY_TAKEN": "هذا المفتاح مستخدم بالفعل",
+		"REJECTION_REASON_NOT_FOUND": "لم يعد سبب الرفض هذا موجودًا",
+		"DOCUMENT_TYPE_NOT_FOUND": "أحد أنواع المستندات هذه ليس ضمن قائمة مستندات السائق"
 	},
 	"admin": {
 		"login": {
@@ -642,6 +652,7 @@
 			"interests": "الاهتمامات",
 			"venueTypes": "أنواع الأماكن",
 			"schedulePresets": "الإعدادات المسبقة",
+			"rejectionReasons": "أسباب الرفض",
 			"roles": "الأدوار",
 			"invites": "الدعوات"
 		},
@@ -704,6 +715,37 @@
 				"description": "نافذة مسماة لأوقات العرض. يختار المعلنون واحدة منها."
 			},
 			"emptyDescription": "أضف أول إدخال ليصبح متاحًا للمعلنين."
+		},
+		"rejectionReasons": {
+			"title": "أسباب الرفض",
+			"description": "الأسباب التي يختارها المسؤولون عند رفض مستند. يبقى السبب المتقاعد ظاهرًا على الرفض السابق.",
+			"add": "إضافة سبب",
+			"createTitle": "إضافة سبب رفض",
+			"editTitle": "تعديل سبب الرفض",
+			"key": "المفتاح",
+			"keyHint": "كلمات صغيرة مفصولة بشرطات، بحد أقصى 64 حرفًا. يبقى ثابتًا بعد إنشاء السبب.",
+			"keyLocked": "المفتاح ثابت ولا يمكن تغييره.",
+			"labelAr": "التسمية العربية",
+			"labelEn": "التسمية الإنجليزية",
+			"documentTypes": "أنواع المستندات",
+			"documentTypesHint": "اتركها كلها غير محددة ليُطبَّق هذا السبب على كل أنواع المستندات.",
+			"allDocumentTypes": "كل أنواع المستندات",
+			"save": "حفظ",
+			"saving": "جارٍ الحفظ...",
+			"create": "إنشاء",
+			"empty": "لا توجد أسباب رفض بعد.",
+			"emptyDescription": "أضف أول سبب ليكون لدى المسؤولين ما يختارون منه.",
+			"active": "نشط",
+			"retired": "متقاعد",
+			"retire": "تقاعد",
+			"restore": "استعادة",
+			"columns": {
+				"key": "المفتاح",
+				"label": "التسمية",
+				"documentTypes": "أنواع المستندات",
+				"status": "الحالة",
+				"actions": "إجراءات"
+			}
 		},
 		"invites": {
 			"title": "دعوة مسؤول",

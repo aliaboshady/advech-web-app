@@ -23,6 +23,7 @@ describe("resolveBypassMe", () => {
 				"roles:manage",
 				"admins:invite",
 				"lookups:manage",
+				"rejection-reasons:manage",
 			],
 		});
 	});

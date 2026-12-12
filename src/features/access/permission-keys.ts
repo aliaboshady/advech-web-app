@@ -9,6 +9,7 @@ export const PERMISSION_KEYS = [
 	"roles:manage",
 	"admins:invite",
 	"lookups:manage",
+	"rejection-reasons:manage",
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
