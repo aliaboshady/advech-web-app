@@ -598,7 +598,8 @@
 		"DUPLICATE_DECISION": "A Document was decided twice in this Review",
 		"REJECTION_REASON_KEY_TAKEN": "That key is already used",
 		"REJECTION_REASON_NOT_FOUND": "That Rejection reason no longer exists",
-		"DOCUMENT_TYPE_NOT_FOUND": "One or more of those document types is not on the Driver checklist"
+		"DOCUMENT_TYPE_NOT_FOUND": "One or more of those document types is not on the Driver checklist",
+		"ADMIN_NOT_FOUND": "Admin not found. They may have been removed, or the link is wrong."
 	},
 	"admin": {
 		"login": {
@@ -654,7 +655,8 @@
 			"schedulePresets": "Schedule presets",
 			"rejectionReasons": "Rejection reasons",
 			"roles": "Roles",
-			"invites": "Invites"
+			"invites": "Invites",
+			"admins": "Admins"
 		},
 		"lookups": {
 			"add": "Add entry",
@@ -1047,6 +1049,54 @@
 			"detailsTitle": "Details",
 			"detailsDescription": "Name the Role and say what it is for.",
 			"back": "Back to Roles"
+		},
+		"admins": {
+			"title": "Admins",
+			"description": "Everyone with back-office access, including invited and suspended Admins.",
+			"invite": "Invite an Admin",
+			"search": "Search by name or email",
+			"loadError": "The Admin list could not be loaded.",
+			"unnamed": "Unnamed Admin",
+			"superAdmin": "Super-admin",
+			"noRoles": "No Roles",
+			"filters": {
+				"search": "Search",
+				"state": "State"
+			},
+			"columns": {
+				"name": "Name",
+				"email": "Email",
+				"state": "State",
+				"roles": "Roles",
+				"createdAt": "Created"
+			},
+			"states": {
+				"ALL": "All",
+				"INVITED": "Invited",
+				"ACTIVE": "Active",
+				"SUSPENDED": "Suspended"
+			},
+			"empty": {
+				"title": "No Admins yet",
+				"description": "Admins appear here once they are invited."
+			},
+			"noMatch": {
+				"title": "No Admins match",
+				"description": "Try another search or another state."
+			},
+			"detail": {
+				"title": "Admin",
+				"profile": "Profile",
+				"createdAt": "Created",
+				"loading": "Loading the Admin...",
+				"loadError": "The Admin could not be loaded.",
+				"back": "Back to Admins",
+				"permissions": "Effective permissions",
+				"permissionsDescription": "Everything this Admin may do right now.",
+				"everyPermission": "A Super-admin holds every Permission.",
+				"noAccess": "This Admin has no access yet. Give them a Role to grant it.",
+				"noPermissions": "This Admin's Roles grant no Permissions."
+			}
 		}
 	},
 	"notFound": {

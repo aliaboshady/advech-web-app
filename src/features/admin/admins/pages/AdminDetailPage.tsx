@@ -1,0 +1,72 @@
+import { Link, useRouteContext } from "@tanstack/react-router";
+import { ArrowLeftIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { LoadErrorState } from "@/components/LoadErrorState";
+import { PageLayout } from "@/components/PageLayout";
+import { Button } from "@/components/ui/button";
+import { mayAdmin } from "@/features/access/may-admin";
+import { lastListSearch } from "@/lib/last-list-search";
+import { DetailSkeleton } from "../../components/DetailSkeleton";
+import { adminFullName } from "../admin-summary";
+import { AdminPermissionsPanel } from "../components/AdminPermissionsPanel";
+import { AdminProfilePanel } from "../components/AdminProfilePanel";
+import { describeRequestError } from "../describe-request-error";
+import { useAdminDetail } from "../use-admin-detail";
+import { usePermissionDescriptions } from "../use-permission-descriptions";
+
+/** One Admin: who they are and what they can do. `userId` is their User id. */
+export function AdminDetailPage({ userId }: { readonly userId: string }) {
+	const { t, i18n } = useTranslation();
+	const { me } = useRouteContext({ from: "__root__" });
+	const detail = useAdminDetail(userId);
+	const descriptions = usePermissionDescriptions(
+		mayAdmin(me?.access ?? null, "roles:manage"),
+	);
+	const { admin } = detail;
+	const loadError = describeRequestError(
+		detail.error,
+		i18n.language,
+		t("admin.admins.detail.loadError"),
+	);
+	const title =
+		(admin && (adminFullName(admin) ?? admin.email)) ??
+		t("admin.admins.detail.title");
+	const backSearch = lastListSearch("/admin/admins");
+	return (
+		<PageLayout
+			breadcrumbs={[
+				{
+					label: t("admin.admins.title"),
+					link: "/admin/admins",
+					search: backSearch,
+				},
+				{ label: title },
+			]}
+			title={title}
+			className="gap-section"
+		>
+			{admin === null && detail.isLoading ? (
+				<DetailSkeleton label={t("admin.admins.detail.loading")} panels={2} />
+			) : null}
+			{admin === null && !detail.isLoading && loadError ? (
+				<LoadErrorState
+					description={loadError}
+					action={
+						<Button asChild variant="secondary">
+							<Link to="/admin/admins" search={backSearch}>
+								<ArrowLeftIcon aria-hidden="true" className="rtl:rotate-180" />
+								{t("admin.admins.detail.back")}
+							</Link>
+						</Button>
+					}
+				/>
+			) : null}
+			{admin ? (
+				<>
+					<AdminProfilePanel admin={admin} />
+					<AdminPermissionsPanel admin={admin} descriptions={descriptions} />
+				</>
+			) : null}
+		</PageLayout>
+	);
+}

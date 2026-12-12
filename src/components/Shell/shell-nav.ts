@@ -15,6 +15,7 @@ import {
 	Sparkles,
 	Target,
 	UserPlus,
+	Users,
 } from "lucide-react";
 import type { AdminAccess } from "@/features/access/admin-access";
 import { adminRoleLabels } from "@/features/access/admin-role-labels";
@@ -132,6 +133,7 @@ const adminEntryGroup: Record<string, ShellGroupId> = {
 	"venue-types": "lookups",
 	"schedule-presets": "lookups",
 	"rejection-reasons": "lookups",
+	admins: "access",
 	roles: "access",
 	invites: "access",
 };
@@ -145,6 +147,7 @@ const adminEntryIcon: Record<string, LucideIcon> = {
 	"venue-types": Building2,
 	"schedule-presets": Clock,
 	"rejection-reasons": ListChecks,
+	admins: Users,
 	roles: Shield,
 	invites: UserPlus,
 };

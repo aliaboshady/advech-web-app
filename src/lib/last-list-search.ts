@@ -7,6 +7,7 @@ const lastSearches = new Map<string, object>();
 export type ListPath =
 	| "/campaigns"
 	| "/zones"
+	| "/admin/admins"
 	| "/admin/drivers"
 	| "/admin/advertisers";
 

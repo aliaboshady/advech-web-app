@@ -1,3 +1,4 @@
+import type { AdminState } from "@/features/admin/admins/admin-summary";
 import type { AdvertiserStatus } from "@/features/admin/advertisers/advertiser-summary";
 import type { DocumentDisplayStatus } from "@/features/admin/drivers/driver-detail";
 import type { DriverStatus } from "@/features/admin/drivers/driver-summary";
@@ -24,6 +25,7 @@ export type StatusVisual = {
 	readonly token: StatusToken;
 	readonly tone: StatusTone;
 	readonly labelKey:
+		| `admin.admins.states.${AdminState}`
 		| `admin.advertisers.statuses.${AdvertiserStatus}`
 		| `admin.drivers.statuses.${DriverStatus}`
 		| `admin.drivers.documents.statuses.${DocumentDisplayStatus}`
@@ -31,14 +33,21 @@ export type StatusVisual = {
 	readonly icon?: StatusIcon;
 };
 
-export type StatusKind = "advertiser" | "driver" | "document" | "campaign";
+export type StatusKind =
+	| "advertiser"
+	| "driver"
+	| "document"
+	| "campaign"
+	| "admin";
 export type StatusOf<K extends StatusKind> = K extends "advertiser"
 	? AdvertiserStatus
 	: K extends "driver"
 		? DriverStatus
 		: K extends "document"
 			? DocumentDisplayStatus
-			: CampaignStatus;
+			: K extends "admin"
+				? AdminState
+				: CampaignStatus;
 
 type Shape = Omit<StatusVisual, "labelKey">;
 
@@ -78,10 +87,23 @@ const CAMPAIGN_SHAPES: Record<CampaignStatus, Shape> = {
 	ARCHIVED: { token: "neutral", tone: "soft" },
 };
 
+/** An Admin's directory state, with the colours of their nearest statuses. */
+const ADMIN_SHAPES: Record<AdminState, Shape> = {
+	INVITED: { token: "info", tone: "soft", icon: "clock" },
+	ACTIVE: { token: "success", tone: "soft", icon: "check" },
+	SUSPENDED: { token: "destructive", tone: "soft", icon: "ban" },
+};
+
 export function statusVisual<K extends StatusKind>(
 	kind: K,
 	status: StatusOf<K>,
 ): StatusVisual {
+	if (kind === "admin") {
+		return {
+			...ADMIN_SHAPES[status as AdminState],
+			labelKey: `admin.admins.states.${status as AdminState}`,
+		};
+	}
 	if (kind === "advertiser") {
 		return {
 			...ADVERTISER_SHAPES[status as AdvertiserStatus],

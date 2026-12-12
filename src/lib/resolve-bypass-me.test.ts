@@ -22,6 +22,7 @@ describe("resolveBypassMe", () => {
 				"documents:review",
 				"roles:manage",
 				"admins:invite",
+				"admins:read",
 				"lookups:manage",
 				"rejection-reasons:manage",
 			],

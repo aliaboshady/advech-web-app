@@ -43,6 +43,7 @@ export type TextInputProps = {
 	error?: string;
 	dir?: Dir | "auto";
 	disabled?: boolean;
+	maxLength?: number;
 	/** Shows a required marker next to the label. Validation stays with the form. */
 	required?: boolean;
 	isTextArea?: boolean;
@@ -71,6 +72,7 @@ const TextInput = ({
 	error,
 	dir = "ltr",
 	disabled,
+	maxLength,
 	required,
 	isTextArea = false,
 	textAreaClassName,
@@ -148,6 +150,7 @@ const TextInput = ({
 							autoFillStyles,
 						)}
 						disabled={disabled}
+						maxLength={maxLength}
 					/>
 				)}
 
