@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PageLayout } from "@/components/PageLayout";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
+import { lastListSearch } from "@/lib/last-list-search";
 import { type CampaignStep, getCampaignSteps } from "../campaign-steps";
 import type { Campaign } from "../types";
 import { CampaignStepper } from "./CampaignStepper";
@@ -30,7 +31,11 @@ export function CampaignStepLayout({
 	return (
 		<PageLayout
 			breadcrumbs={[
-				{ label: t("sidebar.campaigns"), link: "/campaigns" },
+				{
+					label: t("sidebar.campaigns"),
+					link: "/campaigns",
+					search: lastListSearch("/campaigns"),
+				},
 				{ label: t(`campaigns.tabs.${step}`) },
 			]}
 			title={campaign.name}

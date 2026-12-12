@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/features/campaigns/components/Forms/FormField";
 import { FormPanel } from "@/features/campaigns/components/Forms/FormPanel";
 import useRequest from "@/hooks/useRequest";
+import { lastListSearch } from "@/lib/last-list-search";
 import { handleFormikError, isErrorResponse } from "@/lib/utils";
 import { updateZone } from "../api/update-zone";
 import { Zone } from "../types";
@@ -92,7 +93,11 @@ export function ZoneEditor({ zone }: Props) {
 	return (
 		<PageLayout
 			breadcrumbs={[
-				{ label: t("sidebar.zones"), link: "/zones" },
+				{
+					label: t("sidebar.zones"),
+					link: "/zones",
+					search: lastListSearch("/zones"),
+				},
 				{ label: saved.name },
 			]}
 			title={saved.name}
@@ -191,7 +196,10 @@ export function ZoneEditor({ zone }: Props) {
 				item={confirmingDelete ? saved : undefined}
 				onDeleted={() => {
 					deletedRef.current = true;
-					void router.navigate({ to: "/zones" });
+					void router.navigate({
+						to: "/zones",
+						search: lastListSearch("/zones"),
+					});
 				}}
 				onNotFound={() => void router.invalidate()}
 			/>

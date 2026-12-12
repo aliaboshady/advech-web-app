@@ -13,12 +13,15 @@ import { TableCard, TableCardToolbar } from "@/components/TableCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { isNotApproved } from "@/features/onboarding/onboarding-errors";
+import { useListSearch } from "@/hooks/useListSearch";
+import { useUrlText } from "@/hooks/useUrlText";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { ErrorResponse } from "@/types";
 import {
 	DeleteZoneDialog,
 	DeleteZoneDialogProps,
 } from "../components/DeleteZoneDialog";
+import { parseZoneLibrarySearch } from "../list-search";
 import { Zone } from "../types";
 import {
 	formatZoneRadius,
@@ -48,7 +51,10 @@ function formatUpdatedAt(updatedAt: string, language: string): string {
 /** The Advertiser's Zone library: every Zone they own, searchable by name. */
 export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 	const { t, i18n } = useTranslation();
-	const [search, setSearch] = useState("");
+	const url = useListSearch("/zones", parseZoneLibrarySearch);
+	const [search, setSearch] = useUrlText(url.search.q ?? "", (q) =>
+		url.write({ q: q || undefined }, { replace: true }),
+	);
 	const [deletedIds, setDeletedIds] = useState<ReadonlySet<string>>(new Set());
 	const remainingZones = zones.filter((zone) => !deletedIds.has(zone.id));
 	const visibleZones = zonesMatchingName(remainingZones, search);

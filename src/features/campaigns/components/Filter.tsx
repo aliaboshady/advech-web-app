@@ -11,7 +11,7 @@ type Props = {
 	search: string;
 	setSearch: (val: string) => void;
 	date?: DateRange;
-	setDate: (val: DateRange) => void;
+	setDate: (val: DateRange | undefined) => void;
 	statuses: CampaignStatus[];
 	setStatuses: (val: CampaignStatus[]) => void;
 };
@@ -43,7 +43,6 @@ const Filter = ({
 			<FilterField label={t("campaigns.list.filters.flight")}>
 				<DatePicker
 					mode="range"
-					localTime
 					date={date ?? { from: undefined }}
 					setDate={setDate}
 					placeholder="campaigns.list.anyDates"

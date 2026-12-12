@@ -14,9 +14,8 @@ type DriverQueueTableProps = {
 	readonly limit: number;
 	readonly setLimit: (limit: number) => void;
 	readonly sortBy: string;
-	readonly setSortBy: (sortBy: string) => void;
+	readonly setSort: (sortBy: string, sortType: SortType) => void;
 	readonly sortType: SortType;
-	readonly setSortType: (sortType: SortType) => void;
 	readonly loading: boolean;
 	readonly emptyState?: React.ReactNode;
 };
@@ -62,9 +61,8 @@ export function DriverQueueTable({
 	limit,
 	setLimit,
 	sortBy,
-	setSortBy,
+	setSort,
 	sortType,
-	setSortType,
 	loading,
 	emptyState,
 }: DriverQueueTableProps) {
@@ -120,9 +118,8 @@ export function DriverQueueTable({
 			setItemsPerPage={setLimit}
 			itemsPerPage={limit}
 			sortBy={sortBy}
-			setSortBy={setSortBy}
+			setSort={setSort}
 			sortType={sortType}
-			setSortType={setSortType}
 			loading={loading}
 			emptyState={emptyState}
 		/>

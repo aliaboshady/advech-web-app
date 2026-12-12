@@ -15,9 +15,8 @@ type Props = {
 	setLimit?: (val: number) => void;
 	limit?: number;
 	sortBy?: string;
-	setSortBy?: (val: string) => void;
+	setSort?: (sortBy: string, sortType: SortType) => void;
 	sortType?: SortType;
-	setSortType?: (val: SortType) => void;
 	loading?: boolean;
 	/** Shown instead of the rows when there are none. */
 	emptyState?: React.ReactNode;
@@ -32,9 +31,8 @@ const Table = ({
 	limit = 10,
 	setLimit,
 	sortBy,
-	setSortBy,
+	setSort,
 	sortType,
-	setSortType,
 	loading,
 	emptyState,
 	reload = () => {},
@@ -95,9 +93,8 @@ const Table = ({
 			itemsPerPage={limit}
 			dropdownActions={dropdownActions}
 			sortBy={sortBy}
-			setSortBy={setSortBy}
+			setSort={setSort}
 			sortType={sortType}
-			setSortType={setSortType}
 			loading={loading}
 			emptyState={emptyState}
 		/>

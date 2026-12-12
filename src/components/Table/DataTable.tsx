@@ -31,9 +31,9 @@ type Props = {
 	selection?: boolean;
 	setSelectedRows?: (val: string[]) => void;
 	sortBy?: string;
-	setSortBy?: (val: string) => void;
 	sortType?: SortType;
-	setSortType?: (val: SortType) => void;
+	/** Sets the column and direction together, as one change. */
+	setSort?: (sortBy: string, sortType: SortType) => void;
 	page?: number;
 	setPage?: (val: number) => void;
 	itemsPerPage?: number;
@@ -54,9 +54,8 @@ const DataTable = ({
 	selection,
 	setSelectedRows,
 	sortBy,
-	setSortBy,
 	sortType,
-	setSortType,
+	setSort,
 	page,
 	setPage,
 	itemsPerPage,
@@ -119,10 +118,9 @@ const DataTable = ({
 	const handleSort = (sortKey: string | undefined) => {
 		if (!sortKey) return;
 		if (sortBy === sortKey) {
-			setSortType?.(sortType === "asc" ? "desc" : "asc");
+			setSort?.(sortKey, sortType === "asc" ? "desc" : "asc");
 		} else {
-			setSortBy?.(sortKey);
-			setSortType?.("desc");
+			setSort?.(sortKey, "desc");
 		}
 	};
 

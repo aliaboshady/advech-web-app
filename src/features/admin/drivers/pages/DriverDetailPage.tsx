@@ -7,6 +7,7 @@ import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
 import { resolveErrorMessage } from "@/lib/error-messages";
+import { lastListSearch } from "@/lib/last-list-search";
 import { isErrorResponse } from "@/lib/utils";
 import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { DriverActionButtons } from "../components/DriverActionButtons";
@@ -85,7 +86,11 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 	return (
 		<PageLayout
 			breadcrumbs={[
-				{ label: t("admin.drivers.title"), link: "/admin/drivers" },
+				{
+					label: t("admin.drivers.title"),
+					link: "/admin/drivers",
+					search: lastListSearch("/admin/drivers"),
+				},
 				{ label: title },
 			]}
 			title={title}
@@ -102,7 +107,10 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 					description={loadError}
 					action={
 						<Button asChild variant="secondary">
-							<Link to="/admin/drivers">
+							<Link
+								to="/admin/drivers"
+								search={lastListSearch("/admin/drivers")}
+							>
 								<ArrowLeftIcon aria-hidden="true" className="rtl:rotate-180" />
 								{t("admin.drivers.detail.backToQueue")}
 							</Link>

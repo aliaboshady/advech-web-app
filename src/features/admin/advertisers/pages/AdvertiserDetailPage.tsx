@@ -6,6 +6,7 @@ import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
 import { resolveErrorMessage } from "@/lib/error-messages";
+import { lastListSearch } from "@/lib/last-list-search";
 import { isErrorResponse } from "@/lib/utils";
 import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { AdvertiserDetailFacts } from "../components/AdvertiserDetailFacts";
@@ -63,6 +64,7 @@ export function AdvertiserDetailPage({
 				{
 					label: t("admin.advertisers.title"),
 					link: "/admin/advertisers",
+					search: lastListSearch("/admin/advertisers"),
 				},
 				{ label: title },
 			]}
@@ -85,7 +87,10 @@ export function AdvertiserDetailPage({
 					description={loadError}
 					action={
 						<Button asChild variant="secondary">
-							<Link to="/admin/advertisers">
+							<Link
+								to="/admin/advertisers"
+								search={lastListSearch("/admin/advertisers")}
+							>
 								<ArrowLeftIcon aria-hidden="true" className="rtl:rotate-180" />
 								{t("admin.advertisers.detail.backToQueue")}
 							</Link>

@@ -7,6 +7,7 @@ import { TableCard } from "@/components/TableCard";
 import { Button } from "@/components/ui/button";
 import { isNotApproved } from "@/features/onboarding/onboarding-errors";
 import { resolveErrorMessage } from "@/lib/error-messages";
+import { lastListSearch } from "@/lib/last-list-search";
 import { ErrorResponse } from "@/types";
 import { ZoneEditor } from "../components/ZoneEditor";
 import { Zone } from "../types";
@@ -27,7 +28,9 @@ export function ZoneEditPage({ zone, loadError }: Props) {
 
 	const backToZones = (
 		<Button asChild variant="secondary">
-			<Link to="/zones">{t("zones.edit.backToZones")}</Link>
+			<Link to="/zones" search={lastListSearch("/zones")}>
+				{t("zones.edit.backToZones")}
+			</Link>
 		</Button>
 	);
 

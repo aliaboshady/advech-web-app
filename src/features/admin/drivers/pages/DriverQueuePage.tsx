@@ -64,9 +64,8 @@ export function DriverQueuePage() {
 						limit={queue.limit}
 						setLimit={queue.setLimit}
 						sortBy={queue.sortBy}
-						setSortBy={queue.setSortBy}
+						setSort={queue.setSort}
 						sortType={queue.sortType}
-						setSortType={queue.setSortType}
 						loading={queue.isLoading}
 						emptyState={emptyState}
 					/>

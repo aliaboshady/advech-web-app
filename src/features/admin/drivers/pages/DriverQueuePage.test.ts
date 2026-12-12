@@ -53,8 +53,7 @@ vi.mock("../use-driver-queue", () => ({
 		setPage: () => {},
 		setLimit: () => {},
 		setSearch: () => {},
-		setSortBy: () => {},
-		setSortType: () => {},
+		setSort: () => {},
 		setStatus: () => {},
 	}),
 }));
