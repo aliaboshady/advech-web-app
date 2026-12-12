@@ -1,33 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { observePermissionDenied } from "@/features/access/observe-permission-denied";
-import { getRole } from "@/features/roles/api/get-role";
-import { listPermissions } from "@/features/roles/api/list-permissions";
-import { RoleFormPage } from "@/features/roles/pages/RoleFormPage";
+import { useTranslation } from "react-i18next";
+import { LoadErrorState } from "@/components/LoadErrorState";
+import { RoleEditor } from "@/features/roles/components/RoleEditor";
 
 export const Route = createFileRoute("/_private/admin/roles/$id")({
-	beforeLoad: async ({ params }) => {
-		const [roleResponse, permissionsResponse] = await Promise.all([
-			getRole(params.id),
-			listPermissions(),
-		]);
-		observePermissionDenied(roleResponse.error ?? permissionsResponse.error);
-		return {
-			role: roleResponse.data ?? null,
-			roleError: roleResponse.error ?? null,
-			permissions: permissionsResponse.data ?? [],
-		};
-	},
 	component: EditRoleRoute,
 });
 
 function EditRoleRoute() {
-	const { role, roleError, permissions } = Route.useRouteContext();
+	const { t } = useTranslation();
+	const { me, roles, permissions } = Route.useRouteContext();
+	const { id } = Route.useParams();
+	const role = roles.find((candidate) => candidate.id === id);
+	if (!role) {
+		return <LoadErrorState description={t("errors.ROLE_NOT_FOUND")} />;
+	}
 	return (
-		<RoleFormPage
-			mode="edit"
+		<RoleEditor
+			key={role.id}
+			roles={roles}
 			permissions={permissions}
+			access={me?.access ?? null}
 			existingRole={role}
-			roleError={roleError}
 		/>
 	);
 }

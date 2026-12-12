@@ -42,7 +42,13 @@ vi.mock("@/lib/tokenUtils", () => ({
 vi.mock("@/features/users/api/me", () => ({
 	me: () =>
 		call("me", () => ({
-			data: { id: session.token, actorType: "ADVERTISER", access: null },
+			data: session.token.startsWith("admin")
+				? {
+						id: session.token,
+						actorType: "ADMIN",
+						access: { isSuperAdmin: true, roles: [], permissions: [] },
+					}
+				: { id: session.token, actorType: "ADVERTISER", access: null },
 		})),
 }));
 vi.mock("@/features/onboarding/api/get-onboarding", () => ({
@@ -64,6 +70,12 @@ vi.mock("@/features/campaigns/api/list-campaigns", () => ({
 }));
 vi.mock("@/features/lookups/api/get-lookup-options", () => ({
 	getLookupOptions: () => call("lookups", () => ({ data: null })),
+}));
+vi.mock("@/features/roles/api/list-roles", () => ({
+	listRoles: () => call("roles", () => ({ data: [{ id: "r1" }] })),
+}));
+vi.mock("@/features/roles/api/list-permissions", () => ({
+	listPermissions: () => call("permissions", () => ({ data: [] })),
 }));
 vi.mock("@/features/zones/api/list-zones", () => ({
 	listZones: () => call("zones", () => ({ data: [] })),
@@ -215,5 +227,29 @@ describe("revisits", () => {
 		expect(dataOf<{ name: string }>("/_private/campaigns/$id").name).toBe(
 			"saved",
 		);
+	});
+});
+
+describe("Roles", () => {
+	/** Signs an Admin in on a screen of the given width and opens the list. */
+	async function openRoles(isWide: boolean) {
+		session.token = "admin-1";
+		Object.assign(window, { matchMedia: () => ({ matches: isWide }) });
+		const { router } = await appAt("/admin/roles");
+		await router.load();
+		return router.state.location.pathname;
+	}
+
+	it("asks for Roles and Permissions side by side", async () => {
+		await openRoles(false);
+		expect(overlaps("roles", "permissions")).toBe(true);
+	});
+
+	it("opens the first Role where both panes fit", async () => {
+		expect(await openRoles(true)).toBe("/admin/roles/r1");
+	});
+
+	it("stays on the list on a narrow screen", async () => {
+		expect(await openRoles(false)).toBe("/admin/roles");
 	});
 });

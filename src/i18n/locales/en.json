@@ -1026,30 +1026,85 @@
 		},
 		"roles": {
 			"title": "Roles",
-			"create": "Create Role",
-			"createTitle": "Create Role",
-			"editTitle": "Edit Role",
+			"create": "New Role",
 			"empty": "No Roles yet.",
 			"name": "Name",
 			"namePlaceholder": "Onboarding reviewer",
 			"description": "Description",
 			"descriptionPlaceholder": "What this Role is for",
 			"permissions": "Permissions",
-			"permissionsHint": "Saving replaces this Role's Permissions as a whole.",
-			"admins": "Admins",
-			"adminCount": "Held by {{count}} Admins",
+			"adminCount": "Admins: {{count}}",
 			"save": "Save Role",
 			"saving": "Saving...",
 			"deleteTitle": "Delete this Role?",
-			"deleteBody": "Admins who hold {{name}} lose its Permissions. This cannot be undone.",
+			"deleteBody": "Admins holding {{name}}: {{count}}. They lose its Permissions. This cannot be undone.",
 			"unknownPermission": "This Permission is not in the current list. It is kept until you clear it.",
-			"noDescription": "No description",
-			"pageDescription": "Roles group Permissions. Give an Admin a Role to grant its access.",
 			"emptyDescription": "Create a Role to start granting Permissions to Admins.",
-			"actions": "Actions",
-			"detailsTitle": "Details",
-			"detailsDescription": "Name the Role and say what it is for.",
-			"back": "Back to Roles"
+			"back": "Back to Roles",
+			"newRole": "New Role",
+			"notSaved": "Not saved yet",
+			"roleCount": "Roles: {{count}}",
+			"discard": "Discard",
+			"saved": "{{name}} was saved",
+			"duplicate": "Duplicate",
+			"delete": "Delete Role",
+			"copyName": "Copy of {{name}}",
+			"copyNameNumbered": "Copy of {{name}} {{number}}",
+			"ownAccessTitle": "Remove your own access?",
+			"ownAccessWarning": "You will lose the Permission to manage Roles, including this page.",
+			"driversReadWarning": "Approving Drivers and reviewing Documents both need “View Drivers”. An Admin needs it from this Role or another one.",
+			"selectGroup": "Select all {{name}} Permissions",
+			"groupCount": "{{selected}} of {{total}}",
+			"leave": {
+				"title": "Discard changes?",
+				"description": "Your changes to this Role will be lost.",
+				"confirm": "Discard"
+			},
+			"group": {
+				"drivers": "Drivers",
+				"access": "Admin access",
+				"campaigns": "Campaigns",
+				"setup": "Setup",
+				"other": "Other"
+			},
+			"permission": {
+				"driversRead": {
+					"name": "View Drivers",
+					"description": "See Driver profiles and onboarding state."
+				},
+				"driversApprove": {
+					"name": "Approve Drivers",
+					"description": "Approve or reject Driver onboarding applications."
+				},
+				"documentsReview": {
+					"name": "Review Documents",
+					"description": "Review, approve and reject Documents Drivers submit."
+				},
+				"rolesManage": {
+					"name": "Manage Roles",
+					"description": "Create and edit Roles and give them to Admins."
+				},
+				"adminsInvite": {
+					"name": "Invite Admins",
+					"description": "Invite new Admin accounts."
+				},
+				"adminsRead": {
+					"name": "View Admins",
+					"description": "See Admin accounts, their Roles and Effective permissions."
+				},
+				"campaignsRead": {
+					"name": "View Campaigns",
+					"description": "List and read Campaigns across every Advertiser."
+				},
+				"lookupsManage": {
+					"name": "Manage Lookups",
+					"description": "Create, edit and deactivate the Lookups Campaigns offer."
+				},
+				"rejectionReasonsManage": {
+					"name": "Manage Rejection reasons",
+					"description": "Add, relabel, retire and restore the reasons reviewers pick from."
+				}
+			}
 		},
 		"admins": {
 			"title": "Admins",

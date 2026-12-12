@@ -1,118 +1,99 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { ArrowLeftIcon, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { LoadErrorState } from "@/components/LoadErrorState";
 import NoDataFound from "@/components/NoDataFound";
 import { PageLayout } from "@/components/PageLayout";
-import DataTable, { Column } from "@/components/Table/DataTable";
 import { TableCard } from "@/components/TableCard";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DeleteRoleDialog } from "../components/DeleteRoleDialog";
+import { resolveErrorMessage } from "@/lib/error-messages";
+import { cn } from "@/lib/utils";
+import { ErrorResponse } from "@/types";
+import { RoleList, RoleSelection } from "../components/RoleList";
 import { Role } from "../types";
 
 type RolesPageProps = {
 	readonly roles: readonly Role[];
+	readonly rolesError: ErrorResponse | null;
+	readonly selection: RoleSelection;
+	/** The open Role, shown beside the list. */
+	readonly children?: React.ReactNode;
 };
 
-function roleDescription(role: Role, emptyLabel: string): string {
-	const description = role.description?.trim() ?? "";
-	if (description.length === 0) {
-		return emptyLabel;
-	}
-	return description;
-}
-
-/** Lists Roles with their Permissions and how many Admins hold each. */
-export function RolesPage({ roles }: RolesPageProps) {
-	const { t } = useTranslation();
-	const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
-	const createButton = (
-		<Button asChild>
-			<Link to="/admin/roles/new">{t("admin.roles.create")}</Link>
+/**
+ * The Roles list beside the open Role. On a narrow screen only one of the two shows:
+ * the list, or the Role with a way back.
+ */
+export function RolesPage({
+	roles,
+	rolesError,
+	selection,
+	children,
+}: RolesPageProps) {
+	const { t, i18n } = useTranslation();
+	// Nothing to list and nothing being written: the empty state says so.
+	const isEmpty = roles.length === 0 && selection === null;
+	const newRoleButton = (
+		// Once a Role is open, Save is the page's one primary action.
+		<Button asChild variant={selection === null ? "default" : "outline"}>
+			<Link to="/admin/roles/new">
+				<Plus aria-hidden="true" />
+				{t("admin.roles.create")}
+			</Link>
 		</Button>
 	);
-	const columns: Column[] = [
-		{
-			header: () => t("admin.roles.name"),
-			value: (role: Role) => role.name,
-		},
-		{
-			header: () => t("admin.roles.description"),
-			value: (role: Role) =>
-				roleDescription(role, t("admin.roles.noDescription")),
-			cellClassName: "min-w-48 max-w-xs text-wrap font-normal",
-		},
-		{
-			header: () => t("admin.roles.permissions"),
-			value: (role: Role) => (
-				<ul className="flex flex-wrap gap-1">
-					{role.permissions.map((key) => (
-						<li key={key}>
-							<Badge variant="outline">{key}</Badge>
-						</li>
-					))}
-				</ul>
-			),
-			cellClassName: "min-w-56 max-w-md text-wrap",
-		},
-		{
-			header: () => t("admin.roles.admins"),
-			value: (role: Role) =>
-				t("admin.roles.adminCount", { count: role.adminCount }),
-			cellClassName: "font-normal text-muted-foreground",
-		},
-		{
-			header: () => <span className="sr-only">{t("admin.roles.actions")}</span>,
-			value: (role: Role) => (
-				<div className="flex justify-end gap-2">
-					<Button variant="outline" size="sm" asChild>
-						<Link to="/admin/roles/$id" params={{ id: role.id }}>
-							{t("common.edit")}
-						</Link>
-					</Button>
-					<Button
-						type="button"
-						variant="destructive"
-						size="sm"
-						onClick={() => setRoleToDelete(role)}
-					>
-						{t("common.delete")}
-					</Button>
-				</div>
-			),
-		},
-	];
+	if (rolesError) {
+		return (
+			<PageLayout title={t("admin.roles.title")}>
+				<LoadErrorState
+					description={resolveErrorMessage(rolesError, i18n.language)}
+				/>
+			</PageLayout>
+		);
+	}
 	return (
 		<PageLayout
 			title={t("admin.roles.title")}
-			description={t("admin.roles.pageDescription")}
-			actions={roles.length === 0 ? undefined : createButton}
-			className="gap-section"
+			description={t("admin.roles.roleCount", { count: roles.length })}
+			actions={isEmpty ? undefined : newRoleButton}
 		>
-			<TableCard>
-				{roles.length === 0 ? (
+			{isEmpty ? (
+				<TableCard>
 					<NoDataFound
 						title={t("admin.roles.empty")}
 						description={t("admin.roles.emptyDescription")}
-						action={createButton}
+						action={newRoleButton}
 					/>
-				) : (
-					<DataTable
-						className="rounded-none border-0"
-						items={[...roles]}
-						columns={columns}
-					/>
-				)}
-			</TableCard>
-			<DeleteRoleDialog
-				role={roleToDelete}
-				open={roleToDelete !== null}
-				onOpenChange={(open) => {
-					if (!open) {
-						setRoleToDelete(null);
-					}
-				}}
-			/>
+				</TableCard>
+			) : (
+				<div className="grid rounded-xl border border-border bg-card lg:grid-cols-[16rem_minmax(0,1fr)]">
+					<nav
+						aria-label={t("admin.roles.title")}
+						className={cn(
+							"lg:border-e lg:border-border",
+							selection !== null && "hidden lg:block",
+						)}
+					>
+						<RoleList roles={roles} selection={selection} />
+					</nav>
+					<div
+						className={cn("min-w-0", selection === null && "hidden lg:block")}
+					>
+						{selection === null ? null : (
+							<Button asChild variant="ghost" className="m-2 lg:hidden">
+								<Link to="/admin/roles">
+									<ArrowLeftIcon
+										aria-hidden="true"
+										className="rtl:rotate-180"
+									/>
+									{t("admin.roles.back")}
+								</Link>
+							</Button>
+						)}
+						{children}
+					</div>
+				</div>
+			)}
 		</PageLayout>
 	);
 }
