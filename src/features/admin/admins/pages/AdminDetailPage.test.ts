@@ -55,6 +55,22 @@ vi.mock("../use-permission-descriptions", () => ({
 	},
 }));
 
+vi.mock("../use-role-assignment", () => ({
+	useRoleAssignment: () => ({
+		isOpen: false,
+		roles: null,
+		selected: [],
+		isLoading: false,
+		isSaving: false,
+		loadError: null,
+		saveError: null,
+		open: () => {},
+		close: () => {},
+		toggle: () => {},
+		save: () => {},
+	}),
+}));
+
 const { AdminDetailPage } = await import("./AdminDetailPage");
 
 const mona: AdminDetail = {
@@ -134,6 +150,20 @@ describe("AdminDetailPage", () => {
 		expect(html).toContain("Admin not found");
 		expect(html).toContain('href="/admin/admins"');
 		expect(html).toContain("admin.admins.detail.back");
+	});
+
+	it("offers the Role editor only with roles:manage", () => {
+		expect(render()).not.toContain("admin.admins.roles.edit");
+		viewer.permissions = ["admins:read", "roles:manage"];
+		expect(render()).toContain("admin.admins.roles.edit");
+	});
+
+	it("offers no editor on the viewer's own page, and says why", () => {
+		viewer.id = "usr-1";
+		viewer.permissions = ["admins:read", "roles:manage"];
+		const html = render();
+		expect(html).toContain("admin.admins.roles.ownPage");
+		expect(html).not.toContain("admin.admins.roles.edit");
 	});
 
 	it("opens the viewer's own page like any other", () => {

@@ -599,7 +599,8 @@
 		"REJECTION_REASON_KEY_TAKEN": "That key is already used",
 		"REJECTION_REASON_NOT_FOUND": "That Rejection reason no longer exists",
 		"DOCUMENT_TYPE_NOT_FOUND": "One or more of those document types is not on the Driver checklist",
-		"ADMIN_NOT_FOUND": "Admin not found. They may have been removed, or the link is wrong."
+		"ADMIN_NOT_FOUND": "Admin not found. They may have been removed, or the link is wrong.",
+		"CANNOT_MODIFY_OWN_ROLES": "You can't change your own Roles. Another Admin has to do it."
 	},
 	"admin": {
 		"login": {
@@ -1096,6 +1097,24 @@
 				"everyPermission": "A Super-admin holds every Permission.",
 				"noAccess": "This Admin has no access yet. Give them a Role to grant it.",
 				"noPermissions": "This Admin's Roles grant no Permissions."
+			},
+			"roles": {
+				"title": "Change Roles",
+				"edit": "Edit Roles",
+				"ownPage": "You can't change your own Roles. Another Admin has to do it.",
+				"superAdminNote": "For a Super-admin, Roles are labels only: they keep every Permission.",
+				"loading": "Loading the Roles...",
+				"loadError": "The Roles could not be loaded. Cancel and try again.",
+				"none": "There are no Roles to give yet.",
+				"manage": "Go to Roles",
+				"save": "Save Roles",
+				"saving": "Saving...",
+				"saved": "Roles saved.",
+				"saveError": "The Roles could not be saved.",
+				"roleGone": "A Role you chose no longer exists, so nothing was changed. The list has been reloaded.",
+				"removeAllTitle": "Remove every Role?",
+				"removeAllBody": "This Admin will lose the access their Roles give them.",
+				"removeAllConfirm": "Remove all"
 			}
 		}
 	},

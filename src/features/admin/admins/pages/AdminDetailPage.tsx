@@ -10,7 +10,9 @@ import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { adminFullName } from "../admin-summary";
 import { AdminPermissionsPanel } from "../components/AdminPermissionsPanel";
 import { AdminProfilePanel } from "../components/AdminProfilePanel";
+import { AdminRolesPanel } from "../components/AdminRolesPanel";
 import { describeRequestError } from "../describe-request-error";
+import { rolesEditorOffer } from "../roles-editor-offer";
 import { useAdminDetail } from "../use-admin-detail";
 import { usePermissionDescriptions } from "../use-permission-descriptions";
 
@@ -23,6 +25,7 @@ export function AdminDetailPage({ userId }: { readonly userId: string }) {
 		mayAdmin(me?.access ?? null, "roles:manage"),
 	);
 	const { admin } = detail;
+	const offer = rolesEditorOffer(me?.access ?? null, me?.id, userId);
 	const loadError = describeRequestError(
 		detail.error,
 		i18n.language,
@@ -64,6 +67,14 @@ export function AdminDetailPage({ userId }: { readonly userId: string }) {
 			{admin ? (
 				<>
 					<AdminProfilePanel admin={admin} />
+					{offer !== "none" ? (
+						<AdminRolesPanel
+							admin={admin}
+							offer={offer}
+							reload={detail.reload}
+							onSaved={detail.setAdmin}
+						/>
+					) : null}
 					<AdminPermissionsPanel admin={admin} descriptions={descriptions} />
 				</>
 			) : null}
