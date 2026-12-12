@@ -16,7 +16,7 @@ export function Fact({
 	className,
 }: {
 	readonly label: string;
-	readonly value: string;
+	readonly value: React.ReactNode;
 	readonly className?: string;
 }) {
 	return (

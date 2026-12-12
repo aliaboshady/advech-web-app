@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ConfirmationDialog from "@/components/Dialogs/ConfirmationDialog";
-import { ToggleChip } from "@/components/inputs/ToggleChip";
+import { ToggleTile } from "@/components/inputs/ToggleTile";
 import { Button } from "@/components/ui/button";
 import type { RoleLabel } from "@/features/access/admin-access";
 import type { Role } from "@/features/roles/types";
@@ -77,22 +77,14 @@ export function AdminRolesEditor({
 					<ul className="grid grid-cols-1 gap-2 @2xl/roles:grid-cols-2">
 						{choices.map((role) => (
 							<li key={role.id} className="flex min-w-0">
-								<ToggleChip
+								<ToggleTile
 									selected={selected.includes(role.id)}
 									onClick={() => onToggle(role.id)}
-									className="w-full items-start justify-start gap-3 rounded-md p-3 text-start [&>svg]:mt-0.5"
-								>
-									<span className="flex min-w-0 flex-col gap-1">
-										<span className="wrap-break-word font-medium text-foreground">
-											<bdi>{role.name}</bdi>
-										</span>
-										{role.description ? (
-											<span className="text-muted-foreground">
-												<bdi>{role.description}</bdi>
-											</span>
-										) : null}
-									</span>
-								</ToggleChip>
+									title={<bdi className="wrap-break-word">{role.name}</bdi>}
+									description={
+										role.description ? <bdi>{role.description}</bdi> : null
+									}
+								/>
 							</li>
 						))}
 					</ul>

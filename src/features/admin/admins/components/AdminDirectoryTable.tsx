@@ -69,7 +69,9 @@ export function AdminDirectoryTable({
 		{
 			header: () => t("admin.admins.columns.createdAt"),
 			sortKey: "createdAt",
-			value: (admin: AdminSummary) => formatDate(admin.createdAt) || DASH,
+			value: (admin: AdminSummary) => (
+				<bdi dir="ltr">{formatDate(admin.createdAt) || DASH}</bdi>
+			),
 		},
 	];
 	return (

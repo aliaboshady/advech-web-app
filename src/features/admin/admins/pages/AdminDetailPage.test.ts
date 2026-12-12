@@ -147,6 +147,7 @@ describe("AdminDetailPage", () => {
 			details: [],
 		};
 		const html = render();
+		expect(html).toContain("admin.admins.detail.notFoundTitle");
 		expect(html).toContain("Admin not found");
 		expect(html).toContain('href="/admin/admins"');
 		expect(html).toContain("admin.admins.detail.back");

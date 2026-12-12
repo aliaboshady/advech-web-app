@@ -1056,7 +1056,7 @@
 			"description": "Everyone with back-office access, including invited and suspended Admins.",
 			"invite": "Invite an Admin",
 			"search": "Search by name or email",
-			"loadError": "The Admin list could not be loaded.",
+			"loadError": "The Admin directory could not be loaded.",
 			"unnamed": "Unnamed Admin",
 			"superAdmin": "Super-admin",
 			"noRoles": "No Roles",
@@ -1096,7 +1096,8 @@
 				"permissionsDescription": "Everything this Admin may do right now.",
 				"everyPermission": "A Super-admin holds every Permission.",
 				"noAccess": "This Admin has no access yet. Give them a Role to grant it.",
-				"noPermissions": "This Admin's Roles grant no Permissions."
+				"noPermissions": "This Admin's Roles grant no Permissions.",
+				"notFoundTitle": "Admin not found"
 			},
 			"roles": {
 				"title": "Change Roles",
@@ -1111,7 +1112,7 @@
 				"saving": "Saving...",
 				"saved": "Roles saved.",
 				"saveError": "The Roles could not be saved.",
-				"roleGone": "A Role you chose no longer exists, so nothing was changed. The list has been reloaded.",
+				"roleGone": "A Role you chose no longer exists, so nothing was changed.",
 				"removeAllTitle": "Remove every Role?",
 				"removeAllBody": "This Admin will lose the access their Roles give them.",
 				"removeAllConfirm": "Remove all"

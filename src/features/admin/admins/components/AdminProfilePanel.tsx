@@ -22,26 +22,18 @@ export function AdminProfilePanel({ admin }: { readonly admin: AdminDetail }) {
 					label={t("admin.admins.columns.email")}
 					value={admin.email ?? DASH}
 				/>
-				<div className="flex min-w-0 flex-col items-start gap-1">
-					<dt className="text-label-caps text-muted-foreground">
-						{t("admin.admins.columns.state")}
-					</dt>
-					<dd>
-						<StatusBadge kind="admin" status={admin.state} />
-					</dd>
-				</div>
+				<Fact
+					label={t("admin.admins.columns.state")}
+					value={<StatusBadge kind="admin" status={admin.state} />}
+				/>
 				<Fact
 					label={t("admin.admins.detail.createdAt")}
-					value={formatDate(admin.createdAt) || DASH}
+					value={<bdi dir="ltr">{formatDate(admin.createdAt) || DASH}</bdi>}
 				/>
-				<div className="flex min-w-0 flex-col gap-1">
-					<dt className="text-label-caps text-muted-foreground">
-						{t("admin.admins.columns.roles")}
-					</dt>
-					<dd className="text-body-md">
-						<AdminRoleChips admin={admin} />
-					</dd>
-				</div>
+				<Fact
+					label={t("admin.admins.columns.roles")}
+					value={<AdminRoleChips admin={admin} />}
+				/>
 			</FactGrid>
 		</FormPanel>
 	);

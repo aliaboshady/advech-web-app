@@ -6,6 +6,7 @@ import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
 import { mayAdmin } from "@/features/access/may-admin";
 import { lastListSearch } from "@/lib/last-list-search";
+import { isErrorResponse } from "@/lib/utils";
 import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { adminFullName } from "../admin-summary";
 import { AdminPermissionsPanel } from "../components/AdminPermissionsPanel";
@@ -31,6 +32,8 @@ export function AdminDetailPage({ userId }: { readonly userId: string }) {
 		i18n.language,
 		t("admin.admins.detail.loadError"),
 	);
+	const isNotFound =
+		isErrorResponse(detail.error) && detail.error.code === "ADMIN_NOT_FOUND";
 	const title =
 		(admin && (adminFullName(admin) ?? admin.email)) ??
 		t("admin.admins.detail.title");
@@ -53,6 +56,9 @@ export function AdminDetailPage({ userId }: { readonly userId: string }) {
 			) : null}
 			{admin === null && !detail.isLoading && loadError ? (
 				<LoadErrorState
+					title={
+						isNotFound ? t("admin.admins.detail.notFoundTitle") : undefined
+					}
 					description={loadError}
 					action={
 						<Button asChild variant="secondary">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { listRoles } from "@/features/roles/api/list-roles";
@@ -40,6 +40,9 @@ export function useRoleAssignment({
 		BackendResponse<AdminDetail>
 	>(replaceAdminRoles, { showErrorToast: false });
 
+	// Cancelling or reopening abandons the load in flight.
+	const currentLoad = useRef(0);
+
 	/**
 	 * Fetches the Roles and the Admin afresh. The ticks start from what
 	 * `ticksFor` picks, less any Role that no longer exists.
@@ -47,6 +50,8 @@ export function useRoleAssignment({
 	const load = async (
 		ticksFor: (admin: AdminDetail) => readonly string[],
 	): Promise<void> => {
+		currentLoad.current += 1;
+		const call = currentLoad.current;
 		setIsLoading(true);
 		setHasLoadFailed(false);
 		try {
@@ -54,13 +59,20 @@ export function useRoleAssignment({
 				rolesRequest.request(),
 				reload(),
 			]);
+			if (call !== currentLoad.current) {
+				return;
+			}
 			const catalog = rolesResult.data ?? [];
 			setRoles(catalog);
 			setSelected(admin ? selectableIds(ticksFor(admin), catalog) : []);
 		} catch {
-			setHasLoadFailed(true);
+			if (call === currentLoad.current) {
+				setHasLoadFailed(true);
+			}
 		} finally {
-			setIsLoading(false);
+			if (call === currentLoad.current) {
+				setIsLoading(false);
+			}
 		}
 	};
 
@@ -111,7 +123,10 @@ export function useRoleAssignment({
 		loadError: hasLoadFailed ? t("admin.admins.roles.loadError") : null,
 		saveError,
 		open,
-		close: () => setIsOpen(false),
+		close: () => {
+			currentLoad.current += 1;
+			setIsOpen(false);
+		},
 		toggle: (id: string) => setSelected((current) => toggleRole(current, id)),
 		save,
 	};
