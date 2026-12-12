@@ -4,6 +4,7 @@ import ar from "@/i18n/locales/ar.json";
 import en from "@/i18n/locales/en.json";
 import { DriverDetail, DriverDocument } from "./driver-detail";
 import { driverReviewRules } from "./driver-review-rules";
+import { DraftedDecision, ReviewDraft, rejectionIssue } from "./review-draft";
 
 const reviewer: AdminAccess = {
 	isSuperAdmin: false,
@@ -56,6 +57,7 @@ function aDriver(overrides: Partial<DriverDetail> = {}): DriverDetail {
 			current: true,
 		},
 		documents: [aDocument()],
+		latestReviewId: null,
 		createdAt: "2026-10-01T10:00:00.000Z",
 		updatedAt: "2026-11-01T10:00:00.000Z",
 		...overrides,
@@ -362,7 +364,7 @@ describe("driverReviewRules: Document review", () => {
 		["REGISTERED", false],
 		["IN_PROGRESS", false],
 		["PENDING_REVIEW", true],
-		["NEEDS_CHANGES", true],
+		["NEEDS_CHANGES", false],
 		["APPROVED", false],
 		["REJECTED", false],
 		["SUSPENDED", false],
@@ -402,22 +404,173 @@ describe("driverReviewRules: Document review", () => {
 		const rules = driverReviewRules(aDriver(), access);
 		expect(rules.documents[0].canReview).toBe(canReview);
 	});
+});
 
-	it("keeps offering the other pending Documents after one is rejected", () => {
-		const rules = driverReviewRules(
-			aDriver({
-				status: "NEEDS_CHANGES",
-				documents: [
-					aDocument({ key: "NATIONAL_ID_FRONT", status: "REJECTED" }),
-					aDocument({ key: "NATIONAL_ID_BACK", status: "PENDING" }),
-				],
-			}),
-			documentReviewer,
-		);
-		expect(rules.documents.map((entry) => entry.canReview)).toEqual([
+const blurry = {
+	key: "image-blurry",
+	labelAr: "الصورة غير واضحة",
+	labelEn: "Image is blurry",
+};
+
+const approved: DraftedDecision = {
+	decision: "APPROVED",
+	submittedAt: "2026-11-01T10:00:00.000Z",
+};
+
+const rejected: DraftedDecision = {
+	decision: "REJECTED",
+	reasons: [blurry],
+	note: "  Retake in daylight ",
+	submittedAt: "2026-11-01T10:00:00.000Z",
+};
+
+const front = aDocument({ key: "NATIONAL_ID_FRONT" });
+const back = aDocument({ key: "NATIONAL_ID_BACK" });
+
+describe("driverReviewRules: drafted Review", () => {
+	it.each<[string, DriverDocument[], ReviewDraft, boolean, boolean, boolean]>([
+		[
+			"nothing pending",
+			[aDocument({ status: "APPROVED" })],
+			{},
+			false,
+			false,
+			false,
+		],
+		["nothing drafted", [front, back], {}, true, false, false],
+		[
+			"one of two decided",
+			[front, back],
+			{ NATIONAL_ID_FRONT: approved },
+			true,
 			false,
 			true,
+		],
+		[
+			"every pending one decided",
+			[front, back],
+			{ NATIONAL_ID_FRONT: approved, NATIONAL_ID_BACK: rejected },
+			true,
+			true,
+			true,
+		],
+		[
+			"an optional pending one left",
+			[front, aDocument({ key: "BANK_INFO", required: false })],
+			{ NATIONAL_ID_FRONT: approved },
+			true,
+			false,
+			true,
+		],
+		[
+			"decided and unsent Documents aside",
+			[
+				front,
+				aDocument({ key: "BANK_INFO", status: "APPROVED" }),
+				aDocument({ key: "DRIVING_LICENSE", status: null }),
+			],
+			{ NATIONAL_ID_FRONT: approved },
+			true,
+			true,
+			true,
+		],
+		[
+			"a draft for a Document no longer pending",
+			[aDocument({ status: "APPROVED" }), back],
+			{ NATIONAL_ID_FRONT: approved },
+			true,
+			false,
+			false,
+		],
+		[
+			"a draft of a submission since replaced",
+			[aDocument({ submittedAt: "2026-11-05T10:00:00.000Z" })],
+			{ NATIONAL_ID_FRONT: approved },
+			true,
+			false,
+			false,
+		],
+	])("with %s", (_label, documents, draft, isOffered, canSubmit, isUnsent) => {
+		const rules = driverReviewRules(
+			aDriver({ documents }),
+			documentReviewer,
+			draft,
+		);
+		expect(rules.review).toMatchObject({ isOffered, canSubmit, isUnsent });
+	});
+
+	it.each([
+		"REGISTERED",
+		"IN_PROGRESS",
+		"NEEDS_CHANGES",
+		"APPROVED",
+		"REJECTED",
+		"SUSPENDED",
+	] as const)("offers no Review for a %s Driver, whatever was drafted", (status) => {
+		const rules = driverReviewRules(aDriver({ status }), documentReviewer, {
+			NATIONAL_ID_FRONT: approved,
+		});
+		expect(rules.review).toMatchObject({
+			isOffered: false,
+			canSubmit: false,
+			isUnsent: false,
+		});
+		expect(rules.documents[0].drafted).toBeNull();
+	});
+
+	it("offers no Review without documents:review", () => {
+		const rules = driverReviewRules(aDriver(), reviewer, {
+			NATIONAL_ID_FRONT: approved,
+		});
+		expect(rules.review).toMatchObject({ isOffered: false, canSubmit: false });
+	});
+
+	it("counts what is decided out of what is pending", () => {
+		const rules = driverReviewRules(
+			aDriver({ documents: [front, back] }),
+			documentReviewer,
+			{ NATIONAL_ID_BACK: rejected },
+		);
+		expect(rules.review).toMatchObject({ decided: 1, pending: 2 });
+		expect(rules.documents.map((entry) => entry.drafted)).toEqual([
+			null,
+			rejected,
 		]);
+	});
+
+	it("sends each decision with its Document, reason keys and trimmed note", () => {
+		const rules = driverReviewRules(
+			aDriver({ documents: [front, back] }),
+			documentReviewer,
+			{ NATIONAL_ID_FRONT: approved, NATIONAL_ID_BACK: rejected },
+		);
+		expect(rules.review.decisions).toEqual([
+			{ documentTypeKey: "NATIONAL_ID_FRONT", decision: "APPROVED" },
+			{
+				documentTypeKey: "NATIONAL_ID_BACK",
+				decision: "REJECTED",
+				reasonKeys: ["image-blurry"],
+				note: "Retake in daylight",
+			},
+		]);
+	});
+
+	it("leaves a blank note out", () => {
+		const rules = driverReviewRules(aDriver(), documentReviewer, {
+			NATIONAL_ID_FRONT: { ...rejected, note: "  \n " },
+		});
+		expect(rules.review.decisions[0]).not.toHaveProperty("note");
+	});
+});
+
+describe("rejectionIssue", () => {
+	it.each([
+		["no reason", [], "", "noReason"],
+		["a reason", [blurry], "", null],
+		["a 500-character note", [blurry], ` ${"a".repeat(500)} `, null],
+		["a longer note", [blurry], "a".repeat(501), "noteTooLong"],
+	] as const)("with %s", (_label, reasons, note, issue) => {
+		expect(rejectionIssue(reasons, note)).toBe(issue);
 	});
 });
 

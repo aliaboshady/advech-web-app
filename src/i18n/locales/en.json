@@ -582,7 +582,13 @@
 		"VERIFICATION_HANDLE_EXPIRED": "This signup has expired. Please sign up again",
 		"TOO_MANY_REQUESTS": "Too many attempts. Wait a minute, then try again",
 		"ADVERTISER_INVALID_CREDENTIALS": "That email or password is wrong",
-		"ADVERTISER_EMAIL_NOT_VERIFIED": "Verify your email to continue"
+		"ADVERTISER_EMAIL_NOT_VERIFIED": "Verify your email to continue",
+		"REVIEW_STALE": "Someone else submitted a Review for this Driver after you opened them. Reload, then make your decisions again",
+		"REVIEW_INCOMPLETE": "Every pending Document needs a decision. Check the Documents and submit again",
+		"DOCUMENT_NOT_REVISABLE": "A Document changed, so its decision can no longer be made. Check the Documents and submit again",
+		"REJECTION_REASON_REQUIRED": "Every rejection needs at least one reason",
+		"REJECTION_REASON_NOT_APPLICABLE": "A chosen reason can no longer be used for its Document. Edit the rejection and choose again",
+		"DUPLICATE_DECISION": "A Document was decided twice in this Review"
 	},
 	"admin": {
 		"login": {
@@ -859,14 +865,12 @@
 				"openFile": "Open file",
 				"opensInNewTab": "{{name}}, opens in a new tab",
 				"noData": "No data was submitted.",
-				"changesRequested": "This Driver has been asked for changes. You can still review the other Documents.",
+				"changesRequested": "This Driver has been asked for changes. Resubmitted Documents are reviewed once the Driver is pending review again.",
 				"approveDocument": "Approve",
 				"rejectDocument": "Reject",
 				"acting": "Sending...",
 				"rejectDocumentTitle": "Reject {{name}}",
-				"rejectDocumentDescription": "The Driver will read this reason. Say what is wrong and what to send instead.",
-				"reason": "Reason",
-				"reasonCount": "{{count}} of {{max}} characters",
+				"rejectDocumentDescription": "The Driver reads the reasons and note once you submit the Review.",
 				"actions": "Actions",
 				"actionsDescription": "Only the actions this Driver's status allows are shown.",
 				"approve": "Approve",
@@ -883,7 +887,26 @@
 					"PERSONAL": "Personal",
 					"RIDE_HAILING": "Ride-hailing"
 				},
-				"documentActions": "Document review actions for {{name}}"
+				"documentActions": "Document review actions for {{name}}",
+				"reasons": "Reasons",
+				"reasonsLoading": "Loading the reasons...",
+				"reasonsLoadError": "The reasons could not be loaded.",
+				"reasonsEmpty": "There are no reasons for this kind of Document.",
+				"reasonRequired": "Choose at least one reason.",
+				"note": "Note (optional)",
+				"noteCount": "{{count}} of {{max}} characters",
+				"saveRejection": "Save rejection",
+				"editRejection": "Edit reasons",
+				"draftedApproval": "Approval not sent yet",
+				"draftedRejection": "Rejection not sent yet",
+				"review": "Review",
+				"reviewDescription": "Decide every pending Document, then send it all at once. The Driver sees nothing until you do.",
+				"reviewProgress": "Decided {{decided}} of {{pending}} pending Documents",
+				"submitReview": "Submit review",
+				"reload": "Reload",
+				"leaveTitle": "Leave without submitting the Review?",
+				"leaveDescription": "Your decisions have not been sent and will be lost.",
+				"leaveConfirm": "Leave"
 			},
 			"documents": {
 				"statuses": {

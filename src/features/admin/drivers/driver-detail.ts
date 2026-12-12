@@ -82,6 +82,8 @@ export type DriverDetail = {
 	readonly vehicle: DriverVehicle;
 	readonly consent: DriverConsent;
 	readonly documents: readonly DriverDocument[];
+	/** The last submitted Review, sent back with the next one; null before the first. */
+	readonly latestReviewId: string | null;
 	readonly createdAt: string;
 	readonly updatedAt: string;
 };

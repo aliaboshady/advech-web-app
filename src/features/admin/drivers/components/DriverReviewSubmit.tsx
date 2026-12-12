@@ -1,0 +1,76 @@
+import { RefreshCwIcon, SendIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { ActionError } from "../../components/ActionError";
+import { ReviewActionArea } from "../../components/ReviewActionArea";
+import { OfferedReview } from "../driver-review-rules";
+import { ReviewDrafting } from "../use-review-draft";
+
+type DriverReviewSubmitProps = {
+	readonly latestReviewId: string | null;
+	readonly offered: OfferedReview;
+	readonly review: ReviewDrafting;
+	/** A Driver action is sending, so the Review waits. */
+	readonly isOtherDecisionPending: boolean;
+};
+
+/**
+ * Sends the drafted Review, or says why it was refused.
+ * A refusal stays on screen even when the reload leaves nothing to submit.
+ */
+export function DriverReviewSubmit({
+	latestReviewId,
+	offered,
+	review,
+	isOtherDecisionPending,
+}: DriverReviewSubmitProps) {
+	const { t } = useTranslation();
+	if (!offered.isOffered && !review.isStale) {
+		return review.error ? <ActionError message={review.error} /> : null;
+	}
+	return (
+		<ReviewActionArea
+			title={t("admin.drivers.detail.review")}
+			description={t("admin.drivers.detail.reviewDescription")}
+		>
+			{review.error ? <ActionError message={review.error} /> : null}
+			<p aria-live="polite" className="text-body-md text-muted-foreground">
+				{t("admin.drivers.detail.reviewProgress", {
+					decided: offered.decided,
+					pending: offered.pending,
+				})}
+			</p>
+			<div className="flex flex-wrap gap-2">
+				{review.isStale ? (
+					<Button
+						type="button"
+						disabled={review.isReloading}
+						onClick={() => {
+							void review.reloadStale();
+						}}
+					>
+						<RefreshCwIcon aria-hidden="true" />
+						{t("admin.drivers.detail.reload")}
+					</Button>
+				) : (
+					<Button
+						type="button"
+						disabled={
+							!offered.canSubmit ||
+							review.isSubmitting ||
+							isOtherDecisionPending
+						}
+						onClick={() => {
+							void review.submit(latestReviewId, offered.decisions);
+						}}
+					>
+						<SendIcon aria-hidden="true" className="rtl:-scale-x-100" />
+						{review.isSubmitting
+							? t("admin.drivers.detail.acting")
+							: t("admin.drivers.detail.submitReview")}
+					</Button>
+				)}
+			</div>
+		</ReviewActionArea>
+	);
+}

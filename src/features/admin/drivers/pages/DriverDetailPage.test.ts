@@ -13,6 +13,7 @@ vi.mock("react-i18next", () => ({
 
 const admin = vi.hoisted(() => ({ permissions: [] as string[] }));
 vi.mock("@tanstack/react-router", () => ({
+	useBlocker: () => ({ status: "idle" }),
 	useRouteContext: () => ({
 		me: {
 			access: {
@@ -27,6 +28,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 // Nothing is sent from a static render.
+vi.mock("@/lib/tokenUtils", () => ({ getAccessToken: () => null }));
 vi.mock("@/api/apiClient", () => ({ apiClient: () => Promise.resolve({}) }));
 vi.mock("@/hooks/useRequest", () => ({
 	default: () => ({ request: () => Promise.resolve({}), isLoading: false }),
@@ -87,6 +89,7 @@ const omar: DriverDetail = {
 		current: true,
 	},
 	documents: [nationalId],
+	latestReviewId: null,
 	createdAt: "2026-10-01T10:00:00.000Z",
 	updatedAt: "2026-11-01T10:00:00.000Z",
 };
@@ -124,10 +127,28 @@ describe("DriverDetailPage", () => {
 		);
 	});
 
-	it("offers the Document review actions in the Document's own action area", () => {
+	it("offers an undecided choice in the pending Document's own action area", () => {
 		const area = group(render(), "admin.drivers.detail.documentActions");
-		expect(area).toContain("admin.drivers.detail.approveDocument");
-		expect(area).toContain("admin.drivers.detail.rejectDocument");
+		for (const label of ["approveDocument", "rejectDocument"]) {
+			expect(buttonIn(area, `admin.drivers.detail.${label}`)).toContain(
+				'aria-pressed="false"',
+			);
+		}
+	});
+
+	it("keeps Submit review disabled while a pending Document is undecided", () => {
+		const area = group(render(), "admin.drivers.detail.review");
+		expect(buttonIn(area, "admin.drivers.detail.submitReview")).toContain(
+			'disabled=""',
+		);
+	});
+
+	it("shows pending Documents read-only to a Driver asked for changes", () => {
+		detail.driver = { ...omar, status: "NEEDS_CHANGES" };
+		const html = render();
+		expect(html).toContain("admin.drivers.detail.changesRequested");
+		expect(html).not.toContain("admin.drivers.detail.approveDocument");
+		expect(html).not.toContain("admin.drivers.detail.submitReview");
 	});
 
 	it("offers no actions to an Admin who may only read", () => {

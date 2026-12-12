@@ -1,38 +1,43 @@
-import { CheckIcon, XIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { ToggleChip } from "@/components/inputs/ToggleChip";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { FormPanel } from "@/features/campaigns/components/Forms/FormPanel";
-import { ActionError } from "../../components/ActionError";
 import { Fact, FactGrid } from "../../components/Fact";
-import { DocumentDecision } from "../api/review-driver-document";
 import { documentName } from "../document-name";
 import { DocumentRejection } from "../driver-detail";
 import { displayTime } from "../driver-display";
-import { OfferedDocument } from "../driver-review-rules";
-import { DocumentReview } from "../use-document-review";
+import { OfferedDocument, OfferedReview } from "../driver-review-rules";
+import { rejectionReasonLabel } from "../rejection-reason-label";
+import { ReviewDrafting } from "../use-review-draft";
 import { DriverDocumentContent } from "./DriverDocumentContent";
+import { DriverReviewSubmit } from "./DriverReviewSubmit";
 import { DriverWarning } from "./DriverWarning";
-import { RejectDocumentDialog } from "./RejectDocumentDialog";
+import { RejectionDialog } from "./RejectionDialog";
 
 type DriverDocumentListProps = {
+	readonly latestReviewId: string | null;
 	readonly documents: readonly OfferedDocument[];
+	readonly offeredReview: OfferedReview;
 	readonly changesRequested: boolean;
-	readonly review: DocumentReview;
-	/** A Driver action is sending, so no Document decision may start. */
+	readonly review: ReviewDrafting;
+	/** A Driver action is sending, so the Review waits. */
 	readonly isOtherDecisionPending: boolean;
 };
 
-/** Every Document on the checklist, submitted or not, with its review buttons. */
+/** Every Document on the checklist, submitted or not, and the Review of the pending ones. */
 export function DriverDocumentList({
+	latestReviewId,
 	documents,
+	offeredReview,
 	changesRequested,
 	review,
 	isOtherDecisionPending,
 }: DriverDocumentListProps) {
 	const { t } = useTranslation();
 	const documentBeingRejected = documents.find(
-		(entry) => entry.document.key === review.rejectingKey,
+		(entry) => entry.document.key === review.rejectingKey && entry.canReview,
 	);
 	return (
 		<FormPanel
@@ -44,7 +49,6 @@ export function DriverDocumentList({
 					{t("admin.drivers.detail.changesRequested")}
 				</DriverWarning>
 			) : null}
-			{review.error ? <ActionError message={review.error} /> : null}
 			{documents.length === 0 ? (
 				<p className="text-body-md text-muted-foreground">
 					{t("admin.drivers.detail.noDocuments")}
@@ -56,19 +60,29 @@ export function DriverDocumentList({
 							key={entry.document.key}
 							entry={entry}
 							review={review}
-							isOtherDecisionPending={isOtherDecisionPending}
 						/>
 					))}
 				</ul>
 			)}
+			<DriverReviewSubmit
+				latestReviewId={latestReviewId}
+				offered={offeredReview}
+				review={review}
+				isOtherDecisionPending={isOtherDecisionPending}
+			/>
 			{documentBeingRejected ? (
-				<RejectDocumentDialog
-					key={review.rejectingKey}
+				<RejectionDialog
+					key={documentBeingRejected.document.key}
+					documentKey={documentBeingRejected.document.key}
 					documentName={documentName(documentBeingRejected.displayName, t)}
-					isSubmitting={review.pending !== null}
+					drafted={
+						documentBeingRejected.drafted?.decision === "REJECTED"
+							? documentBeingRejected.drafted
+							: null
+					}
 					onClose={review.cancelReject}
-					onSubmit={async (reason) => {
-						await review.reject(documentBeingRejected.document.key, reason);
+					onSave={(rejection) => {
+						review.reject(documentBeingRejected.document, rejection);
 					}}
 				/>
 			) : null}
@@ -79,11 +93,9 @@ export function DriverDocumentList({
 function DriverDocumentItem({
 	entry,
 	review,
-	isOtherDecisionPending,
 }: {
 	readonly entry: OfferedDocument;
-	readonly review: DocumentReview;
-	readonly isOtherDecisionPending: boolean;
+	readonly review: ReviewDrafting;
 }) {
 	const { t } = useTranslation();
 	const { document } = entry;
@@ -125,12 +137,11 @@ function DriverDocumentItem({
 				<RejectionNotice rejection={document.rejection} />
 			) : null}
 			{entry.canReview ? (
-				<DocumentReviewButtons
-					documentKey={document.key}
+				<DocumentChoices
+					entry={entry}
 					documentName={name}
 					headingId={headingId}
 					review={review}
-					isOtherDecisionPending={isOtherDecisionPending}
 				/>
 			) : null}
 		</li>
@@ -143,9 +154,8 @@ function RejectionNotice({
 }: {
 	readonly rejection: DocumentRejection;
 }) {
-	const { t, i18n } = useTranslation();
-	const note = rejection.note?.trim();
-	if (rejection.reasons.length === 0 && !note) {
+	const { t } = useTranslation();
+	if (rejection.reasons.length === 0 && !rejection.note?.trim()) {
 		return null;
 	}
 	return (
@@ -153,11 +163,25 @@ function RejectionNotice({
 			<span className="text-body-md font-medium">
 				{t("admin.drivers.detail.rejectionReasons")}
 			</span>
+			<ReasonsAndNote rejection={rejection} />
+		</div>
+	);
+}
+
+function ReasonsAndNote({
+	rejection,
+}: {
+	readonly rejection: DocumentRejection;
+}) {
+	const { i18n } = useTranslation();
+	const note = rejection.note?.trim();
+	return (
+		<>
 			{rejection.reasons.length > 0 ? (
 				<ul className="list-disc ps-5 text-body-md">
 					{rejection.reasons.map((reason) => (
 						<li key={reason.key} className="wrap-break-word">
-							{i18n.language === "ar" ? reason.labelAr : reason.labelEn}
+							{rejectionReasonLabel(reason, i18n.language)}
 						</li>
 					))}
 				</ul>
@@ -167,63 +191,81 @@ function RejectionNotice({
 					{note}
 				</p>
 			) : null}
-		</div>
+		</>
 	);
 }
 
-/** Approve sends at once; reject opens the reason dialog. One decision at a time. */
-function DocumentReviewButtons({
-	documentKey,
+/** Approve or Reject, changeable until the Review is submitted. */
+function DocumentChoices({
+	entry,
 	documentName: name,
 	headingId,
 	review,
-	isOtherDecisionPending,
 }: {
-	readonly documentKey: string;
+	readonly entry: OfferedDocument;
 	readonly documentName: string;
 	readonly headingId: string;
-	readonly review: DocumentReview;
-	readonly isOtherDecisionPending: boolean;
+	readonly review: ReviewDrafting;
 }) {
 	const { t } = useTranslation();
-	const isBusy = review.pending !== null || isOtherDecisionPending;
-	const isSending = (decision: DocumentDecision): boolean =>
-		review.pending?.documentKey === documentKey &&
-		review.pending.decision === decision;
+	const { document, drafted } = entry;
+	const isLocked = review.isSubmitting || review.isStale;
 	return (
 		<div
 			role="group"
 			aria-label={t("admin.drivers.detail.documentActions", { name })}
-			className="flex flex-wrap gap-2 border-t border-border pt-stack"
+			className="flex flex-col gap-2 border-t border-border pt-stack"
 		>
-			<Button
-				type="button"
-				variant="secondary"
-				disabled={isBusy}
-				aria-describedby={headingId}
-				onClick={() => {
-					review.approve(documentKey);
-				}}
-			>
-				<CheckIcon aria-hidden="true" />
-				{isSending("approve")
-					? t("admin.drivers.detail.acting")
-					: t("admin.drivers.detail.approveDocument")}
-			</Button>
-			<Button
-				type="button"
-				variant="outline"
-				disabled={isBusy}
-				aria-describedby={headingId}
-				onClick={() => {
-					review.startReject(documentKey);
-				}}
-			>
-				<XIcon aria-hidden="true" />
-				{isSending("reject")
-					? t("admin.drivers.detail.acting")
-					: t("admin.drivers.detail.rejectDocument")}
-			</Button>
+			<div className="flex flex-wrap gap-2">
+				<ToggleChip
+					className="rounded-md"
+					selected={drafted?.decision === "APPROVED"}
+					disabled={isLocked}
+					aria-describedby={headingId}
+					onClick={() => {
+						review.approve(document);
+					}}
+				>
+					{t("admin.drivers.detail.approveDocument")}
+				</ToggleChip>
+				<ToggleChip
+					className="rounded-md"
+					selected={drafted?.decision === "REJECTED"}
+					disabled={isLocked}
+					aria-describedby={headingId}
+					onClick={() => {
+						review.startReject(document.key);
+					}}
+				>
+					{t("admin.drivers.detail.rejectDocument")}
+				</ToggleChip>
+			</div>
+			{drafted?.decision === "APPROVED" ? (
+				<p className="text-body-md text-muted-foreground">
+					{t("admin.drivers.detail.draftedApproval")}
+				</p>
+			) : null}
+			{drafted?.decision === "REJECTED" ? (
+				<div className="flex flex-col gap-1 rounded-md bg-muted p-3">
+					<span className="text-body-md font-medium">
+						{t("admin.drivers.detail.draftedRejection")}
+					</span>
+					<ReasonsAndNote rejection={drafted} />
+					<Button
+						type="button"
+						variant="ghost"
+						className="w-fit"
+						disabled={isLocked}
+						aria-describedby={headingId}
+						onClick={() => {
+							review.startReject(document.key);
+						}}
+					>
+						<PencilIcon aria-hidden="true" />
+						{t("admin.drivers.detail.editRejection")}
+					</Button>
+				</div>
+			) : null}
 		</div>
 	);
 }

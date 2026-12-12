@@ -1,6 +1,7 @@
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { LeaveUnsavedGuard } from "@/components/Dialogs/LeaveUnsavedGuard";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
@@ -13,9 +14,9 @@ import { DriverDetailFacts } from "../components/DriverDetailFacts";
 import { DriverDocumentList } from "../components/DriverDocumentList";
 import { DriverDetail } from "../driver-detail";
 import { driverReviewRules } from "../driver-review-rules";
-import { useDocumentReview } from "../use-document-review";
 import { useDriverActions } from "../use-driver-actions";
 import { DriverDetailError, useDriverDetail } from "../use-driver-detail";
+import { useReviewDraft } from "../use-review-draft";
 
 type DriverDetailPageProps = {
 	readonly driverId: string;
@@ -57,10 +58,10 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 	const reloadAfterStale = async (): Promise<void> => {
 		await detail.reload().catch(() => undefined);
 	};
-	const review = useDocumentReview({
+	const review = useReviewDraft({
 		driverId,
 		onUpdated: detail.setDriver,
-		onStale: reloadAfterStale,
+		reload: detail.reload,
 	});
 	const driverActions = useDriverActions({
 		driverId,
@@ -77,7 +78,7 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 		(detail.driver && driverName(detail.driver)) ??
 		t("admin.drivers.detail.title");
 	const rules = detail.driver
-		? driverReviewRules(detail.driver, me?.access ?? null)
+		? driverReviewRules(detail.driver, me?.access ?? null, review.draft)
 		: null;
 	return (
 		<PageLayout
@@ -118,18 +119,26 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 								optionalDocumentPending={rules.optionalDocumentPending}
 								consentNotice={rules.consentNotice}
 								actions={driverActions}
-								isOtherDecisionPending={review.pending !== null}
+								isOtherDecisionPending={review.isSubmitting}
 							/>
 						}
 					/>
 					<DriverDocumentList
+						latestReviewId={detail.driver.latestReviewId}
 						documents={rules.documents}
+						offeredReview={rules.review}
 						changesRequested={rules.changesRequested}
 						review={review}
 						isOtherDecisionPending={driverActions.pending !== null}
 					/>
 				</>
 			) : null}
+			<LeaveUnsavedGuard
+				shouldBlock={() => rules?.review.isUnsent ?? false}
+				title={t("admin.drivers.detail.leaveTitle")}
+				description={t("admin.drivers.detail.leaveDescription")}
+				confirmLabel={t("admin.drivers.detail.leaveConfirm")}
+			/>
 		</PageLayout>
 	);
 }

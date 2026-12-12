@@ -7,5 +7,6 @@ export const Route = createFileRoute("/_private/admin/drivers/$id")({
 
 function DriverDetailRoute() {
 	const { id } = Route.useParams();
-	return <DriverDetailPage driverId={id} />;
+	// Keyed so a drafted Review never carries over to another Driver.
+	return <DriverDetailPage key={id} driverId={id} />;
 }
