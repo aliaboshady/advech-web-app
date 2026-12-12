@@ -43,6 +43,8 @@ export type TextInputProps = {
 	error?: string;
 	dir?: Dir | "auto";
 	disabled?: boolean;
+	/** For a field that is the reason the Admin came here. */
+	autoFocus?: boolean;
 	maxLength?: number;
 	/** Shows a required marker next to the label. Validation stays with the form. */
 	required?: boolean;
@@ -72,6 +74,7 @@ const TextInput = ({
 	error,
 	dir = "ltr",
 	disabled,
+	autoFocus,
 	maxLength,
 	required,
 	isTextArea = false,
@@ -126,6 +129,7 @@ const TextInput = ({
 						dir={dir}
 						id={name}
 						name={name}
+						autoFocus={autoFocus}
 						value={value}
 						onChange={(e) => {
 							e.preventDefault();

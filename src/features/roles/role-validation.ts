@@ -1,7 +1,7 @@
 import * as Yup from "yup";
 
 const ROLE_NAME_MIN_LENGTH = 2;
-const ROLE_NAME_MAX_LENGTH = 100;
+export const ROLE_NAME_MAX_LENGTH = 100;
 const ROLE_DESCRIPTION_MAX_LENGTH = 500;
 
 /** Client-side limits for a Role name and description, matching the backend. */

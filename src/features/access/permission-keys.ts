@@ -9,6 +9,7 @@ export const PERMISSION_KEYS = [
 	"roles:manage",
 	"admins:invite",
 	"admins:read",
+	"campaigns:read",
 	"lookups:manage",
 	"rejection-reasons:manage",
 ] as const;

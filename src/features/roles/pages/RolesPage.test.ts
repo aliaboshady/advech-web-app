@@ -1,6 +1,7 @@
-import { createElement, type ReactNode } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import type { RoleSelection } from "../components/RoleList";
 import type { Role } from "../types";
 
 vi.mock("react-i18next", () => ({
@@ -11,45 +12,82 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
-	Link: ({ to, children }: { to: string; children: ReactNode }) =>
-		createElement("a", { href: to }, children),
-}));
-
-// A static render never opens the dialog.
-vi.mock("../components/DeleteRoleDialog", () => ({
-	DeleteRoleDialog: () => null,
+	Link: ({
+		to,
+		params,
+		children,
+	}: {
+		to: string;
+		params?: { id: string };
+		children?: unknown;
+	}) =>
+		createElement(
+			"a",
+			{ href: params ? to.replace("$id", params.id) : to },
+			children as never,
+		),
 }));
 
 const { RolesPage } = await import("./RolesPage");
 
-const reviewer: Role = {
-	id: "role-reviewer",
-	name: "Reviewer",
-	permissions: ["advertisers:review"],
+const role = (id: string, name: string): Role => ({
+	id,
+	name,
+	permissions: ["drivers:read"],
 	adminCount: 2,
 	createdAt: "2026-11-01T09:00:00.000Z",
 	updatedAt: "2026-11-01T09:00:00.000Z",
-};
+});
+
+const roles = [role("reviewer", "Reviewer"), role("lead", "Lead")];
 
 describe("RolesPage", () => {
-	it("offers Create Role once, in the page header, when there are Roles", () => {
-		const html = renderPage([reviewer]);
-		expect(header(html)).toContain("admin.roles.create");
-		expect(html.match(/href="\/admin\/roles\/new"/g)).toHaveLength(1);
+	it("links to every Role but the open one, which is marked current", () => {
+		const html = renderPage(roles, "reviewer");
+		expect(html).toContain('href="/admin/roles/lead"');
+		expect(html).not.toContain('href="/admin/roles/reviewer"');
+		expect(html).toMatch(/aria-current="page"[^>]*><span[^>]*>Reviewer/);
 	});
 
-	it("moves Create Role into the empty state when there are none", () => {
-		const html = renderPage([]);
-		expect(html).toContain("admin.roles.empty");
-		expect(header(html)).not.toContain("admin.roles.create");
-		expect(html.match(/href="\/admin\/roles\/new"/g)).toHaveLength(1);
+	it("lists a Role being written as not saved yet", () => {
+		const html = renderPage(roles, "new");
+		expect(html).toMatch(
+			/aria-current="page"[^>]*><span[^>]*>admin\.roles\.newRole/,
+		);
+		expect(html).toContain("admin.roles.notSaved");
+	});
+
+	it("offers a way back to the list only once something is open", () => {
+		expect(renderPage(roles, "lead")).toContain("admin.roles.back");
+		expect(renderPage(roles, null)).not.toContain("admin.roles.back");
+	});
+
+	it("offers New Role once, in the header or the empty state", () => {
+		for (const list of [roles, []]) {
+			const html = renderPage(list, null);
+			expect(html.match(/href="\/admin\/roles\/new"/g)).toHaveLength(1);
+		}
+		expect(renderPage([], null)).toContain("admin.roles.empty");
+	});
+
+	it("shows the draft, not the empty state, for the first Role", () => {
+		expect(renderPage([], "new")).not.toContain("admin.roles.empty");
+	});
+
+	it("says why the list could not load", () => {
+		const html = renderToStaticMarkup(
+			createElement(RolesPage, {
+				roles: [],
+				rolesError: { code: "ROLE_NOT_FOUND", message: "", details: [] },
+				selection: null,
+			}),
+		);
+		expect(html).not.toContain("admin.roles.empty");
 	});
 });
 
-function renderPage(roles: Role[]): string {
-	return renderToStaticMarkup(createElement(RolesPage, { roles }));
-}
-
-function header(html: string): string {
-	return html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+function renderPage(list: Role[], selection: RoleSelection): string {
+	return renderToStaticMarkup(
+		createElement(RolesPage, { roles: list, rolesError: null, selection }),
+	);
 }

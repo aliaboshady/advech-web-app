@@ -1,25 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { observePermissionDenied } from "@/features/access/observe-permission-denied";
-import { listPermissions } from "@/features/roles/api/list-permissions";
-import { RoleFormPage } from "@/features/roles/pages/RoleFormPage";
+import { RolePage } from "@/features/roles/pages/RolePage";
 
 export const Route = createFileRoute("/_private/admin/roles/new")({
-	beforeLoad: async () => {
-		const response = await listPermissions();
-		observePermissionDenied(response.error);
-		return { permissions: response.data ?? [] };
-	},
+	/** `from` is the Role a copy starts from. */
+	validateSearch: (search: Record<string, unknown>): { from?: string } =>
+		typeof search.from === "string" ? { from: search.from } : {},
 	component: NewRoleRoute,
 });
 
 function NewRoleRoute() {
-	const { permissions } = Route.useRouteContext();
+	const { me, roles, permissions } = Route.useRouteContext();
+	const { from } = Route.useSearch();
 	return (
-		<RoleFormPage
-			mode="create"
+		<RolePage
+			roles={roles}
 			permissions={permissions}
-			existingRole={null}
-			roleError={null}
+			access={me?.access ?? null}
+			roleId={null}
+			copyFromId={from}
 		/>
 	);
 }

@@ -1,33 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { observePermissionDenied } from "@/features/access/observe-permission-denied";
-import { getRole } from "@/features/roles/api/get-role";
-import { listPermissions } from "@/features/roles/api/list-permissions";
-import { RoleFormPage } from "@/features/roles/pages/RoleFormPage";
+import { RolePage } from "@/features/roles/pages/RolePage";
 
 export const Route = createFileRoute("/_private/admin/roles/$id")({
-	beforeLoad: async ({ params }) => {
-		const [roleResponse, permissionsResponse] = await Promise.all([
-			getRole(params.id),
-			listPermissions(),
-		]);
-		observePermissionDenied(roleResponse.error ?? permissionsResponse.error);
-		return {
-			role: roleResponse.data ?? null,
-			roleError: roleResponse.error ?? null,
-			permissions: permissionsResponse.data ?? [],
-		};
-	},
 	component: EditRoleRoute,
 });
 
 function EditRoleRoute() {
-	const { role, roleError, permissions } = Route.useRouteContext();
+	const { me, roles, permissions } = Route.useRouteContext();
+	const { id } = Route.useParams();
 	return (
-		<RoleFormPage
-			mode="edit"
+		<RolePage
+			roles={roles}
 			permissions={permissions}
-			existingRole={role}
-			roleError={roleError}
+			access={me?.access ?? null}
+			roleId={id}
 		/>
 	);
 }
