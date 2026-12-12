@@ -105,7 +105,7 @@ export type DriverReviewRules = {
 	readonly documents: readonly OfferedDocument[];
 	readonly consentNotice: ConsentNotice;
 	readonly review: OfferedReview;
-	/** The Driver was asked for changes; pending Documents wait until they are back. */
+	/** The Driver was asked for changes and may still be resubmitting. */
 	readonly changesRequested: boolean;
 	/** An optional Document is still pending; it cannot be reviewed once the Driver is approved. */
 	readonly optionalDocumentPending: boolean;
@@ -296,13 +296,12 @@ export function driverReviewRules(
 	draft: ReviewDraft = {},
 ): DriverReviewRules {
 	const mayReviewDocuments = mayAdmin(access, "documents:review");
-	// In NEEDS_CHANGES the backend takes no first decision, only revisions.
-	const takesDecisions = driver.status === "PENDING_REVIEW";
-	const takesRevisions = takesDecisions || driver.status === "NEEDS_CHANGES";
+	const takesDecisions =
+		driver.status === "PENDING_REVIEW" || driver.status === "NEEDS_CHANGES";
 	const documents = driver.documents.map((document): OfferedDocument => {
 		const isRevision =
 			mayReviewDocuments &&
-			takesRevisions &&
+			takesDecisions &&
 			(document.status === "APPROVED" || document.status === "REJECTED");
 		const canReview =
 			isRevision ||
