@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Translate } from "../audit-changes";
 import { type DayHeading, groupEventsByDay } from "../audit-day-groups";
 import type { AuditEvent } from "../types";
 import { AuditEventItem } from "./AuditEventItem";
@@ -8,11 +7,10 @@ import { AuditEventItem } from "./AuditEventItem";
 type Props = {
 	readonly events: readonly AuditEvent[];
 	readonly now: Date;
-	readonly translate: Translate;
 };
 
 /** Events newest first, under one heading per local day. */
-export function AuditTimeline({ events, now, translate }: Props) {
+export function AuditTimeline({ events, now }: Props) {
 	const groups = groupEventsByDay(events, now);
 	return (
 		<div className="flex flex-col gap-section">
@@ -26,7 +24,6 @@ export function AuditTimeline({ events, now, translate }: Props) {
 							<AuditEventItem
 								key={event.id}
 								event={event}
-								translate={translate}
 								isLast={index === group.events.length - 1}
 							/>
 						))}

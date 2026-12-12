@@ -1249,7 +1249,8 @@
 				"reference": "Event reference",
 				"copyReference": "Copy reference",
 				"copied": "Reference copied",
-				"copyFailed": "The reference could not be copied."
+				"copyFailed": "The reference could not be copied.",
+				"changedTo": "to"
 			},
 			"detail": {
 				"fromTo": "{{from}} to {{to}}"

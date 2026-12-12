@@ -251,9 +251,6 @@ describe("AuditLogPage", () => {
 });
 
 describe("AuditEventDetails", () => {
-	const t = (key: string, options?: Record<string, unknown>) =>
-		options ? `${key}${JSON.stringify(options)}` : key;
-
 	it("shows target, actor, source, session, changes, reason and the reference", () => {
 		const html = renderToStaticMarkup(
 			createElement(AuditEventDetails, {
@@ -262,7 +259,6 @@ describe("AuditEventDetails", () => {
 					sessionId: "sess-5d1c",
 					reason: "Unpaid invoices",
 				}),
-				translate: t,
 			}),
 		);
 		expect(html).toContain("Acme Foods");
@@ -276,6 +272,16 @@ describe("AuditEventDetails", () => {
 		expect(html).toContain("admin.auditLog.details.copyReference");
 	});
 
+	it("names an actor with no email or name by their id", () => {
+		const html = renderToStaticMarkup(
+			createElement(AuditEventDetails, {
+				event: auditEvent({ actor: { id: "u-7", name: " ", email: "" } }),
+			}),
+		);
+		expect(html).toContain("u-7");
+		expect(html).not.toContain("admin.auditLog.noActor");
+	});
+
 	it("renders cleanly with no actor, source, session, reason or changes", () => {
 		const html = renderToStaticMarkup(
 			createElement(AuditEventDetails, {
@@ -284,7 +290,6 @@ describe("AuditEventDetails", () => {
 					target: { type: "admin", id: "u-2", label: null },
 					changes: [],
 				}),
-				translate: t,
 			}),
 		);
 		expect(html).toContain("admin.auditLog.noActor");

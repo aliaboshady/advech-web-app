@@ -15,26 +15,27 @@ import {
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { auditActionVisual } from "../audit-actions";
+import { type AuditChangeLine, describeAuditChanges } from "../audit-changes";
 import {
-	type AuditChangeLine,
-	describeAuditChanges,
-	type Translate,
-} from "../audit-changes";
-import { auditEventSummary, auditTargetName } from "../audit-event-summary";
+	auditActorContact,
+	auditEventSummary,
+	auditTargetName,
+} from "../audit-event-summary";
 import type { AuditEvent } from "../types";
+import { useTranslate } from "../use-translate";
 
 const DASH = "—";
 
 type Props = {
 	readonly event: AuditEvent;
-	readonly translate: Translate;
 	/** The last event of its day draws no line below its icon. */
 	readonly isLast: boolean;
 };
 
 /** One event on the timeline: icon, title, severity, time, and its details. */
-export function AuditEventItem({ event, translate, isLast }: Props) {
+export function AuditEventItem({ event, isLast }: Props) {
 	const { t, i18n } = useTranslation();
+	const translate = useTranslate();
 	const visual = auditActionVisual(event.action);
 	const title = visual.titleKey ? t(visual.titleKey) : event.action;
 	const summary = auditEventSummary(event, translate);
@@ -82,7 +83,7 @@ export function AuditEventItem({ event, translate, isLast }: Props) {
 						/>
 					</CollapsibleTrigger>
 					<CollapsibleContent className="border-t border-border">
-						<AuditEventDetails event={event} translate={translate} />
+						<AuditEventDetails event={event} />
 					</CollapsibleContent>
 				</Collapsible>
 			</div>
@@ -117,19 +118,14 @@ function Fact({
 }
 
 /** Target, actor, source, changes, reason and the event's reference. */
-export function AuditEventDetails({
-	event,
-	translate,
-}: {
-	event: AuditEvent;
-	translate: Translate;
-}) {
+export function AuditEventDetails({ event }: { event: AuditEvent }) {
 	const { t } = useTranslation();
+	const translate = useTranslate();
 	const lines = describeAuditChanges(event, translate);
+	const contact = auditActorContact(event.actor);
 	const actor =
-		event.actor === null
-			? t("admin.auditLog.noActor")
-			: (event.actor.email ?? event.actor.name ?? event.actor.id);
+		contact ??
+		(event.actor === null ? t("admin.auditLog.noActor") : event.actor.id);
 	const copyReference = () => {
 		navigator.clipboard.writeText(event.id).then(
 			() => toast.success(t("admin.auditLog.details.copied")),
@@ -192,6 +188,7 @@ export function AuditEventDetails({
 }
 
 function ChangeList({ lines }: { lines: readonly AuditChangeLine[] }) {
+	const { t } = useTranslation();
 	return (
 		<ul className="flex flex-col gap-1.5">
 			{lines.map((line) => (
@@ -203,7 +200,7 @@ function ChangeList({ lines }: { lines: readonly AuditChangeLine[] }) {
 								<span>{line.from}</span>
 								<ArrowRightIcon
 									role="img"
-									aria-label="→"
+									aria-label={t("admin.auditLog.details.changedTo")}
 									className="size-3.5 text-muted-foreground rtl:-scale-x-100"
 								/>
 							</>

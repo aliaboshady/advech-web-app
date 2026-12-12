@@ -9,6 +9,7 @@ import { BackendResponse } from "@/types";
 import { exportAuditEvents } from "./api/export-audit-events";
 import { listAuditEvents } from "./api/list-audit-events";
 import {
+	AUDIT_LOG_PATH,
 	type AuditLogSearch,
 	buildAuditQuery,
 	formatLocalDay,
@@ -39,7 +40,7 @@ function saveFile(blob: Blob, fileName: string): void {
  */
 export function useAuditLog() {
 	const { i18n } = useTranslation();
-	const url = useListSearch("/admin/audit-log", parseAuditLogSearch);
+	const url = useListSearch(AUDIT_LOG_PATH, parseAuditLogSearch);
 	const [state, dispatch] = useReducer(auditLogReducer, AUDIT_LOG_INITIAL);
 	const generation = useRef(0);
 	const { request: requestPage } = useRequest<
@@ -52,7 +53,7 @@ export function useAuditLog() {
 	>(exportAuditEvents);
 
 	const fetchPage = (
-		own: number,
+		forGeneration: number,
 		query: Parameters<typeof listAuditEvents>[0]["query"],
 		page: number,
 	) => {
@@ -60,15 +61,15 @@ export function useAuditLog() {
 			(response) =>
 				dispatch({
 					type: "loaded",
-					generation: own,
+					generation: forGeneration,
 					page,
 					events: response.data ?? [],
 					meta: response.meta ?? null,
 				}),
 			(error: AuditLogError) => {
-				dispatch({ type: "failed", generation: own, error });
+				dispatch({ type: "failed", generation: forGeneration, error });
 				// The first page shows its own error; a later one keeps the list.
-				if (page > 1 && own === generation.current) {
+				if (page > 1 && forGeneration === generation.current) {
 					toast.error(
 						isErrorResponse(error)
 							? resolveErrorMessage(error, i18n.language)

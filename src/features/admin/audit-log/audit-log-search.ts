@@ -1,5 +1,8 @@
 import { AUDIT_CATEGORIES, type AuditCategory } from "./types";
 
+/** The Audit log's list path, as the sidebar and the list memory name it. */
+export const AUDIT_LOG_PATH = "/admin/audit-log";
+
 export const AUDIT_RANGES = ["24h", "7d", "30d", "any", "custom"] as const;
 
 export type AuditRange = (typeof AUDIT_RANGES)[number];
@@ -54,7 +57,8 @@ export function formatLocalDay(date: Date): string {
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function startOfDay(date: Date): Date {
+/** Midnight at the start of `date`'s local day. */
+export function startOfDay(date: Date): Date {
 	return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 

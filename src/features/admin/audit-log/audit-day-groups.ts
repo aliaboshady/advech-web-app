@@ -12,9 +12,7 @@ export type DayGroup<E> = {
 	readonly events: readonly E[];
 };
 
-function localMidnight(date: Date): Date {
-	return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
+import { startOfDay as localMidnight } from "./audit-log-search";
 
 function sameDay(left: Date, right: Date): boolean {
 	return localMidnight(left).getTime() === localMidnight(right).getTime();

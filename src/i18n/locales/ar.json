@@ -1249,7 +1249,8 @@
 				"reference": "مرجع الحدث",
 				"copyReference": "نسخ المرجع",
 				"copied": "تم نسخ المرجع",
-				"copyFailed": "تعذّر نسخ المرجع."
+				"copyFailed": "تعذّر نسخ المرجع.",
+				"changedTo": "إلى"
 			},
 			"detail": {
 				"fromTo": "{{from}} إلى {{to}}"

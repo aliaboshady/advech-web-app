@@ -19,6 +19,11 @@ export function auditTargetName(target: AuditTarget): string | null {
 	return filled(target.label) ?? filled(target.id);
 }
 
+/** The actor as the details show them: email, else name; null when there is none. */
+export function auditActorContact(actor: AuditEvent["actor"]): string | null {
+	return actor === null ? null : (filled(actor.email) ?? filled(actor.name));
+}
+
 /** Up to two letters: first and last word, or an email's first letter. */
 export function initialsOf(text: string): string | null {
 	const trimmed = text.trim();

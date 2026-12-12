@@ -9,7 +9,7 @@ import { adminMayOpenPath } from "@/features/access/admin-sidebar";
 import { AdminNoAccess } from "@/features/admin/components/AdminNoAccess";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { isErrorResponse } from "@/lib/utils";
-import type { Translate } from "../audit-changes";
+import { AUDIT_LOG_PATH } from "../audit-log-search";
 import type { AuditLogError } from "../audit-log-state";
 import { AuditCategoryTabs } from "../components/AuditCategoryTabs";
 import { AuditRangePicker } from "../components/AuditRangePicker";
@@ -18,8 +18,6 @@ import {
 	AuditTimelineSkeleton,
 } from "../components/AuditTimeline";
 import { type AuditLog, useAuditLog } from "../use-audit-log";
-
-const AUDIT_LOG_PATH = "/admin/audit-log";
 
 /** What Admins did, newest first. Hidden, with no request, without `audit:read`. */
 export function AuditLogPage() {
@@ -38,8 +36,6 @@ function AuditLogScreen() {
 /** The screen for a given state; split from the hook so it can be rendered on its own. */
 export function AuditLogView({ log, now }: { log: AuditLog; now: Date }) {
 	const { t, i18n } = useTranslation();
-	const translate: Translate = (key, options) =>
-		t(key as never, options as never) as unknown as string;
 	const { state } = log;
 	const total = state.meta?.total;
 	return (
@@ -75,12 +71,7 @@ export function AuditLogView({ log, now }: { log: AuditLog; now: Date }) {
 				category={log.search.category}
 				onChange={(category) => log.setFilters({ category })}
 			>
-				<TimelineBody
-					log={log}
-					now={now}
-					translate={translate}
-					language={i18n.language}
-				/>
+				<TimelineBody log={log} now={now} language={i18n.language} />
 			</AuditCategoryTabs>
 		</PageLayout>
 	);
@@ -89,12 +80,10 @@ export function AuditLogView({ log, now }: { log: AuditLog; now: Date }) {
 function TimelineBody({
 	log,
 	now,
-	translate,
 	language,
 }: {
 	log: AuditLog;
 	now: Date;
-	translate: Translate;
 	language: string;
 }) {
 	const { t } = useTranslation();
@@ -147,7 +136,7 @@ function TimelineBody({
 	const isLoadingMore = state.status === "loadingMore";
 	return (
 		<div className="flex flex-col gap-section">
-			<AuditTimeline events={state.events} now={now} translate={translate} />
+			<AuditTimeline events={state.events} now={now} />
 			{log.hasMore ? (
 				<div className="flex justify-center">
 					<Button
