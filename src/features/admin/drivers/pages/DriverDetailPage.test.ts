@@ -3,11 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DriverDetail, DriverDocument } from "../driver-detail";
 
-const ui = vi.hoisted(() => ({ language: "en" }));
+const mockI18n = vi.hoisted(() => ({ language: "en" }));
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string) => key,
-		i18n: { language: ui.language, dir: () => "ltr" },
+		i18n: { language: mockI18n.language, dir: () => "ltr" },
 	}),
 }));
 
@@ -97,7 +97,7 @@ const render = () =>
 describe("DriverDetailPage", () => {
 	beforeEach(() => {
 		detail.driver = omar;
-		ui.language = "en";
+		mockI18n.language = "en";
 		admin.permissions = ["drivers:read", "drivers:approve", "documents:review"];
 	});
 
@@ -147,7 +147,7 @@ describe("DriverDetailPage", () => {
 	});
 
 	it("lists the Rejection reasons in Arabic on an Arabic dashboard", () => {
-		ui.language = "ar";
+		mockI18n.language = "ar";
 		detail.driver = withDocument(rejected);
 		const html = render();
 		expect(html).toMatch(/<li[^>]*>الصورة غير واضحة<\/li>/);
