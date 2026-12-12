@@ -10,9 +10,15 @@ vi.mock("react-i18next", () => ({
 	}),
 }));
 
+/** What the leave guard last asked the router to block on. */
+let shouldBlock: () => boolean = () => false;
+
 vi.mock("@tanstack/react-router", () => ({
 	useRouter: () => ({}),
-	useBlocker: () => ({ status: "idle" }),
+	useBlocker: (options: { shouldBlockFn: () => boolean }) => {
+		shouldBlock = options.shouldBlockFn;
+		return { status: "idle" };
+	},
 	Link: ({ children }: { children?: unknown }) =>
 		createElement("a", null, children as never),
 }));
@@ -77,6 +83,15 @@ describe("RoleEditor", () => {
 		expect(render(driverRole)).toContain("admin.roles.duplicate");
 		expect(render(null)).not.toContain("admin.roles.duplicate");
 		expect(render(null)).not.toContain("admin.roles.delete");
+	});
+
+	it("asks before leaving an unsaved copy, but not a blank or unchanged Role", () => {
+		render(null, driverRole);
+		expect(shouldBlock()).toBe(true);
+		render(null);
+		expect(shouldBlock()).toBe(false);
+		render(driverRole);
+		expect(shouldBlock()).toBe(false);
 	});
 
 	it("starts a copy with the source's Permissions under a copy name", () => {

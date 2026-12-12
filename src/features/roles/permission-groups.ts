@@ -1,3 +1,4 @@
+import type { PermissionKey } from "@/features/access/permission-keys";
 import { permissionPickerItems } from "./permission-picker-items";
 import { Permission } from "./types";
 
@@ -9,7 +10,10 @@ const GROUPS = [
 	{ id: "access", keys: ["admins:read", "admins:invite", "roles:manage"] },
 	{ id: "campaigns", keys: ["campaigns:read"] },
 	{ id: "setup", keys: ["lookups:manage", "rejection-reasons:manage"] },
-] as const;
+] as const satisfies readonly {
+	id: string;
+	keys: readonly PermissionKey[];
+}[];
 
 export type PermissionGroupId = (typeof GROUPS)[number]["id"] | "other";
 
@@ -41,12 +45,19 @@ export function groupPermissions(
 	return [...named, other].filter((group) => group.items.length > 0);
 }
 
+export function heldCount(
+	items: readonly Permission[],
+	selectedKeys: readonly string[],
+): number {
+	return items.filter((item) => selectedKeys.includes(item.key)).length;
+}
+
 /** What a group's checkbox shows. */
 export function groupState(
 	items: readonly Permission[],
 	selectedKeys: readonly string[],
 ): boolean | "indeterminate" {
-	const held = items.filter((item) => selectedKeys.includes(item.key)).length;
+	const held = heldCount(items, selectedKeys);
 	if (held === 0) {
 		return false;
 	}

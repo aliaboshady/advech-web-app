@@ -147,6 +147,10 @@ export function RoleEditor({
 
 	function save(event: React.FormEvent) {
 		event.preventDefault();
+		// Enter submits the form even while there is no Save button.
+		if (existingRole && !changed) {
+			return;
+		}
 		if (
 			existingRole &&
 			removesOwnRolesManage(
@@ -282,7 +286,8 @@ export function RoleEditor({
 				) : null}
 			</form>
 			<LeaveUnsavedGuard
-				shouldBlock={() => !finished.current && changed}
+				// A copy is unsaved work even before it is touched.
+				shouldBlock={() => !finished.current && (changed || copyOf !== null)}
 				title={t("admin.roles.leave.title")}
 				description={t("admin.roles.leave.description")}
 				confirmLabel={t("admin.roles.leave.confirm")}

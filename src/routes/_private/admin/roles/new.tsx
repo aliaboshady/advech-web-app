@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RoleEditor } from "@/features/roles/components/RoleEditor";
+import { RolePage } from "@/features/roles/pages/RolePage";
 
 export const Route = createFileRoute("/_private/admin/roles/new")({
 	/** `from` is the Role a copy starts from. */
@@ -12,13 +12,12 @@ function NewRoleRoute() {
 	const { me, roles, permissions } = Route.useRouteContext();
 	const { from } = Route.useSearch();
 	return (
-		<RoleEditor
-			key={from ?? ""}
+		<RolePage
 			roles={roles}
 			permissions={permissions}
 			access={me?.access ?? null}
-			existingRole={null}
-			copyOf={roles.find((role) => role.id === from) ?? null}
+			roleId={null}
+			copyFromId={from}
 		/>
 	);
 }

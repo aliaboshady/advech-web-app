@@ -11,6 +11,7 @@ import { permissionCopyId } from "../permission-copy";
 import {
 	groupPermissions,
 	groupState,
+	heldCount,
 	PermissionGroup,
 	toggleGroup,
 	togglePermission,
@@ -77,9 +78,7 @@ function PermissionSection({
 						<span className="flex-1">{name}</span>
 						<span className="text-body-md font-normal text-muted-foreground">
 							{t("admin.roles.groupCount", {
-								selected: group.items.filter((item) =>
-									selectedKeys.includes(item.key),
-								).length,
+								selected: heldCount(group.items, selectedKeys),
 								total: group.items.length,
 							})}
 						</span>
