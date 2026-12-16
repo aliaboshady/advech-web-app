@@ -102,7 +102,8 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 **Magnetic button**: the page's main primary button leans slightly toward a nearby pointer.
 - Use when: the single main primary button of a page header or empty state ("New campaign", "New role"). Opt-in on the shared button.
 - Don't use when: forms, dialogs, tables, menus, or any second button.
-- Tokens: `ease-spring` for the return. Small maximum offset.
+- Tokens: `duration-slow`, `ease-spring` for the lean and the return. Small maximum offset (6px, a quarter of the way toward the pointer, from 24px outside the edges).
+- Behaviour: `<Button magnetic>`; the lean never passes the pointer, so a click on the button always lands on it. Built on the shared `usePointerTracking` hook.
 - Reduced motion: off. Also off on coarse pointers.
 - RTL: follows the pointer, nothing to mirror.
 
