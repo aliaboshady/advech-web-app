@@ -5,10 +5,11 @@ import { LeaveUnsavedGuard } from "@/components/Dialogs/LeaveUnsavedGuard";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
+import { skeletonHandoff } from "@/components/ui/skeleton";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { lastListSearch } from "@/lib/last-list-search";
-import { isErrorResponse } from "@/lib/utils";
+import { cn, isErrorResponse } from "@/lib/utils";
 import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { DriverActionButtons } from "../components/DriverActionButtons";
 import { DriverDetailFacts } from "../components/DriverDetailFacts";
@@ -95,7 +96,9 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 			]}
 			title={title}
 			description={
-				detail.driver ? t("admin.drivers.detail.description") : undefined
+				detail.driver || detail.isLoading
+					? t("admin.drivers.detail.description")
+					: undefined
 			}
 			className="gap-section"
 		>
@@ -119,7 +122,7 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 				/>
 			) : null}
 			{detail.driver && rules ? (
-				<>
+				<div className={cn("flex flex-col gap-section", skeletonHandoff)}>
 					<DriverDetailFacts
 						driver={detail.driver}
 						consentNotice={rules.consentNotice}
@@ -158,7 +161,7 @@ export function DriverDetailPage({ driverId }: DriverDetailPageProps) {
 							)
 						}
 					/>
-				</>
+				</div>
 			) : null}
 			<LeaveUnsavedGuard
 				shouldBlock={() => rules?.review.isUnsent ?? false}
