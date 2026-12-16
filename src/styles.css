@@ -433,3 +433,28 @@ body {
     margin-inline: 0;
   }
 }
+/* Motion pattern: Toggle squash (src/components/toggle-squash.ts).
+   Two identical keyframes so alternating them restarts the squash on every
+   flip. Gated with motion-safe: where used. */
+@theme {
+  --animate-toggle-squash-a: toggle-squash-a var(--duration-fast) var(--ease-spring);
+  --animate-toggle-squash-b: toggle-squash-b var(--duration-fast) var(--ease-spring);
+  @keyframes toggle-squash-a {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.08, 0.88);
+    }
+  }
+  @keyframes toggle-squash-b {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.08, 0.88);
+    }
+  }
+}
