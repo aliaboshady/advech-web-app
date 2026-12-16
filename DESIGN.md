@@ -88,6 +88,7 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - Use when: the shared `Switch`, `Checkbox` and `ToggleChip`.
 - Don't use when: the control is not two-state (radio groups, selects).
 - Tokens: `duration-fast`, `ease-spring`. Kept short so ticking a column of rows still feels fast.
+- Behaviour: squashes when the person flips it (click, Space), not when its value changes from elsewhere (a "select all" squashes only the header checkbox). Each flip restarts the squash. Shared via `useToggleSquash` in `src/components/toggle-squash.ts`.
 - Reduced motion: no squash; the state flips at once.
 - RTL: symmetric, nothing to mirror.
 
