@@ -49,6 +49,7 @@ vi.mock("../api/withdraw-campaign", () => ({
 }));
 
 const { CampaignReviewPage } = await import("./CampaignReviewPage");
+const { CampaignStepLayout } = await import("../components/CampaignStepLayout");
 
 function campaignWith(
 	missing: string[],
@@ -110,11 +111,8 @@ describe("CampaignReviewPage", () => {
 	});
 
 	it("renders missing requirements as links to the step that fixes them", () => {
-		const html = renderToStaticMarkup(
-			createElement(CampaignReviewPage, {
-				id: "camp-1",
-				campaign: campaignWith(["flight", "inclusionZone", "notARequirement"]),
-			}),
+		const html = renderPage(
+			campaignWith(["flight", "inclusionZone", "notARequirement"]),
 		);
 		expect(html).toContain("Ramadan brand push");
 		expect(html).toContain("2026-10-01 – 2026-10-31");
@@ -209,9 +207,14 @@ const DISABLED = /\sdisabled=""/;
 const SUBMIT_BUTTON_TEXT = ">campaigns.review.submit</button>";
 const WITHDRAW_BUTTON_TEXT = ">campaigns.review.withdraw</button>";
 
+/** The Review step inside the frame the `$id` route renders around it. */
 function renderPage(campaign: Campaign): string {
 	return renderToStaticMarkup(
-		createElement(CampaignReviewPage, { id: campaign.id, campaign }),
+		createElement(
+			CampaignStepLayout,
+			{ campaign, step: "review" },
+			createElement(CampaignReviewPage, { id: campaign.id, campaign }),
+		),
 	);
 }
 

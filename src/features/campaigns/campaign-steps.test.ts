@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCampaignSteps } from "./campaign-steps";
+import { campaignStepOfRoute, getCampaignSteps } from "./campaign-steps";
 
 function states(...args: Parameters<typeof getCampaignSteps>) {
 	return getCampaignSteps(...args).map((step) => step.state);
@@ -46,5 +46,21 @@ describe("getCampaignSteps", () => {
 			"done",
 			"has-gaps",
 		]);
+	});
+});
+
+describe("campaignStepOfRoute", () => {
+	it("names the step a Campaign step route shows", () => {
+		expect(campaignStepOfRoute("/_private/campaigns/$id/targeting")).toBe(
+			"targeting",
+		);
+		expect(campaignStepOfRoute("/_private/campaigns/$id/review")).toBe(
+			"review",
+		);
+	});
+
+	it("names no step for a route that is not a step", () => {
+		expect(campaignStepOfRoute("/_private/campaigns/$id/")).toBeNull();
+		expect(campaignStepOfRoute(undefined)).toBeNull();
 	});
 });
