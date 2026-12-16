@@ -118,6 +118,7 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - Use when: any skeleton giving way to content (`DataTable` with `TableSkeletonRows`, `DetailSkeleton`, and any skeleton added later).
 - Don't use when: there is no skeleton (spinners, `TopLoader`).
 - Tokens: `duration-slow`, `ease-out`. The skeleton matches the content's size so nothing shifts.
+- How: put `skeletonHandoff` (from `ui/skeleton`) on the content that replaces the skeleton. `DataTable` does this for its rows only when skeleton rows came first; `TableSkeletonRows` and `DetailSkeleton` match the row height and `FormPanel`/`FactGrid` shapes. Keep the page description shown while loading.
 - Reduced motion: content appears at once.
 - RTL: symmetric.
 

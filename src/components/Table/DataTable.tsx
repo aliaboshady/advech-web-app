@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { skeletonHandoff } from "@/components/ui/skeleton";
 import {
 	Table,
 	TableBody,
@@ -133,6 +134,11 @@ const DataTable = ({
 	}, [items]);
 
 	const isEmpty = !items || items.length <= 0;
+	const showsSkeleton = loading && isEmpty;
+	// Rows that replace skeleton rows fade in (Skeleton handoff); rows of a
+	// table that never showed a skeleton appear as they are.
+	const [handsOff, setHandsOff] = useState(showsSkeleton);
+	if (showsSkeleton && !handsOff) setHandsOff(true);
 
 	return (
 		<div
@@ -197,13 +203,12 @@ const DataTable = ({
 					</TableHeader>
 
 					<TableBody>
-						{loading && isEmpty && (
+						{showsSkeleton && (
 							<TableSkeletonRows
-								columns={
-									columns.length +
-									(selection ? 1 : 0) +
-									(dropdownActions ? 1 : 0)
-								}
+								columns={columns.map((column) => column.cellClassName)}
+								rows={Math.min(itemsPerPage ?? 5, 10)}
+								selection={selection}
+								actions={Boolean(dropdownActions)}
 							/>
 						)}
 						{items?.map((item, i) => (
@@ -211,6 +216,7 @@ const DataTable = ({
 								key={i}
 								className={twMerge(
 									"border-border/60 hover:bg-muted/60",
+									handsOff && skeletonHandoff,
 									rowClassName?.(item),
 								)}
 							>
@@ -251,7 +257,11 @@ const DataTable = ({
 					</TableBody>
 				</Table>
 
-				{!loading && isEmpty && (emptyState ?? <NoDataFound />)}
+				{!loading && isEmpty && (
+					<div className={handsOff ? skeletonHandoff : undefined}>
+						{emptyState ?? <NoDataFound />}
+					</div>
+				)}
 			</div>
 
 			{page && setPage && paginationMeta && paginationMeta.total > 0 ? (
