@@ -1,8 +1,7 @@
-import { SearchIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FilterField } from "@/components/FilterField";
 import Dropdown from "@/components/inputs/Dropdown";
-import TextInput from "@/components/inputs/TextInput";
+import { SearchField } from "@/components/inputs/SearchField";
 import { Item } from "@/types";
 import {
 	DRIVER_QUEUE_ALL,
@@ -51,11 +50,10 @@ export function DriverQueueFilter({
 				label={t("admin.drivers.filters.search")}
 				className="@lg/pageLayout:col-span-2"
 			>
-				<TextInput
+				<SearchField
 					placeholder={t("admin.drivers.search")}
 					value={search}
 					setValue={onSearchChange}
-					icon={<SearchIcon size={15} className="text-muted-foreground" />}
 				/>
 			</FilterField>
 			<FilterField label={t("admin.drivers.filters.status")}>

@@ -1,8 +1,7 @@
-import { SearchIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FilterField } from "@/components/FilterField";
 import Dropdown from "@/components/inputs/Dropdown";
-import TextInput from "@/components/inputs/TextInput";
+import { SearchField } from "@/components/inputs/SearchField";
 import { Item } from "@/types";
 import {
 	ADVERTISER_QUEUE_ALL,
@@ -54,11 +53,10 @@ export function AdvertiserQueueFilter({
 				label={t("admin.advertisers.filters.search")}
 				className="@lg/pageLayout:col-span-2"
 			>
-				<TextInput
+				<SearchField
 					placeholder={t("admin.advertisers.search")}
 					value={search}
 					setValue={onSearchChange}
-					icon={<SearchIcon size={15} className="text-muted-foreground" />}
 				/>
 			</FilterField>
 			<FilterField label={t("admin.advertisers.filters.status")}>
