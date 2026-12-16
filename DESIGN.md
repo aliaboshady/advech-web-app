@@ -88,6 +88,7 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - Use when: the shared `Switch`, `Checkbox` and `ToggleChip`.
 - Don't use when: the control is not two-state (radio groups, selects).
 - Tokens: `duration-fast`, `ease-spring`. Kept short so ticking a column of rows still feels fast.
+- Behaviour: squashes when the person flips it (click, Space), not when its value changes from elsewhere (a "select all" squashes only the header checkbox). Each flip restarts the squash. Shared via `useToggleSquash` in `src/components/toggle-squash.ts`.
 - Reduced motion: no squash; the state flips at once.
 - RTL: symmetric, nothing to mirror.
 
@@ -111,7 +112,7 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - Use when: `CampaignStepper`, the Dashboard range picker, the sidebar's active item.
 - Don't use when: several items can be selected, or the items are not visible together.
 - Tokens: `duration-base`, `ease-out`.
-- Behaviour: one indicator, measured from the selected item; it lives in a component that persists across route changes, so it glides rather than remounting.
+- Behaviour: one indicator, measured from the selected item; it lives in a component that persists across route changes, so it glides rather than remounting. Build it with the shared `useGlide` + `GlideIndicator` (`components/Glide`): the indicator carries the selected look, the selected item drops its own background. Only a change of selection glides; the first placement (a cold load) and re-measures on resize or language change jump.
 - Reduced motion: jumps to the new item.
 - RTL: moves along the inline axis; measured positions must hold under `dir="rtl"`.
 
@@ -119,6 +120,7 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - Use when: any skeleton giving way to content (`DataTable` with `TableSkeletonRows`, `DetailSkeleton`, and any skeleton added later).
 - Don't use when: there is no skeleton (spinners, `TopLoader`).
 - Tokens: `duration-slow`, `ease-out`. The skeleton matches the content's size so nothing shifts.
+- How: put `skeletonHandoff` (from `ui/skeleton`) on the content that replaces the skeleton. `DataTable` does this for its rows only when skeleton rows came first; `TableSkeletonRows` and `DetailSkeleton` match the row height and `FormPanel`/`FactGrid` shapes. Keep the page description shown while loading.
 - Reduced motion: content appears at once.
 - RTL: symmetric.
 
@@ -133,15 +135,15 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 **Origin-aware menu**: anything anchored to a trigger grows out of that trigger, not from its own centre.
 - Use when: dropdown menu, popover, tooltip, the custom `Dropdown` input's popup, and any popup anchored to a trigger.
 - Don't use when: dialogs. They stay centred.
-- Tokens: `duration-base`, `ease-out`.
+- Tokens: `duration-base`, `ease-out`. Radix supplies the origin (`origin-(--radix-…-transform-origin)`); the enter/exit keyframes are gated with `motion-safe:`.
 - Reduced motion: appears at once.
-- RTL: the origin follows the trigger's side.
+- RTL: the origin follows the trigger's side. Radix's origin is physical, so start/end-aligned popups without an arrow add `RTL_ANCHORED_ORIGIN` (`components/ui/anchored-origin.ts`) to mirror it.
 
 **Search expand**: a list's search field widens on focus and shrinks back on blur when empty.
 - Use when: list search fields (Campaigns, Zone library, Driver and Advertiser queues, and any other list search).
 - Don't use when: the map place search, or collapsing a search into an icon.
 - Tokens: `duration-base`, `ease-out`.
-- Behaviour: wide while focused or holding a term (a term restored from the URL included); narrow only when unfocused and empty.
+- Behaviour: wide while focused or holding a term (a term restored from the URL included); narrow only when unfocused and empty. Use `components/inputs/SearchField` (narrow is `max-w-xs`, wide is the full filter slot, never wider, so narrow toolbars don't overflow); the decision is `isSearchExpanded` in `search-expand-state.ts`.
 - Reduced motion: width changes at once.
 - RTL: widens toward inline-end.
 
