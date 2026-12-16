@@ -5,6 +5,7 @@ import {
 } from "@/features/access/decide-route";
 import { clearCachedOnboarding } from "@/features/onboarding/load-cached-onboarding";
 import { clearCachedMe } from "@/features/users/load-cached-me";
+import { buildApiUrl } from "@/lib/api-url";
 import { ENV_MODES } from "@/lib/staticKeys";
 import {
 	clearTokens,
@@ -23,7 +24,6 @@ interface FetchOptions extends RequestInit {
 	skipDevLog?: boolean;
 }
 
-const API_URL = import.meta.env.VITE_API_URL;
 const ENV = import.meta.env.MODE;
 
 function redirectToLogin(): never {
@@ -136,7 +136,7 @@ export async function apiClient<T>(
 
 		if (shouldLog) console.log("🔵 ⬅️ Request:", endpoint, finalOptions);
 
-		let response = await fetch(`${API_URL}/${endpoint}`, finalOptions);
+		let response = await fetch(buildApiUrl(endpoint), finalOptions);
 
 		// --------------------------------
 		// Handle 401
@@ -148,7 +148,7 @@ export async function apiClient<T>(
 			if (accessToken) {
 				headers.set("Authorization", `Bearer ${accessToken}`);
 
-				response = await fetch(`${API_URL}/${endpoint}`, {
+				response = await fetch(buildApiUrl(endpoint), {
 					...finalOptions,
 					headers,
 				});

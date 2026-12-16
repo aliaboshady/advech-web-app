@@ -6,9 +6,11 @@ vi.mock("js-cookie", () => ({
 
 beforeAll(() => {
 	vi.stubGlobal("window", { location: { protocol: "https:" } });
+	vi.stubEnv("VITE_API_URL", "https://api.example.test/api/v1");
 });
 afterAll(() => {
 	vi.unstubAllGlobals();
+	vi.unstubAllEnvs();
 });
 
 describe("refreshAccessToken", () => {
