@@ -88,6 +88,7 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - Use when: the shared `Switch`, `Checkbox` and `ToggleChip`.
 - Don't use when: the control is not two-state (radio groups, selects).
 - Tokens: `duration-fast`, `ease-spring`. Kept short so ticking a column of rows still feels fast.
+- Behaviour: squashes when the person flips it (click, Space), not when its value changes from elsewhere (a "select all" squashes only the header checkbox). Each flip restarts the squash. Shared via `useToggleSquash` in `src/components/toggle-squash.ts`.
 - Reduced motion: no squash; the state flips at once.
 - RTL: symmetric, nothing to mirror.
 
@@ -133,15 +134,15 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 **Origin-aware menu**: anything anchored to a trigger grows out of that trigger, not from its own centre.
 - Use when: dropdown menu, popover, tooltip, the custom `Dropdown` input's popup, and any popup anchored to a trigger.
 - Don't use when: dialogs. They stay centred.
-- Tokens: `duration-base`, `ease-out`.
+- Tokens: `duration-base`, `ease-out`. Radix supplies the origin (`origin-(--radix-…-transform-origin)`); the enter/exit keyframes are gated with `motion-safe:`.
 - Reduced motion: appears at once.
-- RTL: the origin follows the trigger's side.
+- RTL: the origin follows the trigger's side. Radix's origin is physical, so start/end-aligned popups without an arrow add `RTL_ANCHORED_ORIGIN` (`components/ui/anchored-origin.ts`) to mirror it.
 
 **Search expand**: a list's search field widens on focus and shrinks back on blur when empty.
 - Use when: list search fields (Campaigns, Zone library, Driver and Advertiser queues, and any other list search).
 - Don't use when: the map place search, or collapsing a search into an icon.
 - Tokens: `duration-base`, `ease-out`.
-- Behaviour: wide while focused or holding a term (a term restored from the URL included); narrow only when unfocused and empty.
+- Behaviour: wide while focused or holding a term (a term restored from the URL included); narrow only when unfocused and empty. Use `components/inputs/SearchField` (narrow is `max-w-xs`, wide is the full filter slot, never wider, so narrow toolbars don't overflow); the decision is `isSearchExpanded` in `search-expand-state.ts`.
 - Reduced motion: width changes at once.
 - RTL: widens toward inline-end.
 

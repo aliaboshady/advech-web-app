@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import type { ComponentProps } from "react";
+import { useToggleSquash } from "@/components/toggle-squash";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,7 +19,14 @@ type Props = Omit<ComponentProps<"button">, "type"> & {
  * Pill by default; pass `rounded-md` for a grid of equal tiles.
  * Selected: soft orange tint, orange border and a check (DESIGN.md "Orange rule").
  */
-export function ToggleChip({ selected, className, children, ...props }: Props) {
+export function ToggleChip({
+	selected,
+	className,
+	children,
+	onClick,
+	...props
+}: Props) {
+	const [squashClass, squash] = useToggleSquash();
 	return (
 		<button
 			type="button"
@@ -28,8 +36,13 @@ export function ToggleChip({ selected, className, children, ...props }: Props) {
 				selected
 					? SELECTED_CHOICE_CLASSES
 					: "border-border bg-secondary/50 text-muted-foreground hover:bg-accent hover:text-foreground",
+				squashClass,
 				className,
 			)}
+			onClick={(e) => {
+				squash();
+				onClick?.(e);
+			}}
 			{...props}
 		>
 			{selected ? (
