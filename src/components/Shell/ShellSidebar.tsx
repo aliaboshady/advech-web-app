@@ -1,6 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronsUpDown, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import {
+	GLIDE_CONTAINER_CLASSES,
+	GlideIndicator,
+	glideItem,
+	useGlide,
+} from "@/components/Glide/GlideIndicator";
 import { Logo } from "@/components/Logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -28,10 +34,11 @@ import type { ShellNavGroup, ShellNavMatch, ShellUser } from "./shell-nav";
 
 /**
  * The current entry uses neutral emphasis (the accent surface and a thin bar
- * at the start edge), never orange.
+ * at the start edge), never orange. The glide indicator draws both, so the
+ * entry drops its own active background.
  */
-const CURRENT_ITEM_CLASSES =
-	"before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground";
+const CURRENT_ITEM_INDICATOR_CLASSES =
+	"rounded-md bg-sidebar-accent before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground";
 
 export function ShellSidebar({
 	area,
@@ -66,56 +73,82 @@ export function ShellSidebar({
 					</div>
 				</div>
 			</SidebarHeader>
-			<SidebarContent className="gap-0 py-2">
-				{groups.map((group) => (
-					<SidebarGroup key={group.id} className="py-1">
-						{group.labelKey ? (
-							<SidebarGroupLabel className="text-label-caps text-muted-foreground">
-								{t(group.labelKey)}
-							</SidebarGroupLabel>
-						) : null}
-						<SidebarMenu>
-							{group.items.map((item) => {
-								const isCurrent = item.id === current?.item.id;
-								// On the entry's own page the link goes nowhere new, so it
-								// is the page and is not clickable; under it (a Campaign of
-								// the list) it is a way back.
-								const isPage = isCurrent && current.isPage;
-								const label = t(item.labelKey);
-								return (
-									<SidebarMenuItem key={item.id}>
-										<SidebarMenuButton
-											asChild
-											tooltip={label}
-											isActive={isCurrent}
-											className={cn(
-												"relative h-9",
-												isCurrent && CURRENT_ITEM_CLASSES,
-												isPage && "pointer-events-none",
-											)}
-										>
-											<Link
-												to={item.to}
-												aria-current={
-													isPage ? "page" : isCurrent ? "true" : undefined
-												}
-												tabIndex={isPage ? -1 : undefined}
-											>
-												<item.icon aria-hidden />
-												<span>{label}</span>
-											</Link>
-										</SidebarMenuButton>
-									</SidebarMenuItem>
-								);
-							})}
-						</SidebarMenu>
-					</SidebarGroup>
-				))}
-			</SidebarContent>
+			<ShellNav groups={groups} current={current} />
 			<SidebarFooter className="border-t border-sidebar-border">
 				<UserMenu user={user} onLogout={onLogout} />
 			</SidebarFooter>
 		</Sidebar>
+	);
+}
+
+/**
+ * The entries, with the current entry's highlight gliding to the page opened.
+ * Its own component so the glide measures whenever the entries mount: the
+ * mobile sheet mounts them only when opened.
+ */
+function ShellNav({
+	groups,
+	current,
+}: {
+	groups: readonly ShellNavGroup[];
+	current: ShellNavMatch | null;
+}) {
+	const { t } = useTranslation();
+	const glide = useGlide<HTMLDivElement>(current?.item.id ?? null);
+	return (
+		<SidebarContent
+			ref={glide.containerRef}
+			className={cn(GLIDE_CONTAINER_CLASSES, "gap-0 py-2")}
+		>
+			<GlideIndicator
+				glide={glide}
+				className={CURRENT_ITEM_INDICATOR_CLASSES}
+			/>
+			{groups.map((group) => (
+				<SidebarGroup key={group.id} className="py-1">
+					{group.labelKey ? (
+						<SidebarGroupLabel className="text-label-caps text-muted-foreground">
+							{t(group.labelKey)}
+						</SidebarGroupLabel>
+					) : null}
+					<SidebarMenu>
+						{group.items.map((item) => {
+							const isCurrent = item.id === current?.item.id;
+							// On the entry's own page the link goes nowhere new, so it
+							// is the page and is not clickable; under it (a Campaign of
+							// the list) it is a way back.
+							const isPage = isCurrent && current.isPage;
+							const label = t(item.labelKey);
+							return (
+								<SidebarMenuItem key={item.id}>
+									<SidebarMenuButton
+										asChild
+										tooltip={label}
+										isActive={isCurrent}
+										className={cn(
+											"relative h-9 data-active:bg-transparent",
+											isPage && "pointer-events-none",
+										)}
+										{...glideItem(item.id)}
+									>
+										<Link
+											to={item.to}
+											aria-current={
+												isPage ? "page" : isCurrent ? "true" : undefined
+											}
+											tabIndex={isPage ? -1 : undefined}
+										>
+											<item.icon aria-hidden />
+											<span>{label}</span>
+										</Link>
+									</SidebarMenuButton>
+								</SidebarMenuItem>
+							);
+						})}
+					</SidebarMenu>
+				</SidebarGroup>
+			))}
+		</SidebarContent>
 	);
 }
 

@@ -4,7 +4,7 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CampaignReviewSummary } from "../components/CampaignReviewSummary";
 import { CampaignStepActionBar } from "../components/CampaignStepActionBar";
-import { CampaignStepLayout } from "../components/CampaignStepLayout";
+import { useCampaignStepGaps } from "../components/CampaignStepLayout";
 import { FormPanel } from "../components/Forms/FormPanel";
 import { SubmitCampaignAction } from "../components/SubmitCampaignAction";
 import { WithdrawCampaignAction } from "../components/WithdrawCampaignAction";
@@ -38,6 +38,7 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 		refusedGaps?.campaign === campaign
 			? refusedGaps.missing
 			: campaign.completeness.missing;
+	useCampaignStepGaps(missing);
 	const gaps = buildCampaignReviewGaps({
 		campaignId: id,
 		status: campaign.status,
@@ -46,12 +47,7 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 	const isNotEditable =
 		gaps.submit.isDisabled && gaps.submit.reason === "notEditable";
 	return (
-		<CampaignStepLayout
-			campaign={campaign}
-			step="review"
-			missing={missing}
-			description={t("campaigns.review.description")}
-		>
+		<>
 			<CampaignReviewSummary campaign={campaign} />
 			{gaps.missing.length > 0 ? (
 				<FormPanel
@@ -86,7 +82,7 @@ export function CampaignReviewPage({ id, campaign }: Props) {
 					<WithdrawCampaignAction campaign={campaign} />
 				) : null}
 			</CampaignStepActionBar>
-		</CampaignStepLayout>
+		</>
 	);
 }
 
