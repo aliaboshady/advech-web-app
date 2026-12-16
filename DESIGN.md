@@ -140,7 +140,7 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - Use when: list search fields (Campaigns, Zone library, Driver and Advertiser queues, and any other list search).
 - Don't use when: the map place search, or collapsing a search into an icon.
 - Tokens: `duration-base`, `ease-out`.
-- Behaviour: wide while focused or holding a term (a term restored from the URL included); narrow only when unfocused and empty.
+- Behaviour: wide while focused or holding a term (a term restored from the URL included); narrow only when unfocused and empty. Use `components/inputs/SearchField` (narrow is `max-w-xs`, wide is the full filter slot, never wider, so narrow toolbars don't overflow); the decision is `isSearchExpanded` in `search-expand-state.ts`.
 - Reduced motion: width changes at once.
 - RTL: widens toward inline-end.
 
