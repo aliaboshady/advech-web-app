@@ -1,10 +1,9 @@
-import { SearchIcon } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import { useTranslation } from "react-i18next";
 import { FilterField } from "@/components/FilterField";
 import { DatePicker } from "@/components/inputs/DatePicker";
 import Dropdown from "@/components/inputs/Dropdown";
-import TextInput from "@/components/inputs/TextInput";
+import { SearchField } from "@/components/inputs/SearchField";
 import { CampaignStatus, campaignStatusItems } from "../types";
 
 type Props = {
@@ -32,11 +31,10 @@ const Filter = ({
 				label={t("campaigns.list.filters.search")}
 				className="@lg/pageLayout:col-span-2"
 			>
-				<TextInput
+				<SearchField
 					placeholder={t("campaigns.list.search")}
 					value={search}
 					setValue={setSearch}
-					icon={<SearchIcon size={15} className="text-muted-foreground" />}
 				/>
 			</FilterField>
 
