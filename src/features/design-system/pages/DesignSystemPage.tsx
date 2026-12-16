@@ -115,6 +115,7 @@ import {
 import { getCampaignSteps } from "@/features/campaigns/campaign-steps";
 import { CampaignStepper } from "@/features/campaigns/components/CampaignStepper";
 import { CAMPAIGN_STATUSES } from "@/features/campaigns/types";
+import { MotionDemos } from "@/features/design-system/components/motion/MotionDemos";
 
 type Theme = "light" | "dark";
 type Direction = "ltr" | "rtl";
@@ -849,6 +850,15 @@ export default function DesignSystemPage() {
 								/>
 							</CardContent>
 						</Card>
+					</Section>
+
+					<Section title="Motion">
+						<p className="text-muted-foreground">
+							The ten motion patterns of DESIGN.md. Switch the direction above
+							to check RTL; turn on reduced motion in the OS to check each
+							fallback.
+						</p>
+						<MotionDemos />
 					</Section>
 				</main>
 			</div>

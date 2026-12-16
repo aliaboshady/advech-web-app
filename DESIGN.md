@@ -59,6 +59,105 @@ Elevation is neutral shadows (`shadow-xs` to `shadow-lg`); tables, forms and dia
 
 Under `prefers-reduced-motion` the glow becomes transparent and transitions are effectively instant (functional spinners keep running).
 
+### Motion patterns
+
+Ten named patterns. Each is a rule: every place that matches its "use when" gets it; nothing else does. No animation library: CSS, `tw-animate-css` and small hooks. Each has a live demo in the "Motion" section of the design-system page.
+
+Tokens (`src/styles.css`), never hard-coded ms or cubic-beziers:
+
+| Token | Value | Utility |
+|---|---|---|
+| `--duration-fast` | 120ms | `duration-fast` |
+| `--duration-base` | 200ms | `duration-base` |
+| `--duration-slow` | 320ms | `duration-slow` |
+| `--duration-hold` | 1000ms | `duration-hold` (a hold time read by logic, not a transition) |
+| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | `ease-out` (default for entering and moving things) |
+| `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | `ease-spring` |
+
+`duration-*` and `ease-*` set both transitions and `tw-animate-css` animations (`animate-in`, `animate-out`). In logic, read a token with `getComputedStyle(document.documentElement).getPropertyValue("--duration-hold")`.
+
+Reduced motion, how it is enforced:
+
+- The global rule only makes transition durations instant. It does not touch keyframe `animation`s, because functional spinners must keep running.
+- So every keyframe animation a pattern adds is gated with `motion-safe:` (or given a `motion-reduce:` override).
+- Anything that follows the pointer (Magnetic button, Velocity tilt) checks `prefers-reduced-motion` and a coarse pointer in JS and does nothing.
+
+RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). Anything measured in JS must work under `dir="rtl"`.
+
+**Toggle squash**: a two-state control squashes briefly as it flips.
+- Use when: the shared `Switch`, `Checkbox` and `ToggleChip`.
+- Don't use when: the control is not two-state (radio groups, selects).
+- Tokens: `duration-fast`, `ease-spring`. Kept short so ticking a column of rows still feels fast.
+- Reduced motion: no squash; the state flips at once.
+- RTL: symmetric, nothing to mirror.
+
+**Hold to confirm**: the confirm button of a destructive confirmation fires only after it is held for a moment, while it fills; releasing early cancels.
+- Use when: the confirm button of `ConfirmationDialog` in `destructive` mode (irreversible moves: delete a Zone or Role, archive a Campaign, delete a draft). The dialog, its title and its consequence text stay.
+- Don't use when: the move can be undone (Withdraw), or outside a confirmation dialog. No hold menu items: row menus open the dialog.
+- Tokens: `--duration-hold` (the hold time).
+- Behaviour: pointer or held Space/Enter. Release, pointer leave, Escape or blur cancels. Fires once. Label reads "Hold to …"; screen readers hear when it fires. Then the button shows Button to progress's pending state.
+- Reduced motion: still the full hold; progress shown without animating.
+- RTL: the fill runs from inline-start.
+
+**Magnetic button**: the page's main primary button leans slightly toward a nearby pointer.
+- Use when: the single main primary button of a page header or empty state ("New campaign", "New role"). Opt-in on the shared button.
+- Don't use when: forms, dialogs, tables, menus, or any second button.
+- Tokens: `ease-spring` for the return. Small maximum offset.
+- Reduced motion: off. Also off on coarse pointers.
+- RTL: follows the pointer, nothing to mirror.
+
+**Tab pill glide**: in a row or column where exactly one item is selected, the selection highlight slides from the old item to the new one.
+- Use when: `CampaignStepper`, the Dashboard range picker, the sidebar's active item.
+- Don't use when: several items can be selected, or the items are not visible together.
+- Tokens: `duration-base`, `ease-out`.
+- Behaviour: one indicator, measured from the selected item; it lives in a component that persists across route changes, so it glides rather than remounting.
+- Reduced motion: jumps to the new item.
+- RTL: moves along the inline axis; measured positions must hold under `dir="rtl"`.
+
+**Skeleton handoff**: a skeleton fades into the real content in exactly its place, with no layout jump.
+- Use when: any skeleton giving way to content (`DataTable` with `TableSkeletonRows`, `DetailSkeleton`, and any skeleton added later).
+- Don't use when: there is no skeleton (spinners, `TopLoader`).
+- Tokens: `duration-slow`, `ease-out`. The skeleton matches the content's size so nothing shifts.
+- Reduced motion: content appears at once.
+- RTL: symmetric.
+
+**Button to progress**: a button that sends a request narrows into a pending state, briefly shows a ✓ on success, then returns to its label.
+- Use when: every button that sends a request, via the shared button's `loading` state. Replaces hand-placed spinners.
+- Don't use when: the page loader (`TopLoader`) or data-loading spinners that aren't buttons.
+- Tokens: `duration-slow` (the ✓ hold and the width change), `ease-out`.
+- Behaviour: idle → pending → success → idle; on failure pending → idle, and the `useRequest` error toast is the only failure signal.
+- Reduced motion: same states, no width or icon movement.
+- RTL: progress runs from inline-start.
+
+**Origin-aware menu**: anything anchored to a trigger grows out of that trigger, not from its own centre.
+- Use when: dropdown menu, popover, tooltip, the custom `Dropdown` input's popup, and any popup anchored to a trigger.
+- Don't use when: dialogs. They stay centred.
+- Tokens: `duration-base`, `ease-out`.
+- Reduced motion: appears at once.
+- RTL: the origin follows the trigger's side.
+
+**Search expand**: a list's search field widens on focus and shrinks back on blur when empty.
+- Use when: list search fields (Campaigns, Zone library, Driver and Advertiser queues, and any other list search).
+- Don't use when: the map place search, or collapsing a search into an icon.
+- Tokens: `duration-base`, `ease-out`.
+- Behaviour: wide while focused or holding a term (a term restored from the URL included); narrow only when unfocused and empty.
+- Reduced motion: width changes at once.
+- RTL: widens toward inline-end.
+
+**Velocity tilt**: a showcase card tilts in 3D according to how fast the pointer moves across it.
+- Use when: showcase or preview surfaces only. None exists today: demo only.
+- Don't use when: anything people click precisely or read (forms, tables, lists).
+- Tokens: `ease-spring` for settling back.
+- Reduced motion: off. Also off on coarse pointers.
+- RTL: follows the pointer, nothing to mirror.
+
+**Liquid heart**: a like/favourite toggle fills with a liquid, springy motion.
+- Use when: a like/favourite action only. None exists today: demo only.
+- Don't use when: any other toggle (use Toggle squash).
+- Tokens: `duration-slow`, `ease-spring`.
+- Reduced motion: fills at once.
+- RTL: symmetric.
+
 ## Shell, logo and page patterns
 
 - Logo: `Logo` (`src/components/Logo.tsx`) shows the Advech icon or wordmark, orange on light and white on dark, switched by the `dark` class. Favicons live in `public/`.
@@ -92,6 +191,7 @@ Under `prefers-reduced-motion` the glow becomes transparent and transitions are 
 ## Don't
 
 - Don't use raw palette classes, hex colours or arbitrary sizes in feature code.
+- Don't hard-code durations or easing curves; use the motion tokens.
 - Don't use orange for hover, decoration or non-live status, or for borders other than a selected choice.
 - Don't use mono for body text, or put glow or glass on tables, forms or dialog bodies.
 - Don't copy landing-page hero treatments, large gradients or marketing spacing.

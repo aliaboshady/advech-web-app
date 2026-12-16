@@ -89,6 +89,39 @@ describe("design tokens", () => {
 	});
 });
 
+describe("motion tokens", () => {
+	const MOTION: [string, string][] = [
+		["duration-fast", "120ms"],
+		["duration-base", "200ms"],
+		["duration-slow", "320ms"],
+		["duration-hold", "1000ms"],
+		["ease-out", "cubic-bezier(0.22, 1, 0.36, 1)"],
+		["ease-spring", "cubic-bezier(0.34, 1.56, 0.64, 1)"],
+	];
+
+	it("defines the six motion tokens with the agreed values", () => {
+		const theme = tokens("@theme static");
+		for (const [token, expected] of MOTION) {
+			expect(theme.get(`--${token}`), `--${token}`).toBe(expected);
+		}
+	});
+
+	it("exposes every duration as a Tailwind duration utility", () => {
+		for (const step of ["fast", "base", "slow", "hold"]) {
+			expect(css).toContain(
+				`--transition-duration-${step}: var(--duration-${step});`,
+			);
+		}
+	});
+
+	it("still neutralises transition durations under reduced motion", () => {
+		const start = css.indexOf("@media (prefers-reduced-motion: reduce)");
+		expect(start).toBeGreaterThan(-1);
+		const block = css.slice(start, css.indexOf("\n}", start));
+		expect(block).toMatch(/transition-duration:\s*0\.01ms !important;/);
+	});
+});
+
 // Contrast (WCAG 2.x) for opaque hex and #rrggbbaa colours.
 type Rgb = [number, number, number];
 
