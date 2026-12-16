@@ -15,18 +15,18 @@ const EXPECTED: Record<CampaignStatus, readonly unknown[]> = {
 	],
 	NEEDS_CHANGES: [
 		{ move: "submit", prompt: "immediate" },
-		{ move: "archive", prompt: "confirm" },
+		{ move: "archive", prompt: "destructiveConfirm" },
 	],
 	PENDING_REVIEW: [
 		{ move: "withdraw", prompt: "confirm" },
-		{ move: "archive", prompt: "confirm" },
+		{ move: "archive", prompt: "destructiveConfirm" },
 	],
-	APPROVED: [{ move: "archive", prompt: "confirm" }],
-	SCHEDULED: [{ move: "archive", prompt: "confirm" }],
-	LIVE: [{ move: "archive", prompt: "confirm" }],
-	COMPLETED: [{ move: "archive", prompt: "confirm" }],
-	REJECTED: [{ move: "archive", prompt: "confirm" }],
-	PAUSED: [{ move: "archive", prompt: "confirm" }],
+	APPROVED: [{ move: "archive", prompt: "destructiveConfirm" }],
+	SCHEDULED: [{ move: "archive", prompt: "destructiveConfirm" }],
+	LIVE: [{ move: "archive", prompt: "destructiveConfirm" }],
+	COMPLETED: [{ move: "archive", prompt: "destructiveConfirm" }],
+	REJECTED: [{ move: "archive", prompt: "destructiveConfirm" }],
+	PAUSED: [{ move: "archive", prompt: "destructiveConfirm" }],
 	ARCHIVED: [],
 };
 

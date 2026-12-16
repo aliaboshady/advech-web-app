@@ -449,7 +449,9 @@
 		"selectedItems": "Selected",
 		"pickDate": "Pick a date",
 		"buttonPending": "Working…",
-		"buttonDone": "Done"
+		"buttonDone": "Done",
+		"holdTo": "Hold to {{action}}",
+		"holdHint": "Press and hold until the button fills, or hold Space or Enter. It confirms when full; let go early to cancel."
 	},
 	"errors": {
 		"invalidEmail": "Please enter a valid email address.",

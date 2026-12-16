@@ -8,14 +8,19 @@ import {
 	progressEventFor,
 } from "@/components/button-progress-state";
 
-/** `--duration-slow` in ms: the ✓ hold and the width change. */
-export function successHoldMs() {
+/** A motion duration token (for example `--duration-hold`) in ms. */
+export function durationTokenMs(name: string, fallbackMs: number) {
 	const value = getComputedStyle(document.documentElement)
-		.getPropertyValue("--duration-slow")
+		.getPropertyValue(name)
 		.trim();
 	const ms = Number.parseFloat(value);
-	if (Number.isNaN(ms)) return 320;
+	if (Number.isNaN(ms)) return fallbackMs;
 	return value.endsWith("ms") ? ms : ms * 1000;
+}
+
+/** `--duration-slow` in ms: the ✓ hold and the width change. */
+export function successHoldMs() {
+	return durationTokenMs("--duration-slow", 320);
 }
 
 /**

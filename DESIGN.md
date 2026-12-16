@@ -93,12 +93,12 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - RTL: symmetric, nothing to mirror.
 
 **Hold to confirm**: the confirm button of a destructive confirmation fires only after it is held for a moment, while it fills; releasing early cancels.
-- Use when: the confirm button of `ConfirmationDialog` in `destructive` mode (irreversible moves: delete a Zone or Role, archive a Campaign, delete a draft). The dialog, its title and its consequence text stay.
+- Use when: the confirm button of `ConfirmationDialog` in `destructive` mode (irreversible moves: delete a Zone or Role, archive a Campaign, delete a draft, suspend, discard unsaved work). Passing `destructive` is all it takes; the dialog, its title and its consequence text stay. Outside the dialog, `HoldToConfirmButton` (`components/ui`) is the same button; its logic is the pure `nextHold` in `components/hold-confirm-state.ts`.
 - Don't use when: the move can be undone (Withdraw), or outside a confirmation dialog. No hold menu items: row menus open the dialog.
-- Tokens: `--duration-hold` (the hold time).
-- Behaviour: pointer or held Space/Enter. Release, pointer leave, Escape or blur cancels. Fires once. Label reads "Hold to …"; screen readers hear when it fires. Then the button shows Button to progress's pending state.
-- Reduced motion: still the full hold; progress shown without animating.
-- RTL: the fill runs from inline-start.
+- Tokens: `--duration-hold` (the hold time, read by logic, so reduced motion doesn't shorten it).
+- Behaviour: pointer or held Space/Enter (key repeats ignored; no native click). Release, pointer leave or cancel, blur, the window losing focus, or Escape cancels. Escape while holding cancels only the hold and keeps the dialog open (a second Escape closes it); it never fires. Fires once. Label reads "Hold to …" built from the confirm label (`common.holdTo`; English lower-cases its first letter, so write confirm labels as a verb phrase that reads after "Hold to"); a description tells screen readers how to hold and that it confirms when full, and the pending state is announced when it fires. Then the button shows Button to progress's pending state.
+- Reduced motion: still the full hold; the fill moves in four still steps instead of growing smoothly.
+- RTL: the fill runs from inline-start (`start-0`, width-driven).
 
 **Magnetic button**: the page's main primary button leans slightly toward a nearby pointer.
 - Use when: the single main primary button of a page header or empty state ("New campaign", "New role"). Opt-in on the shared button.

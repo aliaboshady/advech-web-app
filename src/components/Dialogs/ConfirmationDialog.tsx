@@ -11,6 +11,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { HoldToConfirmButton } from "@/components/ui/hold-to-confirm-button";
 import { DropdownActionDialogProps } from "../Table/DropdownActions";
 
 type Props = Omit<DropdownActionDialogProps<any>, "onAction"> & {
@@ -20,7 +21,10 @@ type Props = Omit<DropdownActionDialogProps<any>, "onAction"> & {
 	description?: string;
 	/** Defaults to "Submit". */
 	confirmLabel?: string;
-	/** Styles the confirm button as destructive for irreversible actions. */
+	/**
+	 * For irreversible actions: the confirm button is styled destructive and
+	 * must be held to confirm ("Hold to …", DESIGN.md Hold to confirm).
+	 */
 	destructive?: boolean;
 };
 
@@ -82,15 +86,25 @@ const ConfirmationDialog = ({
 						</Button>
 					</DialogClose>
 
-					<Button
-						variant={destructive ? "destructive" : "default"}
-						loading={isLoading}
-						success={succeeded}
-						onClick={confirm}
-						className="w-1/2"
-					>
-						{confirmLabel ?? t("common.submit")}
-					</Button>
+					{destructive ? (
+						<HoldToConfirmButton
+							variant="destructive"
+							label={confirmLabel ?? t("common.submit")}
+							loading={isLoading}
+							success={succeeded}
+							onConfirm={confirm}
+							className="w-1/2"
+						/>
+					) : (
+						<Button
+							loading={isLoading}
+							success={succeeded}
+							onClick={confirm}
+							className="w-1/2"
+						>
+							{confirmLabel ?? t("common.submit")}
+						</Button>
+					)}
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
