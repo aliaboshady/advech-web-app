@@ -37,7 +37,11 @@ export function RenameZoneDialog({
 	onNotFound,
 }: Props) {
 	const { t } = useTranslation();
-	const { request, isLoading: isSaving } = useRequest(updateZone);
+	const {
+		request,
+		isLoading: isSaving,
+		isSuccess: isSaved,
+	} = useRequest(updateZone);
 
 	const formik = useFormik({
 		initialValues: { name: zone.name },
@@ -113,7 +117,12 @@ export function RenameZoneDialog({
 								{t("common.cancel")}
 							</Button>
 						</DialogClose>
-						<Button type="submit" disabled={!canSave}>
+						<Button
+							type="submit"
+							loading={isSaving}
+							success={isSaved}
+							disabled={!canSave}
+						>
 							{t("zones.edit.save")}
 						</Button>
 					</DialogFooter>

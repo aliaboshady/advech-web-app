@@ -15,6 +15,10 @@ type LookupEntryTableProps = {
 	readonly entries: readonly LookupEntry[];
 	readonly isLoading: boolean;
 	readonly isUpdating: boolean;
+	/** The entry whose activate/deactivate is sending. */
+	readonly changingCode?: string | null;
+	/** The entry whose activate/deactivate last went through. */
+	readonly changedCode?: string | null;
 	readonly showWindow: boolean;
 	/** The first action, offered when the Lookup has no entries. */
 	readonly emptyAction: React.ReactNode;
@@ -77,6 +81,8 @@ export function LookupEntryTable({
 	entries,
 	isLoading,
 	isUpdating,
+	changingCode = null,
+	changedCode = null,
 	showWindow,
 	emptyAction,
 	onEdit,
@@ -143,6 +149,8 @@ export function LookupEntryTable({
 						type="button"
 						variant="outline"
 						size="sm"
+						loading={changingCode === entry.code}
+						success={changedCode === entry.code}
 						disabled={isUpdating}
 						onClick={() => onSetActive(entry, !entry.isActive)}
 					>

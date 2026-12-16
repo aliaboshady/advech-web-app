@@ -24,14 +24,15 @@ export function DeleteRoleDialog({
 }: DeleteRoleDialogProps) {
 	const { t } = useTranslation();
 	const { request } = useRequest<string, BackendResponse<null>>(deleteRole);
-	async function confirmDelete(): Promise<void> {
+	async function confirmDelete(): Promise<boolean> {
 		try {
 			await request(role.id);
 		} catch {
 			// The request hook already toasts the error; the dialog closes either way.
-			return;
+			return false;
 		}
 		await onDeleted();
+		return true;
 	}
 	const body = t("admin.roles.deleteBody", {
 		name: role.name,

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { successHoldMs } from "@/components/ui/button-progress";
 import {
 	Dialog,
 	DialogClose,
@@ -12,7 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { DropdownActionDialogProps } from "../Table/DropdownActions";
 
-type Props = DropdownActionDialogProps<any> & {
+type Props = Omit<DropdownActionDialogProps<any>, "onAction"> & {
+	onAction?: (item: any) => unknown;
 	/** Defaults to "Are you sure?". */
 	title?: string;
 	description?: string;
@@ -22,6 +24,12 @@ type Props = DropdownActionDialogProps<any> & {
 	destructive?: boolean;
 };
 
+/**
+ * `onAction` runs while the confirm button shows its pending state. Resolve
+ * to `false` (or throw) when the request failed: the button returns to its
+ * label (with `closeOnAction`, the dialog closes at once). Otherwise it shows
+ * its ✓ and, with `closeOnAction`, the dialog closes after it.
+ */
 const ConfirmationDialog = ({
 	open,
 	setOpen,
@@ -35,6 +43,27 @@ const ConfirmationDialog = ({
 }: Props) => {
 	const { t } = useTranslation();
 	const [isLoading, setIsLoading] = useState(false);
+	const [succeeded, setSucceeded] = useState(false);
+
+	const confirm = async () => {
+		setSucceeded(false);
+		setIsLoading(true);
+		let ok = true;
+		try {
+			ok = (await onAction?.(item)) !== false;
+		} catch {
+			ok = false;
+		}
+		setSucceeded(ok);
+		setIsLoading(false);
+		if (!closeOnAction) return;
+		if (ok) {
+			// Let the confirm button's ✓ show before the dialog goes.
+			window.setTimeout(() => setOpen(false), successHoldMs());
+		} else {
+			setOpen(false);
+		}
+	};
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
@@ -55,15 +84,9 @@ const ConfirmationDialog = ({
 
 					<Button
 						variant={destructive ? "destructive" : "default"}
-						disabled={isLoading}
-						onClick={async () => {
-							setIsLoading(true);
-							await onAction?.(item);
-							setIsLoading(false);
-							if (closeOnAction) {
-								setOpen(false);
-							}
-						}}
+						loading={isLoading}
+						success={succeeded}
+						onClick={confirm}
 						className="w-1/2"
 					>
 						{confirmLabel ?? t("common.submit")}

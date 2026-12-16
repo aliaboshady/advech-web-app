@@ -3,6 +3,7 @@ import { Slot } from "radix-ui";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { ButtonProgressContent, useButtonProgress } from "./button-progress";
 
 const primaryClasses =
 	"bg-primary text-primary-foreground hover:bg-primary-hover hover:shadow-glow focus-visible:shadow-glow active:bg-primary-hover/90";
@@ -47,16 +48,74 @@ const buttonVariants = cva(
 	},
 );
 
+type ButtonProps = React.ComponentProps<"button"> &
+	VariantProps<typeof buttonVariants> & {
+		asChild?: boolean;
+	};
+
 function Button({
+	loading,
+	success,
+	...props
+}: ButtonProps & {
+	/**
+	 * Button to progress: true while the button's request runs. The button
+	 * narrows to a spinner and disables itself. Pass it from the first render
+	 * (false when idle) on every button that sends a request.
+	 */
+	loading?: boolean;
+	/** Read when `loading` turns off: true shows a brief ✓; otherwise the label returns at once (the request's error toast is the failure signal). */
+	success?: boolean;
+}) {
+	if (loading === undefined || props.asChild) return <BaseButton {...props} />;
+	return <ProgressButton loading={loading} success={success} {...props} />;
+}
+
+function ProgressButton({
+	loading,
+	success = false,
+	ref,
+	disabled,
+	className,
+	children,
+	...props
+}: ButtonProps & { loading: boolean; success?: boolean }) {
+	const ownRef = React.useRef<HTMLButtonElement>(null);
+	const progress = useButtonProgress(ownRef, loading, success);
+	const setRef = React.useCallback(
+		(node: HTMLButtonElement | null) => {
+			ownRef.current = node;
+			if (typeof ref === "function") ref(node);
+			else if (ref) ref.current = node;
+		},
+		[ref],
+	);
+	const busy = loading || progress !== "idle";
+
+	return (
+		<BaseButton
+			ref={setRef}
+			disabled={disabled || busy}
+			aria-busy={progress === "pending" || undefined}
+			data-progress={progress}
+			// Disabled while busy, but the spinner and ✓ stay at full strength.
+			className={cn(busy && "disabled:opacity-100", className)}
+			{...props}
+		>
+			<ButtonProgressContent progress={progress}>
+				{children}
+			</ButtonProgressContent>
+		</BaseButton>
+	);
+}
+
+function BaseButton({
 	className,
 	variant = "default",
 	size = "default",
 	asChild = false,
 	...props
-}: React.ComponentProps<"button"> &
-	VariantProps<typeof buttonVariants> & {
-		asChild?: boolean;
-	}) {
+}: ButtonProps) {
 	const Comp = asChild ? Slot.Root : "button";
 
 	return (

@@ -169,9 +169,11 @@ export function LoginPage() {
 				<Button
 					type="submit"
 					className="w-full"
-					disabled={!formik.isValid || isLoading || isSuccess}
+					loading={isLoading}
+					success={isSuccess}
+					disabled={!formik.isValid || isSuccess}
 				>
-					{isLoading ? t("login.submitting") : t("login.submit")}
+					{t("login.submit")}
 				</Button>
 
 				<p className="text-center text-body-md text-muted-foreground">

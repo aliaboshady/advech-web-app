@@ -76,6 +76,7 @@ export function AdvertiserReviewActions({
 	const [isSuspendOpen, setIsSuspendOpen] = useState(false);
 	const [actionError, setActionError] = useState<string | null>(null);
 	const [pendingAction, setPendingAction] = useState<ReviewAction | null>(null);
+	const [appliedAction, setAppliedAction] = useState<ReviewAction | null>(null);
 	const { request, isLoading } = useRequest<
 		ReviewAdvertiserInput,
 		BackendResponse<AdvertiserDetail>
@@ -86,12 +87,14 @@ export function AdvertiserReviewActions({
 		reason?: string,
 	): Promise<boolean> => {
 		setActionError(null);
+		setAppliedAction(null);
 		setPendingAction(action);
 		try {
 			const result = await request({ id: advertiser.id, action, reason });
 			if (result.data) {
 				onUpdated(result.data);
 			}
+			setAppliedAction(action);
 			return true;
 		} catch (error) {
 			if (!isErrorResponse(error)) {
@@ -146,15 +149,15 @@ export function AdvertiserReviewActions({
 							key={offer.action}
 							type="button"
 							variant={reviewActionVariant(offer.action)}
+							loading={pendingAction === offer.action}
+							success={appliedAction === offer.action}
 							disabled={pendingAction !== null}
 							onClick={() => {
 								startAction(offer);
 							}}
 						>
 							<Icon aria-hidden="true" />
-							{pendingAction === offer.action
-								? t("admin.advertisers.detail.acting")
-								: t(actionLabelKeys[offer.action])}
+							{t(actionLabelKeys[offer.action])}
 						</Button>
 					);
 				})}
@@ -186,6 +189,7 @@ export function AdvertiserReviewActions({
 						if (didApply) {
 							setIsSuspendOpen(false);
 						}
+						return didApply;
 					}}
 				/>
 			) : null}

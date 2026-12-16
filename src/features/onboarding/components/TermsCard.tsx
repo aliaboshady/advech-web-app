@@ -31,12 +31,14 @@ export function TermsCard({ consent, primary }: Props) {
 	const { t } = useTranslation();
 	const router = useRouter();
 	const [accepting, setAccepting] = useState(false);
+	const [accepted, setAccepted] = useState(false);
 	const copy = resolveTermsCopy(consent.currentVersion);
 
 	const accept = async () => {
 		if (copy === null) {
 			return;
 		}
+		setAccepted(false);
 		setAccepting(true);
 		try {
 			const outcome = await acceptCurrentTerms(consent.currentVersion, {
@@ -48,6 +50,7 @@ export function TermsCard({ consent, primary }: Props) {
 				return;
 			}
 			storeOnboarding(getAccessToken(), outcome.state);
+			setAccepted(true);
 			if (outcome.kind === "version-changed") {
 				toast.info(t("onboarding.terms.versionChanged"));
 			}
@@ -71,10 +74,12 @@ export function TermsCard({ consent, primary }: Props) {
 					<Button
 						type="button"
 						variant={primary ? "default" : "outline"}
-						disabled={copy === null || accepting}
+						loading={accepting}
+						success={accepted}
+						disabled={copy === null}
 						onClick={accept}
 					>
-						{accepting ? t("onboarding.saving") : t("onboarding.terms.accept")}
+						{t("onboarding.terms.accept")}
 					</Button>
 				)
 			}

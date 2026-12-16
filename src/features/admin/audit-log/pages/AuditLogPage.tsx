@@ -1,5 +1,5 @@
 import { useRouteContext } from "@tanstack/react-router";
-import { DownloadIcon, LoaderCircleIcon } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import NoDataFound from "@/components/NoDataFound";
@@ -52,17 +52,12 @@ export function AuditLogView({ log, now }: { log: AuditLog; now: Date }) {
 					<Button
 						type="button"
 						onClick={log.exportCsv}
-						disabled={log.isExporting || state.query === null}
-						aria-busy={log.isExporting}
+						loading={log.isExporting}
+						success={log.isExported}
+						disabled={state.query === null}
 					>
-						{log.isExporting ? (
-							<LoaderCircleIcon aria-hidden="true" className="animate-spin" />
-						) : (
-							<DownloadIcon aria-hidden="true" />
-						)}
-						{log.isExporting
-							? t("admin.auditLog.export.preparing")
-							: t("admin.auditLog.export.button")}
+						<DownloadIcon aria-hidden="true" />
+						{t("admin.auditLog.export.button")}
 					</Button>
 				</>
 			}
@@ -143,12 +138,9 @@ function TimelineBody({
 						type="button"
 						variant="outline"
 						onClick={log.loadMore}
-						disabled={isLoadingMore}
-						aria-busy={isLoadingMore}
+						// The new events are the success signal: no ✓.
+						loading={isLoadingMore}
 					>
-						{isLoadingMore ? (
-							<LoaderCircleIcon aria-hidden="true" className="animate-spin" />
-						) : null}
 						{t("admin.auditLog.loadMore")}
 					</Button>
 				</div>

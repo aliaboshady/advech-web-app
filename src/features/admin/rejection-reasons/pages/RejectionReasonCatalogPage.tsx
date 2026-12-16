@@ -68,6 +68,9 @@ function RejectionReasonCatalogScreen() {
 		Parameters<typeof updateRejectionReason>[0],
 		BackendResponse<CatalogRejectionReason>
 	>(updateRejectionReason);
+	// The reason whose retire/restore is sending, and the last one that went through.
+	const [changingKey, setChangingKey] = useState<string | null>(null);
+	const [changedKey, setChangedKey] = useState<string | null>(null);
 	const reasons = data?.data ?? [];
 	const listError = readListError(reasons, error, i18n.language);
 	// An empty list carries the first action itself, so the header drops its copy.
@@ -79,14 +82,19 @@ function RejectionReasonCatalogScreen() {
 		reason: CatalogRejectionReason,
 		active: boolean,
 	): Promise<void> {
+		setChangedKey(null);
+		setChangingKey(reason.key);
 		try {
 			await requestUpdate({
 				key: reason.key,
 				body: buildRetireRejectionReasonBody(active),
 			});
 			await reloadReasons();
+			setChangedKey(reason.key);
 		} catch {
 			await reloadReasons();
+		} finally {
+			setChangingKey(null);
 		}
 	}
 	const addButton = (
@@ -109,6 +117,8 @@ function RejectionReasonCatalogScreen() {
 						reasons={reasons}
 						isLoading={isLoading}
 						isUpdating={isUpdating}
+						changingKey={changingKey}
+						changedKey={changedKey}
 						emptyAction={addButton}
 						onEdit={(reason) => setEditor({ mode: "edit", reason })}
 						onSetActive={(reason, active) => {

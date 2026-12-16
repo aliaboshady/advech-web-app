@@ -13,7 +13,7 @@ import { useLogout } from "@/hooks/useLogout";
  */
 export function OnboardingShell() {
 	const { t } = useTranslation();
-	const { handleLogout } = useLogout();
+	const { handleLogout, isLoggingOut } = useLogout();
 	return (
 		<div className="flex min-h-dvh flex-col bg-background">
 			<header className="glass sticky top-0 z-50 w-full border-b">
@@ -22,7 +22,12 @@ export function OnboardingShell() {
 					<div className="flex items-center gap-2">
 						<ThemeToggle />
 						<LanguageToggle />
-						<Button variant="outline" size="sm" onClick={handleLogout}>
+						<Button
+							variant="outline"
+							size="sm"
+							loading={isLoggingOut}
+							onClick={handleLogout}
+						>
 							<LogOutIcon aria-hidden="true" />
 							{t("common.logout")}
 						</Button>

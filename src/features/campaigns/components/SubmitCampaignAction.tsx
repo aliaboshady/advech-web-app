@@ -35,6 +35,7 @@ export function SubmitCampaignAction({
 	const { request } = useRequest(submitCampaign, { showErrorToast: false });
 	const recover = useRecoverFromCampaignRefusal();
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [isSubmitted, setIsSubmitted] = useState(false);
 	const inFlight = useRef(false);
 
 	const submit = async () => {
@@ -42,10 +43,12 @@ export function SubmitCampaignAction({
 			return;
 		}
 		inFlight.current = true;
+		setIsSubmitted(false);
 		setIsSubmitting(true);
 		try {
 			await request(campaignId);
 			toast.success(t("campaigns.review.submitted"));
+			setIsSubmitted(true);
 			await router.invalidate();
 		} catch (error) {
 			const missing = submissionGaps(error);
@@ -66,14 +69,13 @@ export function SubmitCampaignAction({
 			<Button
 				type="button"
 				className="w-full sm:w-fit"
-				disabled={state.isDisabled || isSubmitting}
-				aria-busy={isSubmitting || undefined}
+				loading={isSubmitting}
+				success={isSubmitted}
+				disabled={state.isDisabled}
 				aria-describedby={state.isDisabled ? NOTE_ID : undefined}
 				onClick={submit}
 			>
-				{isSubmitting
-					? t("campaigns.review.submitting")
-					: t("campaigns.review.submit")}
+				{t("campaigns.review.submit")}
 			</Button>
 			{state.isDisabled ? (
 				<p

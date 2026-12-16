@@ -7,7 +7,6 @@
 		"emailPlaceholder": "you@example.com",
 		"passwordPlaceholder": "Enter your password",
 		"submit": "Login",
-		"submitting": "Logging in...",
 		"noAccount": "Don't have an account?",
 		"createAccount": "Create one",
 		"forgotPassword": "Forgot password?",
@@ -29,9 +28,7 @@
 		"expiresIn": "Code expires in",
 		"resendAvailableIn": "Resend available in",
 		"submit": "Verify email",
-		"submitting": "Verifying...",
 		"resend": "Resend code",
-		"sending": "Sending...",
 		"noHandle": "We have no code on file for this email yet. Request one below."
 	},
 	"passwordReset": {
@@ -43,7 +40,6 @@
 			"expiresIn": "Code expires in",
 			"resendAvailableIn": "Resend available in",
 			"submit": "Send reset code",
-			"submitting": "Sending...",
 			"resend": "Resend code",
 			"sending": "Sending...",
 			"backToLogin": "Back to login",
@@ -61,9 +57,7 @@
 			"expiresIn": "Code expires in",
 			"resendAvailableIn": "Resend available in",
 			"submit": "Reset password",
-			"submitting": "Resetting...",
 			"resend": "Resend code",
-			"sending": "Sending...",
 			"success": "Your password was updated. Sign in with the new password."
 		}
 	},
@@ -271,7 +265,6 @@
 		"review": {
 			"missingTitle": "Still missing",
 			"submit": "Submit",
-			"submitting": "Submitting…",
 			"submitted": "Campaign submitted for review",
 			"withdraw": "Withdraw",
 			"submitDisabled": {
@@ -454,7 +447,9 @@
 		"loadErrorTitle": "Something went wrong",
 		"addNewOption": "Add new option",
 		"selectedItems": "Selected",
-		"pickDate": "Pick a date"
+		"pickDate": "Pick a date",
+		"buttonPending": "Working…",
+		"buttonDone": "Done"
 	},
 	"errors": {
 		"invalidEmail": "Please enter a valid email address.",
@@ -609,8 +604,7 @@
 			"title": "Admin sign-in",
 			"description": "Sign in with your Admin email and password.",
 			"forgotPassword": "Forgot password?",
-			"submit": "Sign in",
-			"submitting": "Signing in..."
+			"submit": "Sign in"
 		},
 		"acceptInvite": {
 			"title": "Accept your invite",
@@ -622,7 +616,6 @@
 			"password": "Password",
 			"passwordPlaceholder": "At least 12 characters",
 			"submit": "Accept invite",
-			"submitting": "Accepting...",
 			"missingLink": "This invite link is incomplete. Ask another Admin for a new invite.",
 			"askAgain": "Ask another Admin for a new invite.",
 			"signIn": "Go to admin sign-in"
@@ -632,7 +625,6 @@
 				"title": "Reset your Admin password",
 				"description": "Enter the email for your Admin account.",
 				"submit": "Send reset link",
-				"submitting": "Sending...",
 				"sent": "If that email belongs to an Admin, a reset link is on its way.",
 				"backToSignIn": "Back to admin sign-in"
 			},
@@ -642,7 +634,6 @@
 				"password": "New password",
 				"passwordPlaceholder": "At least 12 characters",
 				"submit": "Save password",
-				"submitting": "Saving...",
 				"missingLink": "This reset link is incomplete.",
 				"requestAnother": "Request a new reset",
 				"signIn": "Go to admin sign-in"
@@ -675,7 +666,6 @@
 			"sortOrder": "Sort order",
 			"sortOrderHint": "Lower numbers appear first",
 			"save": "Save",
-			"saving": "Saving...",
 			"create": "Create",
 			"empty": "No entries yet.",
 			"active": "Active",
@@ -737,7 +727,6 @@
 			"documentTypesHint": "Leave none selected to apply this reason to every document type.",
 			"allDocumentTypes": "All document types",
 			"save": "Save",
-			"saving": "Saving...",
 			"create": "Create",
 			"empty": "No Rejection reasons yet.",
 			"emptyDescription": "Add the first reason so Admins have something to pick from.",
@@ -757,7 +746,6 @@
 			"title": "Invite an Admin",
 			"description": "Send an invite by email so they can join the back-office.",
 			"submit": "Send invite",
-			"submitting": "Sending invite...",
 			"sent": "Invite sent to {{email}}. It expires {{expiresAt}}.",
 			"devToken": "Dev invite token: {{token}}",
 			"formTitle": "Admin email"
@@ -794,7 +782,6 @@
 				"requestChanges": "Request changes",
 				"suspend": "Suspend",
 				"unsuspend": "Unsuspend",
-				"acting": "Saving...",
 				"rejectTitle": "Reject this Advertiser",
 				"rejectFinal": "Rejection is final. This Advertiser cannot be approved after this.",
 				"requestChangesTitle": "Request changes",
@@ -916,7 +903,6 @@
 				"changesRequested": "This Driver has been asked for changes. Pending Documents can be reviewed now; a new rejection is added to what the Driver has to fix.",
 				"approveDocument": "Approve",
 				"rejectDocument": "Reject",
-				"acting": "Sending...",
 				"rejectDocumentTitle": "Reject {{name}}",
 				"rejectDocumentDescription": "The Driver reads the reasons and note once you submit the Review.",
 				"actions": "Actions",
@@ -1038,7 +1024,6 @@
 			"permissions": "Permissions",
 			"adminCount": "Admins: {{count}}",
 			"save": "Save Role",
-			"saving": "Saving...",
 			"deleteTitle": "Delete this Role?",
 			"deleteBody": "Admins holding {{name}}: {{count}}. They lose its Permissions. This cannot be undone.",
 			"unknownPermission": "This Permission is not in the current list. It is kept until you clear it.",
@@ -1171,7 +1156,6 @@
 				"none": "There are no Roles to give yet.",
 				"manage": "Go to Roles",
 				"save": "Save Roles",
-				"saving": "Saving...",
 				"saved": "Roles saved.",
 				"saveError": "The Roles could not be saved.",
 				"roleGone": "A Role you chose no longer exists, so nothing was changed.",
@@ -1384,7 +1368,6 @@
 			"retry": "Try again"
 		},
 		"save": "Save",
-		"saving": "Saving...",
 		"section": {
 			"complete": "Complete",
 			"incomplete": "Incomplete"
