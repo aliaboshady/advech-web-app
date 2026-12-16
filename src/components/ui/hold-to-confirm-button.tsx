@@ -8,9 +8,9 @@ import {
 	holdFill,
 	nextHold,
 } from "@/components/hold-confirm-state";
+import { DURATION_MS, durationMs } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { durationTokenMs } from "./button-progress";
 
 type Props = Omit<
 	React.ComponentProps<typeof Button>,
@@ -62,7 +62,7 @@ export function HoldToConfirmButton({
 	const [fill, setFill] = React.useState(0);
 	const [holding, setHolding] = React.useState(false);
 	const state = React.useRef<HoldState>({ phase: "idle" });
-	const holdMs = React.useRef(1000);
+	const holdMs = React.useRef<number>(DURATION_MS.hold);
 	const reducedMotion = React.useRef(false);
 	const timer = React.useRef<number | undefined>(undefined);
 	const frame = React.useRef<number | undefined>(undefined);
@@ -120,7 +120,7 @@ export function HoldToConfirmButton({
 
 	const press = (source: HoldSource, repeat = false) => {
 		if (state.current.phase === "idle") {
-			holdMs.current = durationTokenMs("--duration-hold", 1000);
+			holdMs.current = durationMs("hold");
 			reducedMotion.current = window.matchMedia(REDUCED_MOTION).matches;
 		}
 		send({ type: "press", source, at: performance.now(), repeat });

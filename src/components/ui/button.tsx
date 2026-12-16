@@ -89,11 +89,7 @@ function ProgressButton({
 	const ownRef = React.useRef<HTMLButtonElement>(null);
 	const progress = useButtonProgress(ownRef, loading, success);
 	const setRef = React.useCallback(
-		(node: HTMLButtonElement | null) => {
-			ownRef.current = node;
-			if (typeof ref === "function") ref(node);
-			else if (ref) ref.current = node;
-		},
+		(node: HTMLButtonElement | null) => attachRefs(node, ownRef, ref),
 		[ref],
 	);
 	const busy = loading || progress !== "idle";
@@ -127,18 +123,7 @@ function BaseButton({
 	const Comp = asChild ? Slot.Root : "button";
 	const magneticRef = useMagnetic<HTMLButtonElement>(magnetic);
 	const composedRef = React.useCallback(
-		(node: HTMLButtonElement | null) => {
-			const releaseRef = typeof ref === "function" ? ref(node) : undefined;
-			if (ref && typeof ref === "object") ref.current = node;
-			const releaseMagnetic = magneticRef(node);
-			return () => {
-				releaseMagnetic?.();
-				if (typeof ref === "function") {
-					if (typeof releaseRef === "function") releaseRef();
-					else ref(null);
-				} else if (ref) ref.current = null;
-			};
-		},
+		(node: HTMLButtonElement | null) => attachRefs(node, ref, magneticRef),
 		[ref, magneticRef],
 	);
 
@@ -153,6 +138,29 @@ function BaseButton({
 			{...props}
 		/>
 	);
+}
+
+/**
+ * Points every ref at `node` and returns the ref cleanup (React 19) that lets
+ * them all go: a callback ref's own cleanup, else a call with null.
+ */
+function attachRefs<T>(
+	node: T | null,
+	...refs: (React.Ref<T> | undefined)[]
+): () => void {
+	const releases = refs.map((ref) => {
+		if (typeof ref === "function") {
+			const release = ref(node);
+			return typeof release === "function" ? release : () => ref(null);
+		}
+		if (ref) ref.current = node;
+		return () => {
+			if (ref) ref.current = null;
+		};
+	});
+	return () => {
+		for (const release of releases) release();
+	};
 }
 
 export { Button, buttonVariants };

@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { durationMs } from "@/lib/motion-tokens";
 import { easeTiltToward, type Tilt, velocityTilt } from "@/lib/pointer-motion";
 import { usePointerTracking } from "./use-pointer-tracking";
 
@@ -6,8 +7,6 @@ import { usePointerTracking } from "./use-pointer-tracking";
 const TILT = { degreesPerSpeed: 6, maxAngle: 10 };
 /** How much of the way to each new reading the card moves per frame. */
 const EASE = 0.3;
-/** Settle back when the pointer has been still this long (ms). */
-const STILL_AFTER = 120;
 const FLAT: Tilt = { rotateX: 0, rotateY: 0 };
 
 /**
@@ -43,7 +42,8 @@ export function useVelocityTilt<T extends HTMLElement>() {
 			delete node.dataset.settling;
 			node.style.transform = `perspective(800px) rotateX(${tilt.current.rotateX}deg) rotateY(${tilt.current.rotateY}deg)`;
 			window.clearTimeout(stillTimer.current);
-			stillTimer.current = window.setTimeout(settle, STILL_AFTER);
+			// Settle back once the pointer has been still for `--duration-fast`.
+			stillTimer.current = window.setTimeout(settle, durationMs("fast"));
 		},
 		onLeave: settle,
 	});

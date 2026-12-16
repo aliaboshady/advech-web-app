@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { DURATION_MS, parseDurationMs } from "./lib/motion-tokens";
 
 const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
 
@@ -103,6 +104,16 @@ describe("motion tokens", () => {
 		const theme = tokens("@theme static");
 		for (const [token, expected] of MOTION) {
 			expect(theme.get(`--${token}`), `--${token}`).toBe(expected);
+		}
+	});
+
+	it("gives logic the same durations as the CSS (motion-tokens fallbacks)", () => {
+		const theme = tokens("@theme static");
+		for (const [step, ms] of Object.entries(DURATION_MS)) {
+			expect(
+				parseDurationMs(theme.get(`--duration-${step}`) ?? ""),
+				`--duration-${step}`,
+			).toBe(ms);
 		}
 	});
 

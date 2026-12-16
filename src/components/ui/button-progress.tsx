@@ -7,28 +7,8 @@ import {
 	nextProgress,
 	progressEventFor,
 } from "@/components/button-progress-state";
+import { successHoldMs } from "@/lib/motion-tokens";
 
-/** A motion duration token (for example `--duration-hold`) in ms. */
-export function durationTokenMs(name: string, fallbackMs: number) {
-	const value = getComputedStyle(document.documentElement)
-		.getPropertyValue(name)
-		.trim();
-	const ms = Number.parseFloat(value);
-	if (Number.isNaN(ms)) return fallbackMs;
-	return value.endsWith("ms") ? ms : ms * 1000;
-}
-
-/** `--duration-slow` in ms: the ✓ hold and the width change. */
-export function successHoldMs() {
-	return durationTokenMs("--duration-slow", 320);
-}
-
-/**
- * Drives Button to progress for one button: follows `loading` (and `success`,
- * read when loading turns off) through the pure state machine, and animates
- * the button's width between its label and the narrowed state. Returns what
- * the button shows; `loading` shows as pending from the very first render.
- */
 const STATUS_ID = "button-progress-status";
 
 /**
@@ -48,6 +28,12 @@ function announce(message: string) {
 	region.textContent = message;
 }
 
+/**
+ * Drives Button to progress for one button: follows `loading` (and `success`,
+ * read when loading turns off) through the pure state machine, and animates
+ * the button's width between its label and the narrowed state. Returns what
+ * the button shows; `loading` shows as pending from the very first render.
+ */
 export function useButtonProgress(
 	ref: React.RefObject<HTMLButtonElement | null>,
 	loading: boolean,

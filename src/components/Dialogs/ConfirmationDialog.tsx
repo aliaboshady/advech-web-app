@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { successHoldMs } from "@/components/ui/button-progress";
 import {
 	Dialog,
 	DialogClose,
@@ -12,6 +11,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { HoldToConfirmButton } from "@/components/ui/hold-to-confirm-button";
+import { successHoldMs } from "@/lib/motion-tokens";
 import { DropdownActionDialogProps } from "../Table/DropdownActions";
 import { startConfirmAction } from "./confirm-action";
 
