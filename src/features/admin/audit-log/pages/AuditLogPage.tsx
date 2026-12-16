@@ -50,6 +50,7 @@ export function AuditLogView({ log, now }: { log: AuditLog; now: Date }) {
 				<>
 					<AuditRangePicker search={log.search} onChange={log.setFilters} />
 					<Button
+						magnetic
 						type="button"
 						onClick={log.exportCsv}
 						loading={log.isExporting}

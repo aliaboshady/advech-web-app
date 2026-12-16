@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
+import { skeletonHandoff } from "@/components/ui/skeleton";
 import { isPermissionDenied } from "@/features/access/is-permission-denied";
 import { resolveErrorMessage } from "@/lib/error-messages";
 import { lastListSearch } from "@/lib/last-list-search";
-import { isErrorResponse } from "@/lib/utils";
+import { cn, isErrorResponse } from "@/lib/utils";
 import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { AdvertiserDetailFacts } from "../components/AdvertiserDetailFacts";
 import { AdvertiserReviewActions } from "../components/AdvertiserReviewActions";
@@ -70,7 +71,7 @@ export function AdvertiserDetailPage({
 			]}
 			title={title}
 			description={
-				detail.advertiser
+				detail.advertiser || detail.isLoading
 					? t("admin.advertisers.detail.description")
 					: undefined
 			}
@@ -99,18 +100,20 @@ export function AdvertiserDetailPage({
 				/>
 			) : null}
 			{detail.advertiser ? (
-				<AdvertiserDetailFacts
-					advertiser={detail.advertiser}
-					actions={
-						<AdvertiserReviewActions
-							advertiser={detail.advertiser}
-							onUpdated={detail.setAdvertiser}
-							onInvalidTransition={async () => {
-								await detail.reload().catch(() => undefined);
-							}}
-						/>
-					}
-				/>
+				<div className={cn("flex flex-col gap-section", skeletonHandoff)}>
+					<AdvertiserDetailFacts
+						advertiser={detail.advertiser}
+						actions={
+							<AdvertiserReviewActions
+								advertiser={detail.advertiser}
+								onUpdated={detail.setAdvertiser}
+								onInvalidTransition={async () => {
+									await detail.reload().catch(() => undefined);
+								}}
+							/>
+						}
+					/>
+				</div>
 			) : null}
 		</PageLayout>
 	);

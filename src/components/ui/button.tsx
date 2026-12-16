@@ -2,6 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import * as React from "react";
 
+import { useMagnetic } from "@/hooks/use-magnetic";
 import { cn } from "@/lib/utils";
 import { ButtonProgressContent, useButtonProgress } from "./button-progress";
 
@@ -51,6 +52,11 @@ const buttonVariants = cva(
 type ButtonProps = React.ComponentProps<"button"> &
 	VariantProps<typeof buttonVariants> & {
 		asChild?: boolean;
+		/**
+		 * Magnetic button: leans toward a nearby pointer. Only for the single
+		 * main primary button of a page header or empty state (DESIGN.md).
+		 */
+		magnetic?: boolean;
 	};
 
 function Button({
@@ -114,15 +120,35 @@ function BaseButton({
 	variant = "default",
 	size = "default",
 	asChild = false,
+	magnetic = false,
+	ref,
 	...props
 }: ButtonProps) {
 	const Comp = asChild ? Slot.Root : "button";
+	const magneticRef = useMagnetic<HTMLButtonElement>(magnetic);
+	const composedRef = React.useCallback(
+		(node: HTMLButtonElement | null) => {
+			const releaseRef = typeof ref === "function" ? ref(node) : undefined;
+			if (ref && typeof ref === "object") ref.current = node;
+			const releaseMagnetic = magneticRef(node);
+			return () => {
+				releaseMagnetic?.();
+				if (typeof ref === "function") {
+					if (typeof releaseRef === "function") releaseRef();
+					else ref(null);
+				} else if (ref) ref.current = null;
+			};
+		},
+		[ref, magneticRef],
+	);
 
 	return (
 		<Comp
 			data-slot="button"
 			data-variant={variant}
 			data-size={size}
+			data-magnetic={magnetic || undefined}
+			ref={composedRef}
 			className={cn(buttonVariants({ variant, size, className }))}
 			{...props}
 		/>

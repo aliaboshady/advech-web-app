@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { PencilIcon, SearchIcon, TrashIcon } from "lucide-react";
+import { PencilIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FilterField } from "@/components/FilterField";
-import TextInput from "@/components/inputs/TextInput";
+import { SearchField } from "@/components/inputs/SearchField";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import NoDataFound from "@/components/NoDataFound";
 import { PageLayout } from "@/components/PageLayout";
@@ -112,7 +112,7 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 	];
 
 	const openCampaigns = (
-		<Button asChild>
+		<Button asChild magnetic>
 			<Link to="/campaigns">{t("zones.library.empty.action")}</Link>
 		</Button>
 	);
@@ -154,11 +154,10 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 					label={t("zones.library.filters.search")}
 					className="w-full @lg/pageLayout:w-1/2"
 				>
-					<TextInput
+					<SearchField
 						placeholder={t("zones.library.search")}
 						value={search}
 						setValue={setSearch}
-						icon={<SearchIcon size={15} className="text-muted-foreground" />}
 					/>
 				</FilterField>
 			</TableCardToolbar>

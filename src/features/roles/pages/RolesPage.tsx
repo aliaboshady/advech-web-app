@@ -35,7 +35,11 @@ export function RolesPage({
 	const isEmpty = roles.length === 0 && selection === null;
 	const newRoleButton = (
 		// Once a Role is open, Save is the page's one primary action.
-		<Button asChild variant={selection === null ? "default" : "outline"}>
+		<Button
+			asChild
+			variant={selection === null ? "default" : "outline"}
+			magnetic={selection === null}
+		>
 			<Link to="/admin/roles/new">
 				<Plus aria-hidden="true" />
 				{t("admin.roles.create")}

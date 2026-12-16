@@ -44,7 +44,7 @@ export function DashboardPage({ range, data, now = new Date() }: Props) {
 			actions={
 				<>
 					<RangePicker range={range} />
-					<Button asChild>
+					<Button asChild magnetic>
 						<Link to="/campaigns/new">
 							<PlusIcon aria-hidden="true" />
 							{t("campaigns.new.title")}

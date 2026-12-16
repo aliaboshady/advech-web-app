@@ -433,3 +433,39 @@ body {
     margin-inline: 0;
   }
 }
+/* Motion pattern: Toggle squash (src/components/toggle-squash.ts).
+   Two identical keyframes so alternating them restarts the squash on every
+   flip. Gated with motion-safe: where used. */
+@theme {
+  --animate-toggle-squash-a: toggle-squash-a var(--duration-fast) var(--ease-spring);
+  --animate-toggle-squash-b: toggle-squash-b var(--duration-fast) var(--ease-spring);
+  @keyframes toggle-squash-a {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.08, 0.88);
+    }
+  }
+  @keyframes toggle-squash-b {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.08, 0.88);
+    }
+  }
+}
+
+/* --- Magnetic button (motion pattern) -------------------------------------
+   useMagnetic sets an inline `transform` as the pointer comes near; this
+   eases it there and springs it back on leave. Other properties keep the
+   button's usual transition. Reduced motion: the hook never moves it. */
+[data-magnetic] {
+  transition:
+    all var(--default-transition-duration)
+      var(--default-transition-timing-function),
+    transform var(--duration-slow) var(--ease-spring);
+}
