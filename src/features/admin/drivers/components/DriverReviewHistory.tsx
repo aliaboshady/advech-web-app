@@ -4,10 +4,10 @@ import NoDataFound from "@/components/NoDataFound";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import Pagination from "@/components/Table/Pagination";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton, skeletonHandoff } from "@/components/ui/skeleton";
 import { FormPanel } from "@/features/campaigns/components/Forms/FormPanel";
 import { resolveErrorMessage } from "@/lib/error-messages";
-import { isErrorResponse } from "@/lib/utils";
+import { cn, isErrorResponse } from "@/lib/utils";
 import { documentName } from "../document-name";
 import { displayTime } from "../driver-display";
 import {
@@ -91,7 +91,7 @@ function HistoryContent({
 		);
 	}
 	return (
-		<ol className="flex flex-col gap-stack">
+		<ol className={cn("flex flex-col gap-stack", skeletonHandoff)}>
 			{history.reviews.map((review) => (
 				<ReviewEntry
 					key={review.id}

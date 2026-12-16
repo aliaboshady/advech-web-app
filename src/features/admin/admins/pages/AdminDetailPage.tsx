@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
+import { skeletonHandoff } from "@/components/ui/skeleton";
 import { mayAdmin } from "@/features/access/may-admin";
 import { lastListSearch } from "@/lib/last-list-search";
-import { isErrorResponse } from "@/lib/utils";
+import { cn, isErrorResponse } from "@/lib/utils";
 import { DetailSkeleton } from "../../components/DetailSkeleton";
 import { adminFullName } from "../admin-summary";
 import { AdminPermissionsPanel } from "../components/AdminPermissionsPanel";
@@ -71,7 +72,7 @@ export function AdminDetailPage({ userId }: { readonly userId: string }) {
 				/>
 			) : null}
 			{admin ? (
-				<>
+				<div className={cn("flex flex-col gap-section", skeletonHandoff)}>
 					<AdminProfilePanel admin={admin} />
 					{offer !== "none" ? (
 						<AdminRolesPanel
@@ -82,7 +83,7 @@ export function AdminDetailPage({ userId }: { readonly userId: string }) {
 						/>
 					) : null}
 					<AdminPermissionsPanel admin={admin} descriptions={descriptions} />
-				</>
+				</div>
 			) : null}
 		</PageLayout>
 	);

@@ -5,10 +5,11 @@ import { LoadErrorState } from "@/components/LoadErrorState";
 import NoDataFound from "@/components/NoDataFound";
 import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
+import { skeletonHandoff } from "@/components/ui/skeleton";
 import { adminMayOpenPath } from "@/features/access/admin-sidebar";
 import { AdminNoAccess } from "@/features/admin/components/AdminNoAccess";
 import { resolveErrorMessage } from "@/lib/error-messages";
-import { isErrorResponse } from "@/lib/utils";
+import { cn, isErrorResponse } from "@/lib/utils";
 import { AUDIT_LOG_PATH } from "../audit-log-search";
 import type { AuditLogError } from "../audit-log-state";
 import { AuditCategoryTabs } from "../components/AuditCategoryTabs";
@@ -50,7 +51,6 @@ export function AuditLogView({ log, now }: { log: AuditLog; now: Date }) {
 				<>
 					<AuditRangePicker search={log.search} onChange={log.setFilters} />
 					<Button
-						magnetic
 						type="button"
 						onClick={log.exportCsv}
 						loading={log.isExporting}
@@ -131,7 +131,7 @@ function TimelineBody({
 	}
 	const isLoadingMore = state.status === "loadingMore";
 	return (
-		<div className="flex flex-col gap-section">
+		<div className={cn("flex flex-col gap-section", skeletonHandoff)}>
 			<AuditTimeline events={state.events} now={now} />
 			{log.hasMore ? (
 				<div className="flex justify-center">
