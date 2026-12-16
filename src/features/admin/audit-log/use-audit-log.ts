@@ -127,6 +127,7 @@ export function useAuditLog() {
 		loadMore,
 		exportCsv,
 		isExporting: exporter.isLoading,
+		isExported: exporter.isSuccess,
 		setFilters,
 	};
 }

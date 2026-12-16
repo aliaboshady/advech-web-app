@@ -80,6 +80,7 @@ export function CampaignsPage() {
 
 	const createButton = (
 		<Button
+			magnetic
 			onClick={async () => await router.navigate({ to: "/campaigns/new" })}
 		>
 			<PlusIcon />

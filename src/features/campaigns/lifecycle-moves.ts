@@ -10,7 +10,10 @@ export const CAMPAIGN_LIFECYCLE_MOVES = [
 
 export type CampaignLifecycleMove = (typeof CAMPAIGN_LIFECYCLE_MOVES)[number];
 
-/** What the Advertiser must confirm before the move is sent. */
+/**
+ * What the Advertiser must confirm before the move is sent. One-way moves
+ * (archive, delete) are `destructiveConfirm`: their confirm button is held.
+ */
 export type MovePrompt = "immediate" | "confirm" | "destructiveConfirm";
 
 export type OfferedLifecycleMove = {
@@ -38,7 +41,7 @@ export function offeredLifecycleMoves(
 		moves.push({ move: "withdraw", prompt: "confirm" });
 	}
 	if (isArchivable(status)) {
-		moves.push({ move: "archive", prompt: "confirm" });
+		moves.push({ move: "archive", prompt: "destructiveConfirm" });
 	}
 	if (isDeletable(status)) {
 		moves.push({ move: "delete", prompt: "destructiveConfirm" });

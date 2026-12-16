@@ -33,6 +33,7 @@ export function useDriverActions({
 		null,
 	);
 	const [pending, setPending] = useState<DriverAction | null>(null);
+	const [applied, setApplied] = useState<DriverAction | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const { request } = useRequest<
 		ActOnDriverInput,
@@ -41,12 +42,14 @@ export function useDriverActions({
 
 	const send = async (action: DriverAction): Promise<boolean> => {
 		setError(null);
+		setApplied(null);
 		setPending(action);
 		try {
 			const result = await request({ driverId, action });
 			if (result.data) {
 				onUpdated(result.data);
 			}
+			setApplied(action);
 			return true;
 		} catch (caught) {
 			if (!isErrorResponse(caught)) {
@@ -71,6 +74,8 @@ export function useDriverActions({
 
 	return {
 		pending,
+		/** The last action that went through, for its button's ✓. */
+		applied,
 		error,
 		confirming,
 		/** Sends an immediate action, or opens the confirmation for the others. */
@@ -86,10 +91,14 @@ export function useDriverActions({
 		cancelConfirm: (): void => {
 			setConfirming(null);
 		},
-		confirm: async (): Promise<void> => {
-			if (confirming !== null && (await send(confirming))) {
+		/** Resolves to whether the confirmed action went through. */
+		confirm: async (): Promise<boolean> => {
+			if (confirming === null) return false;
+			const ok = await send(confirming);
+			if (ok) {
 				setConfirming(null);
 			}
+			return ok;
 		},
 	};
 }

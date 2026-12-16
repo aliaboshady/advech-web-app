@@ -44,7 +44,11 @@ export function ZoneEditor({ zone }: Props) {
 	const [confirmingDelete, setConfirmingDelete] = useState(false);
 	// A deleted Zone has nothing left to lose, so leaving is not guarded.
 	const deletedRef = useRef(false);
-	const { request, isLoading: isSaving } = useRequest(updateZone);
+	const {
+		request,
+		isLoading: isSaving,
+		isSuccess: isSaved,
+	} = useRequest(updateZone);
 
 	const formik = useFormik({
 		initialValues: toZoneEditDraft(zone),
@@ -184,7 +188,13 @@ export function ZoneEditor({ zone }: Props) {
 					>
 						{t("zones.edit.discard")}
 					</Button>
-					<Button type="submit" className="w-full sm:w-fit" disabled={!canSave}>
+					<Button
+						type="submit"
+						className="w-full sm:w-fit"
+						loading={isSaving}
+						success={isSaved}
+						disabled={!canSave}
+					>
 						{t("zones.edit.save")}
 					</Button>
 				</StickyActionBar>

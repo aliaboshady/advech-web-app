@@ -11,6 +11,17 @@ const STEPS: readonly CampaignStep[] = [
 	"review",
 ];
 
+/**
+ * The step a route under `/campaigns/$id` shows (its last path segment), or
+ * `null` for a route that is not a step.
+ */
+export function campaignStepOfRoute(
+	routeId: string | undefined,
+): CampaignStep | null {
+	const segment = routeId?.split("/").pop();
+	return STEPS.find((step) => step === segment) ?? null;
+}
+
 type Input = {
 	current: CampaignStep;
 	/** Completeness gaps. Left out before the Campaign is first saved. */

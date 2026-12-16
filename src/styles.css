@@ -83,7 +83,23 @@ body {
   }
 }
 
+/* Motion tokens. `static` keeps them on :root even when no utility uses them,
+   so logic can read them too (Hold to confirm reads --duration-hold).
+   Utilities: duration-fast/base/slow/hold, ease-out, ease-spring. See DESIGN.md. */
+@theme static {
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-hold: 1000ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 @theme inline {
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+  --transition-duration-hold: var(--duration-hold);
   --shadow-glow: var(--glow);
   --spacing-page: var(--page-gutter);
   --spacing-section: var(--section-gap);
@@ -416,4 +432,40 @@ body {
   .app-toast {
     margin-inline: 0;
   }
+}
+/* Motion pattern: Toggle squash (src/components/toggle-squash.ts).
+   Two identical keyframes so alternating them restarts the squash on every
+   flip. Gated with motion-safe: where used. */
+@theme {
+  --animate-toggle-squash-a: toggle-squash-a var(--duration-fast) var(--ease-spring);
+  --animate-toggle-squash-b: toggle-squash-b var(--duration-fast) var(--ease-spring);
+  @keyframes toggle-squash-a {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.08, 0.88);
+    }
+  }
+  @keyframes toggle-squash-b {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.08, 0.88);
+    }
+  }
+}
+
+/* --- Magnetic button (motion pattern) -------------------------------------
+   useMagnetic sets an inline `transform` as the pointer comes near; this
+   eases it there and springs it back on leave. Other properties keep the
+   button's usual transition. Reduced motion: the hook never moves it. */
+[data-magnetic] {
+  transition:
+    all var(--default-transition-duration)
+      var(--default-transition-timing-function),
+    transform var(--duration-slow) var(--ease-spring);
 }

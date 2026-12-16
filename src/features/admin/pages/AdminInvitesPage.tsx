@@ -40,7 +40,7 @@ export function AdminInvitesPage() {
 	const { t, i18n } = useTranslation();
 	const { me } = useRouteContext({ from: "__root__" });
 	const [sentInvite, setSentInvite] = useState<CreatedAdminInvite | null>(null);
-	const { request, isLoading, error } = useRequest<
+	const { request, isLoading, isSuccess, error } = useRequest<
 		{ readonly email: string },
 		BackendResponse<CreatedAdminInvite>
 	>(createAdminInvite, {
@@ -125,11 +125,11 @@ export function AdminInvitesPage() {
 					<Button
 						type="submit"
 						className="self-end"
-						disabled={!formik.isValid || isLoading}
+						loading={isLoading}
+						success={isSuccess}
+						disabled={!formik.isValid}
 					>
-						{isLoading
-							? t("admin.invites.submitting")
-							: t("admin.invites.submit")}
+						{t("admin.invites.submit")}
 					</Button>
 				</FormPanel>
 			</form>

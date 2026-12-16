@@ -105,9 +105,11 @@ export function AdminLoginPage() {
 				<Button
 					type="submit"
 					className="w-full"
-					disabled={!formik.isValid || isLoading || isSuccess}
+					loading={isLoading}
+					success={isSuccess}
+					disabled={!formik.isValid || isSuccess}
 				>
-					{isLoading ? t("admin.login.submitting") : t("admin.login.submit")}
+					{t("admin.login.submit")}
 				</Button>
 			</form>
 		</AuthShell>

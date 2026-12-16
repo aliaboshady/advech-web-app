@@ -1,14 +1,15 @@
 import { useRouteContext } from "@tanstack/react-router";
-import { DownloadIcon, LoaderCircleIcon } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LoadErrorState } from "@/components/LoadErrorState";
 import NoDataFound from "@/components/NoDataFound";
 import { PageLayout } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
+import { skeletonHandoff } from "@/components/ui/skeleton";
 import { adminMayOpenPath } from "@/features/access/admin-sidebar";
 import { AdminNoAccess } from "@/features/admin/components/AdminNoAccess";
 import { resolveErrorMessage } from "@/lib/error-messages";
-import { isErrorResponse } from "@/lib/utils";
+import { cn, isErrorResponse } from "@/lib/utils";
 import { AUDIT_LOG_PATH } from "../audit-log-search";
 import type { AuditLogError } from "../audit-log-state";
 import { AuditCategoryTabs } from "../components/AuditCategoryTabs";
@@ -52,17 +53,12 @@ export function AuditLogView({ log, now }: { log: AuditLog; now: Date }) {
 					<Button
 						type="button"
 						onClick={log.exportCsv}
-						disabled={log.isExporting || state.query === null}
-						aria-busy={log.isExporting}
+						loading={log.isExporting}
+						success={log.isExported}
+						disabled={state.query === null}
 					>
-						{log.isExporting ? (
-							<LoaderCircleIcon aria-hidden="true" className="animate-spin" />
-						) : (
-							<DownloadIcon aria-hidden="true" />
-						)}
-						{log.isExporting
-							? t("admin.auditLog.export.preparing")
-							: t("admin.auditLog.export.button")}
+						<DownloadIcon aria-hidden="true" />
+						{t("admin.auditLog.export.button")}
 					</Button>
 				</>
 			}
@@ -135,7 +131,7 @@ function TimelineBody({
 	}
 	const isLoadingMore = state.status === "loadingMore";
 	return (
-		<div className="flex flex-col gap-section">
+		<div className={cn("flex flex-col gap-section", skeletonHandoff)}>
 			<AuditTimeline events={state.events} now={now} />
 			{log.hasMore ? (
 				<div className="flex justify-center">
@@ -143,12 +139,9 @@ function TimelineBody({
 						type="button"
 						variant="outline"
 						onClick={log.loadMore}
-						disabled={isLoadingMore}
-						aria-busy={isLoadingMore}
+						// The new events are the success signal: no ✓.
+						loading={isLoadingMore}
 					>
-						{isLoadingMore ? (
-							<LoaderCircleIcon aria-hidden="true" className="animate-spin" />
-						) : null}
 						{t("admin.auditLog.loadMore")}
 					</Button>
 				</div>

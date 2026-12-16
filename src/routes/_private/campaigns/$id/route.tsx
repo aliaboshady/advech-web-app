@@ -1,5 +1,6 @@
-import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getCampaign } from "@/features/campaigns/api/get-campaign";
+import { CampaignStepFrame } from "@/features/campaigns/components/CampaignStepFrame";
 
 export const Route = createFileRoute("/_private/campaigns/$id")({
 	// A step never opens on a Campaign that may be out of date.
@@ -17,5 +18,5 @@ export const Route = createFileRoute("/_private/campaigns/$id")({
 });
 
 function CampaignLayout() {
-	return <Outlet />;
+	return <CampaignStepFrame campaign={Route.useLoaderData()} />;
 }

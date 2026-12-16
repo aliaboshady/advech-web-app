@@ -59,6 +59,109 @@ Elevation is neutral shadows (`shadow-xs` to `shadow-lg`); tables, forms and dia
 
 Under `prefers-reduced-motion` the glow becomes transparent and transitions are effectively instant (functional spinners keep running).
 
+### Motion patterns
+
+Ten named patterns. Each is a rule: every place that matches its "use when" gets it; nothing else does. No animation library: CSS, `tw-animate-css` and small hooks. Each has a live demo in the "Motion" section of the design-system page.
+
+Tokens (`src/styles.css`), never hard-coded ms or cubic-beziers:
+
+| Token | Value | Utility |
+|---|---|---|
+| `--duration-fast` | 120ms | `duration-fast` |
+| `--duration-base` | 200ms | `duration-base` |
+| `--duration-slow` | 320ms | `duration-slow` |
+| `--duration-hold` | 1000ms | `duration-hold` (a hold time read by logic, not a transition) |
+| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | `ease-out` (default for entering and moving things) |
+| `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | `ease-spring` |
+
+`duration-*` and `ease-*` set both transitions and `tw-animate-css` animations (`animate-in`, `animate-out`). In logic, read a token with `getComputedStyle(document.documentElement).getPropertyValue("--duration-hold")`.
+
+Reduced motion, how it is enforced:
+
+- The global rule only makes transition durations instant. It does not touch keyframe `animation`s, because functional spinners must keep running.
+- So every keyframe animation a pattern adds is gated with `motion-safe:` (or given a `motion-reduce:` override).
+- Anything that follows the pointer (Magnetic button, Velocity tilt) checks `prefers-reduced-motion` and a coarse pointer in JS and does nothing.
+
+RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). Anything measured in JS must work under `dir="rtl"`.
+
+**Toggle squash**: a two-state control squashes briefly as it flips.
+- Use when: the shared `Switch`, `Checkbox` and `ToggleChip`.
+- Don't use when: the control is not two-state (radio groups, selects).
+- Tokens: `duration-fast`, `ease-spring`. Kept short so ticking a column of rows still feels fast.
+- Behaviour: squashes when the person flips it (click, Space), not when its value changes from elsewhere (a "select all" squashes only the header checkbox). Each flip restarts the squash. Shared via `useToggleSquash` in `src/components/toggle-squash.ts`.
+- Reduced motion: no squash; the state flips at once.
+- RTL: symmetric, nothing to mirror.
+
+**Hold to confirm**: the confirm button of a destructive confirmation fires only after it is held for a moment, while it fills; releasing early cancels.
+- Use when: the confirm button of `ConfirmationDialog` in `destructive` mode (irreversible moves: delete a Zone or Role, archive a Campaign, delete a draft, suspend, discard unsaved work). Passing `destructive` is all it takes; the dialog, its title and its consequence text stay. Outside the dialog, `HoldToConfirmButton` (`components/ui`) is the same button; its logic is the pure `nextHold` in `components/hold-confirm-state.ts`.
+- Don't use when: the move can be undone (Withdraw), or outside a confirmation dialog. No hold menu items: row menus open the dialog.
+- Tokens: `--duration-hold` (the hold time, read by logic, so reduced motion doesn't shorten it).
+- Behaviour: pointer or held Space/Enter (key repeats ignored; no native click). Release, pointer leave or cancel, blur, the window losing focus, or Escape cancels. Escape while holding cancels only the hold and keeps the dialog open (a second Escape closes it); it never fires. Fires once. Label reads "Hold to …" built from the confirm label (`common.holdTo`; English lower-cases its first letter, so write confirm labels as a verb phrase that reads after "Hold to"); a description tells screen readers how to hold and that it confirms when full, and the pending state is announced when it fires. Then, when the confirm sends a request (`onAction` returns a promise), the button shows Button to progress's pending state and ✓. Discarding unsaved work is held too, but sends no request: it acts as soon as the hold fills, with no pending state and no ✓.
+- Reduced motion: still the full hold; the fill moves in four still steps instead of growing smoothly.
+- RTL: the fill runs from inline-start (`start-0`, width-driven).
+
+**Magnetic button**: the page's main primary button leans slightly toward a nearby pointer.
+- Use when: the page's main create/primary call to action, in its header or empty state ("New campaign", "New role"), not utility actions like Export. Opt-in on the shared button.
+- Don't use when: forms, dialogs, tables, menus, or any second button.
+- Tokens: `duration-slow`, `ease-spring` for the lean and the return. Small maximum offset (6px, a quarter of the way toward the pointer, from 24px outside the edges).
+- Behaviour: `<Button magnetic>`; the lean never passes the pointer, so a click on the button always lands on it. Built on the shared `usePointerTracking` hook.
+- Reduced motion: off. Also off on coarse pointers.
+- RTL: follows the pointer, nothing to mirror.
+
+**Tab pill glide**: in a row or column where exactly one item is selected, the selection highlight slides from the old item to the new one.
+- Use when: `CampaignStepper`, the Dashboard range picker, the sidebar's active item.
+- Don't use when: several items can be selected, or the items are not visible together.
+- Tokens: `duration-base`, `ease-out`.
+- Behaviour: one indicator, measured from the selected item; it lives in a component that persists across route changes, so it glides rather than remounting. Build it with the shared `useGlide` + `GlideIndicator` (`components/Glide`): the indicator carries the selected look, the selected item drops its own background. Only a change of selection glides; the first placement (a cold load) and re-measures on resize or language change jump. The Campaign step frame (`CampaignStepLayout`, with `CampaignStepper`) is rendered by the `campaigns/$id` route around its outlet; the sidebar measures in `ShellNav`, which mounts with the mobile sheet.
+- Reduced motion: jumps to the new item.
+- RTL: moves along the inline axis; measured positions must hold under `dir="rtl"`.
+
+**Skeleton handoff**: a skeleton fades into the real content in exactly its place, with no layout jump.
+- Use when: any skeleton giving way to content (`DataTable` with `TableSkeletonRows`, `DetailSkeleton`, and any skeleton added later).
+- Don't use when: there is no skeleton (spinners, `TopLoader`).
+- Tokens: `duration-slow`, `ease-out`. The skeleton matches the content's size so nothing shifts.
+- How: put `skeletonHandoff` (from `ui/skeleton`) on the content that replaces the skeleton. `DataTable` does this for its rows only when skeleton rows came first; `TableSkeletonRows` and `DetailSkeleton` match the row height and `FormPanel`/`FactGrid` shapes. Keep the page description shown while loading.
+- Reduced motion: content appears at once.
+- RTL: symmetric.
+
+**Button to progress**: a button that sends a request narrows into a pending state, briefly shows a ✓ on success, then returns to its label.
+- Use when: every button that sends a request, via the shared button's `loading` state (`<Button loading={isLoading} success={isSuccess}>`, from `useRequest`). Replaces hand-placed spinners and "Saving…" label swaps. Pass `loading` from the first render (`false` when idle). `ConfirmationDialog` does it for its confirm button: its `onAction` resolves to `false` (or throws) on failure.
+- Don't use when: the page loader (`TopLoader`), data-loading spinners that aren't buttons, retry/load-more of data, or menu items (the menu closes on select).
+- Tokens: `duration-slow` (the ✓ hold and the width change), `ease-out`.
+- Behaviour: idle → pending → success → idle; on failure pending → idle, and the `useRequest` error toast is the only failure signal. `success` is read when `loading` turns off; leave it out where the button goes away on success. The button disables itself while busy and keeps its label for screen readers; one shared polite live region says "Working…" and "Done".
+- Reduced motion: same states, no width or icon movement (the spinner stands still).
+- RTL: the button narrows toward inline-start, where it sits in the flow.
+
+**Origin-aware menu**: anything anchored to a trigger grows out of that trigger, not from its own centre.
+- Use when: dropdown menu, popover, tooltip, the custom `Dropdown` input's popup, and any popup anchored to a trigger.
+- Don't use when: dialogs. They stay centred.
+- Tokens: `duration-base`, `ease-out`. Radix supplies the origin (`origin-(--radix-…-transform-origin)`); the enter/exit keyframes are gated with `motion-safe:`.
+- Reduced motion: appears at once.
+- RTL: the origin follows the trigger's side. Radix's origin is physical, so start/end-aligned popups without an arrow add `RTL_ANCHORED_ORIGIN` (`components/ui/anchored-origin.ts`) to mirror it.
+
+**Search expand**: a list's search field widens on focus and shrinks back on blur when empty.
+- Use when: list search fields (Campaigns, Zone library, Driver and Advertiser queues, and any other list search).
+- Don't use when: the map place search, or collapsing a search into an icon.
+- Tokens: `duration-base`, `ease-out`.
+- Behaviour: wide while focused or holding a term (a term restored from the URL included); narrow only when unfocused and empty. Use `components/inputs/SearchField` (narrow is `max-w-xs`, wide is the full filter slot, never wider, so narrow toolbars don't overflow); the decision is `isSearchExpanded` in `search-expand-state.ts`.
+- Reduced motion: width changes at once.
+- RTL: widens toward inline-end.
+
+**Velocity tilt**: a showcase card tilts in 3D according to how fast the pointer moves across it.
+- Use when: showcase or preview surfaces only. None exists today: demo only.
+- Don't use when: anything people click precisely or read (forms, tables, lists).
+- Tokens: `ease-spring` for settling back.
+- Behaviour: tilts by pointer speed, not position, at most 10° on each axis, and turns away from the direction of travel. Settles back once the pointer has been still for a moment or leaves. Shared via `useVelocityTilt` in `src/hooks/use-velocity-tilt.ts` (on the shared pointer-tracking hook); the element gives itself `data-settling:ease-spring`.
+- Reduced motion: off. Also off on coarse pointers.
+- RTL: follows the pointer, nothing to mirror.
+
+**Liquid heart**: a like/favourite toggle fills with a liquid, springy motion.
+- Use when: a like/favourite action only. None exists today: demo only.
+- Don't use when: any other toggle (use Toggle squash).
+- Tokens: `duration-slow`, `ease-spring`.
+- Reduced motion: fills at once.
+- RTL: symmetric.
+
 ## Shell, logo and page patterns
 
 - Logo: `Logo` (`src/components/Logo.tsx`) shows the Advech icon or wordmark, orange on light and white on dark, switched by the `dark` class. Favicons live in `public/`.
@@ -92,6 +195,7 @@ Under `prefers-reduced-motion` the glow becomes transparent and transitions are 
 ## Don't
 
 - Don't use raw palette classes, hex colours or arbitrary sizes in feature code.
+- Don't hard-code durations or easing curves; use the motion tokens.
 - Don't use orange for hover, decoration or non-live status, or for borders other than a selected choice.
 - Don't use mono for body text, or put glow or glass on tables, forms or dialog bodies.
 - Don't copy landing-page hero treatments, large gradients or marketing spacing.

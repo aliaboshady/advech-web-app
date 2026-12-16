@@ -79,6 +79,7 @@ function log(overrides: Partial<AuditLog> = {}): AuditLog {
 		loadMore: () => undefined,
 		exportCsv: () => undefined,
 		isExporting: false,
+		isExported: false,
 		setFilters: () => undefined,
 		...overrides,
 	};
@@ -242,11 +243,15 @@ describe("AuditLogPage", () => {
 		);
 	});
 
-	it("disables the export with a spinner while the file is prepared", () => {
+	it("disables the export in its pending state while the file is prepared", () => {
 		hook.log = log({ isExporting: true });
 		const html = renderPage();
-		expect(html).toContain("admin.auditLog.export.preparing");
-		expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-busy="true"/);
+		expect(html).toMatch(
+			/<button[^>]*disabled=""[^>]*aria-busy="true"[^>]*data-progress="pending"/,
+		);
+		// The label stays for screen readers; the spinner takes its place.
+		expect(html).toContain('<span class="sr-only"><svg');
+		expect(html).toContain("lucide-loader-circle");
 	});
 });
 

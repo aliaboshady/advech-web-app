@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { DURATION_MS, parseDurationMs } from "./lib/motion-tokens";
 
 const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
 
@@ -86,6 +87,49 @@ describe("design tokens", () => {
 			expect(light.has(`--${token}`)).toBe(true);
 			expect(css).toContain(`--spacing-${spacing}: var(--${token});`);
 		}
+	});
+});
+
+describe("motion tokens", () => {
+	const MOTION: [string, string][] = [
+		["duration-fast", "120ms"],
+		["duration-base", "200ms"],
+		["duration-slow", "320ms"],
+		["duration-hold", "1000ms"],
+		["ease-out", "cubic-bezier(0.22, 1, 0.36, 1)"],
+		["ease-spring", "cubic-bezier(0.34, 1.56, 0.64, 1)"],
+	];
+
+	it("defines the six motion tokens with the agreed values", () => {
+		const theme = tokens("@theme static");
+		for (const [token, expected] of MOTION) {
+			expect(theme.get(`--${token}`), `--${token}`).toBe(expected);
+		}
+	});
+
+	it("gives logic the same durations as the CSS (motion-tokens fallbacks)", () => {
+		const theme = tokens("@theme static");
+		for (const [step, ms] of Object.entries(DURATION_MS)) {
+			expect(
+				parseDurationMs(theme.get(`--duration-${step}`) ?? ""),
+				`--duration-${step}`,
+			).toBe(ms);
+		}
+	});
+
+	it("exposes every duration as a Tailwind duration utility", () => {
+		for (const step of ["fast", "base", "slow", "hold"]) {
+			expect(css).toContain(
+				`--transition-duration-${step}: var(--duration-${step});`,
+			);
+		}
+	});
+
+	it("still neutralises transition durations under reduced motion", () => {
+		const start = css.indexOf("@media (prefers-reduced-motion: reduce)");
+		expect(start).toBeGreaterThan(-1);
+		const block = css.slice(start, css.indexOf("\n}", start));
+		expect(block).toMatch(/transition-duration:\s*0\.01ms !important;/);
 	});
 });
 

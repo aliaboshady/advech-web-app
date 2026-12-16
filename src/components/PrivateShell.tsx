@@ -15,7 +15,7 @@ import { useLogout } from "@/hooks/useLogout";
 export function PrivateShell() {
 	const { me } = useRouteContext({ from: "__root__" });
 	const { pathname } = useLocation();
-	const { handleLogout } = useLogout();
+	const { handleLogout, isLoggingOut } = useLogout();
 	const isAdmin = me?.actorType === "ADMIN";
 	const groups = isAdmin
 		? adminShellNav(me?.access ?? null)
@@ -30,6 +30,7 @@ export function PrivateShell() {
 					current={current}
 					user={shellUser(me ?? null)}
 					onLogout={() => void handleLogout()}
+					isLoggingOut={isLoggingOut}
 				/>
 				<SidebarInset>
 					<ShellTopBar current={current} />

@@ -74,6 +74,7 @@ function renderSidebar(props: {
 					})
 				: advertiser,
 			onLogout: () => {},
+			isLoggingOut: false,
 		}),
 	);
 }

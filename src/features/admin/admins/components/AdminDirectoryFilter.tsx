@@ -1,8 +1,7 @@
-import { SearchIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FilterField } from "@/components/FilterField";
 import Dropdown from "@/components/inputs/Dropdown";
-import TextInput from "@/components/inputs/TextInput";
+import { SearchField } from "@/components/inputs/SearchField";
 import { Item } from "@/types";
 import {
 	ADMIN_STATE_ALL,
@@ -51,13 +50,12 @@ export function AdminDirectoryFilter({
 				label={t("admin.admins.filters.search")}
 				className="@lg/pageLayout:col-span-2"
 			>
-				<TextInput
+				<SearchField
 					placeholder={t("admin.admins.search")}
 					value={search}
 					setValue={onSearchChange}
 					maxLength={ADMIN_SEARCH_MAX_LENGTH}
 					dir="auto"
-					icon={<SearchIcon size={15} className="text-muted-foreground" />}
 				/>
 			</FilterField>
 			<FilterField label={t("admin.admins.filters.state")}>

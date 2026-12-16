@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { LookupItem } from "@/features/lookups/types";
 import { Objective } from "@/features/Objectives/types";
 import { CampaignEditableRegion } from "../components/CampaignEditableRegion";
-import { CampaignStepLayout } from "../components/CampaignStepLayout";
 import { IdentityForm } from "../components/Forms/IdentityForm";
 import { Campaign } from "../types";
 
@@ -20,19 +19,13 @@ export function CampaignIdentityPage({
 }: Props) {
 	const { t } = useTranslation();
 	return (
-		<CampaignStepLayout
-			campaign={campaign}
-			step="identity"
-			description={t("campaigns.identity.description")}
-		>
-			<CampaignEditableRegion status={campaign.status}>
-				<IdentityForm
-					submitButtonTitle={t("campaigns.identity.saveAndContinue")}
-					objectives={objectives}
-					currencies={currencies}
-					campaign={campaign}
-				/>
-			</CampaignEditableRegion>
-		</CampaignStepLayout>
+		<CampaignEditableRegion status={campaign.status}>
+			<IdentityForm
+				submitButtonTitle={t("campaigns.identity.saveAndContinue")}
+				objectives={objectives}
+				currencies={currencies}
+				campaign={campaign}
+			/>
+		</CampaignEditableRegion>
 	);
 }

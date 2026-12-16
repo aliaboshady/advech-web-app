@@ -30,7 +30,11 @@ export function RequestPasswordResetPage() {
 		() => readOtpState(window.sessionStorage, RESET_STATE_KEY)?.email ?? "",
 	);
 
-	const { request: requestReset, isLoading: isLoadingReset } = useRequest<
+	const {
+		request: requestReset,
+		isLoading: isLoadingReset,
+		isSuccess: isResetSent,
+	} = useRequest<
 		RequestPasswordResetPayload,
 		BackendResponse<RequestPasswordResetResponse>
 	>(requestPasswordReset, {
@@ -88,11 +92,11 @@ export function RequestPasswordResetPage() {
 				<Button
 					type="submit"
 					className="w-full"
-					disabled={!formik.isValid || isLoadingReset}
+					loading={isLoadingReset}
+					success={isResetSent}
+					disabled={!formik.isValid}
 				>
-					{isLoadingReset
-						? t("passwordReset.request.submitting")
-						: t("passwordReset.request.submit")}
+					{t("passwordReset.request.submit")}
 				</Button>
 
 				<p className="text-center text-body-md text-muted-foreground">

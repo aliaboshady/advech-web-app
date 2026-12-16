@@ -1,5 +1,7 @@
 import { type MouseEvent } from "react";
+import { useToggleSquash } from "@/components/toggle-squash";
 import i18n from "@/i18n";
+import { cn } from "@/lib/utils";
 
 type Props = {
 	label1: string;
@@ -9,16 +11,21 @@ type Props = {
 };
 
 const Switch = ({ label1, label2, value, setValue }: Props) => {
+	const [squashClass, squash] = useToggleSquash();
 	const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
 		e.preventDefault();
 		setValue(!value);
+		squash();
 	};
 
 	return (
 		<button
 			type="button"
 			onClick={handleClick}
-			className="bg-secondary h-fit w-fit rounded-full p-1 text-sm font-semibold text-secondary-foreground"
+			className={cn(
+				"bg-secondary h-fit w-fit rounded-full p-1 text-sm font-semibold text-secondary-foreground",
+				squashClass,
+			)}
 		>
 			<div className="relative grid grid-cols-2 gap-4 px-2">
 				<div

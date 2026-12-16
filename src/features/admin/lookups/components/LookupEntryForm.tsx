@@ -103,11 +103,19 @@ export function LookupEntryForm({
 	const { t, i18n } = useTranslation();
 	const [formError, setFormError] = useState<ErrorResponse | null>(null);
 	const isEditing = editor?.mode === "edit";
-	const { request: requestCreate, isLoading: isCreating } = useRequest<
+	const {
+		request: requestCreate,
+		isLoading: isCreating,
+		isSuccess: isCreated,
+	} = useRequest<
 		Parameters<typeof createLookupEntry>[0],
 		BackendResponse<LookupEntry>
 	>(createLookupEntry, { showErrorToast: false });
-	const { request: requestUpdate, isLoading: isUpdating } = useRequest<
+	const {
+		request: requestUpdate,
+		isLoading: isUpdating,
+		isSuccess: isUpdated,
+	} = useRequest<
 		Parameters<typeof updateLookupEntry>[0],
 		BackendResponse<LookupEntry>
 	>(updateLookupEntry, { showErrorToast: false });
@@ -264,12 +272,12 @@ export function LookupEntryForm({
 						<Button type="button" variant="outline" onClick={onClose}>
 							{t("common.cancel")}
 						</Button>
-						<Button type="submit" disabled={isSaving}>
-							{isSaving
-								? t("admin.lookups.saving")
-								: isEditing
-									? t("admin.lookups.save")
-									: t("admin.lookups.create")}
+						<Button
+							type="submit"
+							loading={isSaving}
+							success={isCreated || isUpdated}
+						>
+							{isEditing ? t("admin.lookups.save") : t("admin.lookups.create")}
 						</Button>
 					</DialogFooter>
 				</form>
