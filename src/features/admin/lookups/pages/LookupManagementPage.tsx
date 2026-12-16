@@ -90,7 +90,11 @@ function LookupManagementScreen({ resource }: LookupManagementPageProps) {
 		}
 	}
 	const addButton = (
-		<Button type="button" onClick={() => setEditor({ mode: "create" })}>
+		<Button
+			magnetic
+			type="button"
+			onClick={() => setEditor({ mode: "create" })}
+		>
 			{t("admin.lookups.add")}
 		</Button>
 	);

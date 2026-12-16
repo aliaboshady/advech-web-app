@@ -112,7 +112,7 @@ export function ZoneLibraryPage({ zones, loadError, reload }: Props) {
 	];
 
 	const openCampaigns = (
-		<Button asChild>
+		<Button asChild magnetic>
 			<Link to="/campaigns">{t("zones.library.empty.action")}</Link>
 		</Button>
 	);
