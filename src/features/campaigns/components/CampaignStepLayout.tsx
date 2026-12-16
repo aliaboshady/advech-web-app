@@ -27,8 +27,8 @@ const ReportGaps = createContext<
 /**
  * Frame of every step of a saved Campaign: breadcrumbs, Campaign name as the
  * title, its status badge, the stepper (driven by Completeness) and the step
- * body. The `$id` route renders it around its outlet so it stays mounted
- * between steps and the stepper's highlight glides to the new step.
+ * body. `CampaignStepFrame` renders it around the `$id` outlet so it stays
+ * mounted between steps and the stepper's highlight glides to the new step.
  */
 export function CampaignStepLayout({ campaign, step, children }: Props) {
 	const { t } = useTranslation();
