@@ -111,7 +111,7 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - Use when: `CampaignStepper`, the Dashboard range picker, the sidebar's active item.
 - Don't use when: several items can be selected, or the items are not visible together.
 - Tokens: `duration-base`, `ease-out`.
-- Behaviour: one indicator, measured from the selected item; it lives in a component that persists across route changes, so it glides rather than remounting.
+- Behaviour: one indicator, measured from the selected item; it lives in a component that persists across route changes, so it glides rather than remounting. Build it with the shared `useGlide` + `GlideIndicator` (`components/Glide`): the indicator carries the selected look, the selected item drops its own background. Only a change of selection glides; the first placement (a cold load) and re-measures on resize or language change jump.
 - Reduced motion: jumps to the new item.
 - RTL: moves along the inline axis; measured positions must hold under `dir="rtl"`.
 
