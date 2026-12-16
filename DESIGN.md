@@ -132,9 +132,9 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 **Origin-aware menu**: anything anchored to a trigger grows out of that trigger, not from its own centre.
 - Use when: dropdown menu, popover, tooltip, the custom `Dropdown` input's popup, and any popup anchored to a trigger.
 - Don't use when: dialogs. They stay centred.
-- Tokens: `duration-base`, `ease-out`.
+- Tokens: `duration-base`, `ease-out`. Radix supplies the origin (`origin-(--radix-…-transform-origin)`); the enter/exit keyframes are gated with `motion-safe:`.
 - Reduced motion: appears at once.
-- RTL: the origin follows the trigger's side.
+- RTL: the origin follows the trigger's side. Radix's origin is physical, so start/end-aligned popups without an arrow add `RTL_ANCHORED_ORIGIN` (`components/ui/anchored-origin.ts`) to mirror it.
 
 **Search expand**: a list's search field widens on focus and shrinks back on blur when empty.
 - Use when: list search fields (Campaigns, Zone library, Driver and Advertiser queues, and any other list search).
