@@ -3,6 +3,7 @@ import {
 	useRouteContext,
 	useRouter,
 } from "@tanstack/react-router";
+import { useState } from "react";
 import { decideRoute, sessionNavigation } from "@/features/access/decide-route";
 import { clearPermissionDenied } from "@/features/access/permission-denied-state";
 import { logoutSession } from "@/features/auth/api/logout-session";
@@ -16,7 +17,16 @@ export function useLogout() {
 	const navigate = useNavigate();
 	const router = useRouter();
 	const { me } = useRouteContext({ from: "__root__" });
+	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const handleLogout = async () => {
+		setIsLoggingOut(true);
+		try {
+			await logOut();
+		} finally {
+			setIsLoggingOut(false);
+		}
+	};
+	const logOut = async () => {
 		const navigation = sessionNavigation(
 			decideRoute({
 				actor: null,
@@ -46,5 +56,5 @@ export function useLogout() {
 			await navigate({ to: "/auth/login", search: navigation.search });
 		}
 	};
-	return { handleLogout };
+	return { handleLogout, isLoggingOut };
 }

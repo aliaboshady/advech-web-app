@@ -1,9 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-	ChevronDownIcon,
-	EllipsisVerticalIcon,
-	LoaderIcon,
-} from "lucide-react";
+import { ChevronDownIcon, EllipsisVerticalIcon } from "lucide-react";
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
@@ -115,13 +111,11 @@ export default function DropdownActions({
 									? setting.isDisabled(item)
 									: (setting.isDisabled ?? false);
 
+							// The menu closes on select, so a running action shows on the
+							// page (TopLoader), not here; its item stays disabled meanwhile.
 							const content = (
 								<>
-									{loading[settingIndex] ? (
-										<LoaderIcon className="animate-spin fill-primary" />
-									) : (
-										setting?.icon
-									)}
+									{setting?.icon}
 									{setting?.label}
 								</>
 							);

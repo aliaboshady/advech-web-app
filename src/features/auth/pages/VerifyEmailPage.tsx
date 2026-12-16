@@ -53,29 +53,37 @@ export function VerifyEmailPage() {
 	const resendAvailableIn = secondsUntil(state?.resendAvailableAt ?? 0, now);
 	const token = state?.token ?? "";
 
-	const { request: requestResend, isLoading: isLoadingResend } = useRequest<
-		ResendCodePayload,
-		BackendResponse<ResendCodeResponse>
-	>(resendCode, { showErrorToast: false });
+	const {
+		request: requestResend,
+		isLoading: isLoadingResend,
+		isSuccess: isResent,
+	} = useRequest<ResendCodePayload, BackendResponse<ResendCodeResponse>>(
+		resendCode,
+		{ showErrorToast: false },
+	);
 
-	const { request: requestVerify, isLoading: isLoadingVerify } = useRequest<
-		VerifyEmailPayload,
-		BackendResponse<VerifyEmailResponse>
-	>(verifyEmail, {
-		// The screen shows the message itself, next to the form.
-		showErrorToast: false,
-		onSuccess: async (res: BackendResponse<VerifyEmailResponse>) => {
-			const { refreshToken, accessToken } = res?.data ?? {};
-			if (refreshToken && accessToken) {
-				startTopLoader();
-				saveTokens(accessToken, refreshToken);
-				clearOtpState(window.sessionStorage, VERIFY_STATE_KEY);
-				// Verify logs the user in. The gate decides where they land.
-				await router.invalidate();
-				await router.navigate({ to: "/" });
-			}
+	const {
+		request: requestVerify,
+		isLoading: isLoadingVerify,
+		isSuccess: isVerified,
+	} = useRequest<VerifyEmailPayload, BackendResponse<VerifyEmailResponse>>(
+		verifyEmail,
+		{
+			// The screen shows the message itself, next to the form.
+			showErrorToast: false,
+			onSuccess: async (res: BackendResponse<VerifyEmailResponse>) => {
+				const { refreshToken, accessToken } = res?.data ?? {};
+				if (refreshToken && accessToken) {
+					startTopLoader();
+					saveTokens(accessToken, refreshToken);
+					clearOtpState(window.sessionStorage, VERIFY_STATE_KEY);
+					// Verify logs the user in. The gate decides where they land.
+					await router.invalidate();
+					await router.navigate({ to: "/" });
+				}
+			},
 		},
-	});
+	);
 
 	const submitVerify = async (
 		handle: string,
@@ -233,13 +241,11 @@ export function VerifyEmailPage() {
 				<Button
 					type="submit"
 					className="w-full"
-					disabled={
-						!formik.isValid || !token || isLoadingVerify || isLoadingResend
-					}
+					loading={isLoadingVerify}
+					success={isVerified}
+					disabled={!formik.isValid || !token || isLoadingResend}
 				>
-					{isLoadingVerify
-						? t("verifyEmail.submitting")
-						: t("verifyEmail.submit")}
+					{t("verifyEmail.submit")}
 				</Button>
 
 				{resendAvailableIn <= 0 && (
@@ -248,16 +254,13 @@ export function VerifyEmailPage() {
 						variant="outline"
 						className="w-full"
 						disabled={
-							!formik.values.email ||
-							!!formik.errors.email ||
-							isLoadingVerify ||
-							isLoadingResend
+							!formik.values.email || !!formik.errors.email || isLoadingVerify
 						}
+						loading={isLoadingResend}
+						success={isResent}
 						onClick={handleResend}
 					>
-						{isLoadingResend
-							? t("verifyEmail.sending")
-							: t("verifyEmail.resend")}
+						{t("verifyEmail.resend")}
 					</Button>
 				)}
 			</form>

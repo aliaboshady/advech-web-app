@@ -174,10 +174,13 @@ export function TargetingForm({
 	const [zoneLibrary, setZoneLibrary] = useState<ZoneOption[]>(() =>
 		mergeZoneOptions(zones, campaign.targeting.zones),
 	);
-	const { request: requestUpdate, isLoading: isSaving } = useRequest<
-		UpdateCampaignTargetingPayload,
-		BackendResponse<Campaign>
-	>(updateCampaignTargeting);
+	const {
+		request: requestUpdate,
+		isLoading: isSaving,
+		isSuccess: isSaved,
+	} = useRequest<UpdateCampaignTargetingPayload, BackendResponse<Campaign>>(
+		updateCampaignTargeting,
+	);
 	const formik = useFormik<TargetingFormValues>({
 		initialValues: toTargetingFormValues(campaign, timeZones),
 		validationSchema: targetingValidationSchema,
@@ -469,7 +472,12 @@ export function TargetingForm({
 					>
 						{t("campaigns.targeting.back")}
 					</Button>
-					<Button type="submit" className="w-full sm:w-fit" disabled={isSaving}>
+					<Button
+						type="submit"
+						className="w-full sm:w-fit"
+						loading={isSaving}
+						success={isSaved}
+					>
 						{t("campaigns.targeting.saveAndContinue")}
 					</Button>
 				</CampaignStepActionBar>

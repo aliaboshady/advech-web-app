@@ -12,6 +12,10 @@ type RejectionReasonTableProps = {
 	readonly reasons: readonly CatalogRejectionReason[];
 	readonly isLoading: boolean;
 	readonly isUpdating: boolean;
+	/** The reason whose retire/restore is sending. */
+	readonly changingKey?: string | null;
+	/** The reason whose retire/restore last went through. */
+	readonly changedKey?: string | null;
 	/** The first action, offered when the catalog has no reasons. */
 	readonly emptyAction: React.ReactNode;
 	readonly onEdit: (reason: CatalogRejectionReason) => void;
@@ -65,6 +69,8 @@ export function RejectionReasonTable({
 	reasons,
 	isLoading,
 	isUpdating,
+	changingKey = null,
+	changedKey = null,
 	emptyAction,
 	onEdit,
 	onSetActive,
@@ -121,6 +127,8 @@ export function RejectionReasonTable({
 						type="button"
 						variant="outline"
 						size="sm"
+						loading={changingKey === reason.key}
+						success={changedKey === reason.key}
 						disabled={isUpdating}
 						onClick={() => onSetActive(reason, !reason.active)}
 					>

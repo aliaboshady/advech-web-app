@@ -97,12 +97,12 @@ export function AdminRolesEditor({
 				</Button>
 				<Button
 					data-action="save-roles"
-					disabled={!choices || isSaving || change === "unchanged"}
+					// The editor closes on success, so no ✓.
+					loading={isSaving}
+					disabled={!choices || change === "unchanged"}
 					onClick={save}
 				>
-					{isSaving
-						? t("admin.admins.roles.saving")
-						: t("admin.admins.roles.save")}
+					{t("admin.admins.roles.save")}
 				</Button>
 			</div>
 			<ConfirmationDialog

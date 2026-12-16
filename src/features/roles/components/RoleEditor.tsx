@@ -62,16 +62,23 @@ export function RoleEditor({
 	const [deleting, setDeleting] = useState(false);
 	// Set once the Role is created or deleted, so moving on doesn't ask.
 	const finished = useRef(false);
-	const { request: requestCreate, isLoading: isCreating } = useRequest<
-		RoleFormValues,
-		BackendResponse<Role>
-	>((values) => createRole(buildCreateRolePayload(values)), {
+	const {
+		request: requestCreate,
+		isLoading: isCreating,
+		isSuccess: isCreated,
+	} = useRequest<RoleFormValues, BackendResponse<Role>>(
+		(values) => createRole(buildCreateRolePayload(values)),
+		{
+			showErrorToast: false,
+		},
+	);
+	const {
+		request: requestUpdate,
+		isLoading: isUpdating,
+		isSuccess: isUpdated,
+	} = useRequest<UpdateRoleInput, BackendResponse<Role>>(updateRole, {
 		showErrorToast: false,
 	});
-	const { request: requestUpdate, isLoading: isUpdating } = useRequest<
-		UpdateRoleInput,
-		BackendResponse<Role>
-	>(updateRole, { showErrorToast: false });
 	const isSaving = isCreating || isUpdating;
 	const isHeld =
 		access?.roles.some((role) => role.id === existingRole?.id) ?? false;
@@ -279,8 +286,12 @@ export function RoleEditor({
 								{formError}
 							</p>
 						) : null}
-						<Button type="submit" disabled={isSaving}>
-							{isSaving ? t("admin.roles.saving") : t("admin.roles.save")}
+						<Button
+							type="submit"
+							loading={isSaving}
+							success={isCreated || isUpdated}
+						>
+							{t("admin.roles.save")}
 						</Button>
 					</StickyActionBar>
 				) : null}

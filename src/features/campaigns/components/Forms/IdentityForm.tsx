@@ -80,13 +80,18 @@ export function IdentityForm({
 	const campaignIdRef = useRef<string | undefined>(campaign?.id);
 	const isReadOnly = campaign ? !isCampaignEditable(campaign.status) : false;
 	const showCurrencyPicker = currencies.length !== 1;
-	const { request: requestCreateCampaign, isLoading: isLoadingCreateCampaign } =
-		useRequest<CreateCampaignPayload, BackendResponse<Campaign>>(
-			createCampaign,
-		);
-	const { request: requestEditCampaign, isLoading: isLoadingEditCampaign } =
-		useRequest<EditCampaignPayload, BackendResponse<Campaign>>(editCampaign);
-	const isSaving = isLoadingCreateCampaign || isLoadingEditCampaign;
+	const createRequest = useRequest<
+		CreateCampaignPayload,
+		BackendResponse<Campaign>
+	>(createCampaign);
+	const editRequest = useRequest<
+		EditCampaignPayload,
+		BackendResponse<Campaign>
+	>(editCampaign);
+	const requestCreateCampaign = createRequest.request;
+	const requestEditCampaign = editRequest.request;
+	const isSaving = createRequest.isLoading || editRequest.isLoading;
+	const isSaved = createRequest.isSuccess || editRequest.isSuccess;
 	const formik = useFormik<CampaignDetailsFormValues>({
 		initialValues: {
 			name: campaign?.name ?? "",
@@ -270,7 +275,12 @@ export function IdentityForm({
 					>
 						{t("campaigns.identity.back")}
 					</Button>
-					<Button type="submit" className="w-full sm:w-fit" disabled={isSaving}>
+					<Button
+						type="submit"
+						className="w-full sm:w-fit"
+						loading={isSaving}
+						success={isSaved}
+					>
 						{submitButtonTitle}
 					</Button>
 				</div>

@@ -108,12 +108,11 @@ export function RejectionReasonFormFields({
 				<Button type="button" variant="outline" onClick={onClose}>
 					{t("common.cancel")}
 				</Button>
-				<Button type="submit" disabled={isSaving}>
-					{isSaving
-						? t("admin.rejectionReasons.saving")
-						: isEditing
-							? t("admin.rejectionReasons.save")
-							: t("admin.rejectionReasons.create")}
+				{/* The dialog closes on success, so no ✓. */}
+				<Button type="submit" loading={isSaving}>
+					{isEditing
+						? t("admin.rejectionReasons.save")
+						: t("admin.rejectionReasons.create")}
 				</Button>
 			</DialogFooter>
 		</form>

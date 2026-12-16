@@ -91,10 +91,11 @@ export function CreativeForm({
 	);
 	const [file, setFile] = useState<File | null>(null);
 	const [fileError, setFileError] = useState("");
-	const { request: requestUpload, isLoading: isSaving } = useRequest<
-		File,
-		CampaignCreative
-	>(
+	const {
+		request: requestUpload,
+		isLoading: isSaving,
+		isSuccess: isSaved,
+	} = useRequest<File, CampaignCreative>(
 		async (next) => {
 			const measured = await measureCreativeFile(next);
 			return uploadCampaignCreative(creativeUploadClient, {
@@ -201,7 +202,8 @@ export function CreativeForm({
 					<Button
 						type="button"
 						className="w-full sm:w-fit"
-						disabled={isSaving}
+						loading={isSaving}
+						success={isSaved}
 						onClick={() => {
 							saveAndContinue().catch(() => {});
 						}}

@@ -63,7 +63,8 @@ export function DriverReviewSubmit({
 				{review.isStale ? (
 					<Button
 						type="button"
-						disabled={review.isReloading}
+						loading={review.isReloading}
+						success={review.isReloaded}
 						onClick={() => {
 							void review.reloadStale();
 						}}
@@ -75,19 +76,15 @@ export function DriverReviewSubmit({
 					<Button
 						type="button"
 						variant={isSecondary ? "secondary" : "default"}
-						disabled={
-							!offered.canSubmit ||
-							review.isSubmitting ||
-							isOtherDecisionPending
-						}
+						loading={review.isSubmitting}
+						success={review.isSubmitted}
+						disabled={!offered.canSubmit || isOtherDecisionPending}
 						onClick={() => {
 							void review.submit(driver, offered.decisions);
 						}}
 					>
 						<SendIcon aria-hidden="true" className="rtl:-scale-x-100" />
-						{review.isSubmitting
-							? t("admin.drivers.detail.acting")
-							: t("admin.drivers.detail.submitReview")}
+						{t("admin.drivers.detail.submitReview")}
 					</Button>
 				)}
 			</div>

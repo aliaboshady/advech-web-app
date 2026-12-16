@@ -67,6 +67,9 @@ function LookupManagementScreen({ resource }: LookupManagementPageProps) {
 		Parameters<typeof setLookupEntryActive>[0],
 		BackendResponse<LookupEntry>
 	>(setLookupEntryActive);
+	// The entry whose activate/deactivate is sending, and the last one that went through.
+	const [changingCode, setChangingCode] = useState<string | null>(null);
+	const [changedCode, setChangedCode] = useState<string | null>(null);
 	const entries = data?.data ?? [];
 	const listError = readListError(entries, error, i18n.language);
 	// An empty list carries the first action itself, so the header drops its copy.
@@ -78,6 +81,8 @@ function LookupManagementScreen({ resource }: LookupManagementPageProps) {
 		entry: LookupEntry,
 		isActive: boolean,
 	): Promise<void> {
+		setChangedCode(null);
+		setChangingCode(entry.code);
 		try {
 			await requestActive({
 				collectionPath: resource.collectionPath,
@@ -85,8 +90,11 @@ function LookupManagementScreen({ resource }: LookupManagementPageProps) {
 				isActive,
 			});
 			await reloadEntries();
+			setChangedCode(entry.code);
 		} catch {
 			await reloadEntries();
+		} finally {
+			setChangingCode(null);
 		}
 	}
 	const addButton = (
@@ -113,6 +121,8 @@ function LookupManagementScreen({ resource }: LookupManagementPageProps) {
 						entries={entries}
 						isLoading={isLoading}
 						isUpdating={isUpdating}
+						changingCode={changingCode}
+						changedCode={changedCode}
 						emptyAction={addButton}
 						showWindow={resource.hasScheduleWindow === true}
 						onEdit={(entry) => setEditor({ mode: "edit", entry })}

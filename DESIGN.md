@@ -125,12 +125,12 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - RTL: symmetric.
 
 **Button to progress**: a button that sends a request narrows into a pending state, briefly shows a ✓ on success, then returns to its label.
-- Use when: every button that sends a request, via the shared button's `loading` state. Replaces hand-placed spinners.
-- Don't use when: the page loader (`TopLoader`) or data-loading spinners that aren't buttons.
+- Use when: every button that sends a request, via the shared button's `loading` state (`<Button loading={isLoading} success={isSuccess}>`, from `useRequest`). Replaces hand-placed spinners and "Saving…" label swaps. Pass `loading` from the first render (`false` when idle). `ConfirmationDialog` does it for its confirm button: its `onAction` resolves to `false` (or throws) on failure.
+- Don't use when: the page loader (`TopLoader`), data-loading spinners that aren't buttons, retry/load-more of data, or menu items (the menu closes on select).
 - Tokens: `duration-slow` (the ✓ hold and the width change), `ease-out`.
-- Behaviour: idle → pending → success → idle; on failure pending → idle, and the `useRequest` error toast is the only failure signal.
-- Reduced motion: same states, no width or icon movement.
-- RTL: progress runs from inline-start.
+- Behaviour: idle → pending → success → idle; on failure pending → idle, and the `useRequest` error toast is the only failure signal. `success` is read when `loading` turns off; leave it out where the button goes away on success. The button disables itself while busy and keeps its label for screen readers; one shared polite live region says "Working…" and "Done".
+- Reduced motion: same states, no width or icon movement (the spinner stands still).
+- RTL: the button narrows toward inline-start, where it sits in the flow.
 
 **Origin-aware menu**: anything anchored to a trigger grows out of that trigger, not from its own centre.
 - Use when: dropdown menu, popover, tooltip, the custom `Dropdown` input's popup, and any popup anchored to a trigger.

@@ -61,6 +61,7 @@ export function ZoneFields({
 	const { t } = useTranslation();
 	const [points, setPoints] = useState<DraftPoint[]>([]);
 	const [isSaving, setIsSaving] = useState(false);
+	const [isSaved, setIsSaved] = useState(false);
 	const { request: requestCreate } = useRequest<
 		CreatePointZonePayload,
 		BackendResponse<Zone>
@@ -68,6 +69,7 @@ export function ZoneFields({
 	// One Zone per point, in order. A point leaves the list once its Zone is
 	// saved; the first failure stops, keeping it and the rest to retry.
 	const saveZones = async (): Promise<void> => {
+		setIsSaved(false);
 		setIsSaving(true);
 		try {
 			for (const point of points) {
@@ -78,6 +80,7 @@ export function ZoneFields({
 				onZoneCreated({ id: response.data.id, name: response.data.name });
 				setPoints((current) => removeDraftPoint(current, point.id));
 			}
+			setIsSaved(true);
 		} catch {
 			// useRequest has already shown the error.
 		} finally {
@@ -124,7 +127,9 @@ export function ZoneFields({
 						<Button
 							type="button"
 							variant="secondary"
-							disabled={isSaving || points.length === 0}
+							loading={isSaving}
+							success={isSaved}
+							disabled={points.length === 0}
 							onClick={() => {
 								void saveZones();
 							}}
