@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+	easeTiltToward,
 	magneticOffset,
 	pointerRelativeTo,
 	pointerVelocity,
+	velocityTilt,
 } from "./pointer-motion";
 
 // A 100×40 box whose top-left corner is at (200, 100): centre (250, 120).
@@ -80,5 +82,61 @@ describe("magneticOffset", () => {
 		const overpowered = magneticOffset(pointer, { strength: 4, maxOffset: 6 });
 		expect(overpowered.x).toBeCloseTo(pointer.x);
 		expect(overpowered.y).toBeCloseTo(pointer.y);
+	});
+});
+
+describe("velocityTilt", () => {
+	const tilt = { degreesPerSpeed: 4, maxAngle: 10 };
+
+	it("is flat when the pointer is still", () => {
+		expect(velocityTilt({ x: 0, y: 0 }, tilt)).toEqual({
+			rotateX: 0,
+			rotateY: 0,
+		});
+	});
+
+	it("turns away from the direction of travel, harder the faster it goes", () => {
+		// Right at 1 px/ms: the right edge recedes. Down at 0.5 px/ms: the bottom edge recedes.
+		expect(velocityTilt({ x: 1, y: 0.5 }, tilt)).toEqual({
+			rotateX: -2,
+			rotateY: 4,
+		});
+		expect(velocityTilt({ x: -2, y: -1 }, tilt)).toEqual({
+			rotateX: 4,
+			rotateY: -8,
+		});
+	});
+
+	it("never tilts past the maximum angle on either axis", () => {
+		expect(velocityTilt({ x: 12, y: -30 }, tilt)).toEqual({
+			rotateX: 10,
+			rotateY: 10,
+		});
+		expect(velocityTilt({ x: -12, y: 30 }, tilt)).toEqual({
+			rotateX: -10,
+			rotateY: -10,
+		});
+	});
+});
+
+describe("easeTiltToward", () => {
+	it("moves part of the way from the current tilt to the target", () => {
+		expect(
+			easeTiltToward(
+				{ rotateX: 0, rotateY: 8 },
+				{ rotateX: -4, rotateY: 0 },
+				0.25,
+			),
+		).toEqual({ rotateX: -1, rotateY: 6 });
+	});
+
+	it("lands on the target when the weight is whole", () => {
+		expect(
+			easeTiltToward(
+				{ rotateX: 3, rotateY: -3 },
+				{ rotateX: 5, rotateY: 1 },
+				1,
+			),
+		).toEqual({ rotateX: 5, rotateY: 1 });
 	});
 });

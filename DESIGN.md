@@ -151,6 +151,7 @@ RTL: logical properties only (start/end, `ps`/`pe`, `ms`/`me`, `inset-inline`). 
 - Use when: showcase or preview surfaces only. None exists today: demo only.
 - Don't use when: anything people click precisely or read (forms, tables, lists).
 - Tokens: `ease-spring` for settling back.
+- Behaviour: tilts by pointer speed, not position, at most 10° on each axis, and turns away from the direction of travel. Settles back once the pointer has been still for a moment or leaves. Shared via `useVelocityTilt` in `src/hooks/use-velocity-tilt.ts` (on the shared pointer-tracking hook); the element gives itself `data-settling:ease-spring`.
 - Reduced motion: off. Also off on coarse pointers.
 - RTL: follows the pointer, nothing to mirror.
 

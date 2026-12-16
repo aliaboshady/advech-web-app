@@ -83,3 +83,39 @@ export function magneticOffset(
 		y: (pointer.y / distance) * lean,
 	};
 }
+
+/** A 3D tilt in degrees, ready for `rotateX()` / `rotateY()`. */
+export type Tilt = { readonly rotateX: number; readonly rotateY: number };
+
+const clamp = (value: number, limit: number) =>
+	Math.max(-limit, Math.min(limit, value)) || 0; // `|| 0` folds -0 into 0.
+
+/**
+ * How far a Velocity tilt card turns for a pointer moving at `velocity`
+ * (px/ms): it turns away from the direction of travel, as if pushed, by
+ * `degreesPerSpeed` degrees per px/ms, capped at `maxAngle` on each axis.
+ */
+export function velocityTilt(
+	velocity: Point,
+	{ degreesPerSpeed, maxAngle }: { degreesPerSpeed: number; maxAngle: number },
+): Tilt {
+	return {
+		rotateX: clamp(-velocity.y * degreesPerSpeed, maxAngle),
+		rotateY: clamp(velocity.x * degreesPerSpeed, maxAngle),
+	};
+}
+
+/**
+ * One step from `current` toward `target`: `weight` of the way there (0 to 1).
+ * Per-frame pointer velocity is jittery; easing toward it keeps the tilt calm.
+ */
+export function easeTiltToward(
+	current: Tilt,
+	target: Tilt,
+	weight: number,
+): Tilt {
+	return {
+		rotateX: current.rotateX + (target.rotateX - current.rotateX) * weight,
+		rotateY: current.rotateY + (target.rotateY - current.rotateY) * weight,
+	};
+}
