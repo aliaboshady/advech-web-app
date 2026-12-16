@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronsUpDown, LogOut } from "lucide-react";
+import { ChevronsUpDown, LoaderCircleIcon, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
 	GLIDE_CONTAINER_CLASSES,
@@ -46,6 +46,7 @@ export function ShellSidebar({
 	current,
 	user,
 	onLogout,
+	isLoggingOut,
 }: {
 	area: "advertiser" | "admin";
 	groups: readonly ShellNavGroup[];
@@ -53,6 +54,8 @@ export function ShellSidebar({
 	current: ShellNavMatch | null;
 	user: ShellUser;
 	onLogout: () => void;
+	/** True while the logout request runs: the Logout item shows pending. */
+	isLoggingOut: boolean;
 }) {
 	const { t, i18n } = useTranslation();
 	const isRtl = i18n.dir() === "rtl";
@@ -75,7 +78,7 @@ export function ShellSidebar({
 			</SidebarHeader>
 			<ShellNav groups={groups} current={current} />
 			<SidebarFooter className="border-t border-sidebar-border">
-				<UserMenu user={user} onLogout={onLogout} />
+				<UserMenu user={user} onLogout={onLogout} isLoggingOut={isLoggingOut} />
 			</SidebarFooter>
 		</Sidebar>
 	);
@@ -155,9 +158,11 @@ function ShellNav({
 function UserMenu({
 	user,
 	onLogout,
+	isLoggingOut,
 }: {
 	user: ShellUser;
 	onLogout: () => void;
+	isLoggingOut: boolean;
 }) {
 	const { isMobile } = useSidebar();
 	const { t, i18n } = useTranslation();
@@ -208,8 +213,27 @@ function UserMenu({
 							</span>
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
-						<DropdownMenuItem onClick={onLogout} variant="destructive">
-							<LogOut />
+						{/* Button to progress, pending only (the page leaves on success):
+						    the menu stays open so the pending item stays in view. */}
+						<DropdownMenuItem
+							variant="destructive"
+							disabled={isLoggingOut}
+							aria-busy={isLoggingOut || undefined}
+							// Disabled while pending, but the spinner stays at full strength.
+							className={isLoggingOut ? "data-disabled:opacity-100" : undefined}
+							onSelect={(event) => {
+								event.preventDefault();
+								onLogout();
+							}}
+						>
+							{isLoggingOut ? (
+								<LoaderCircleIcon
+									aria-hidden="true"
+									className="motion-safe:animate-spin"
+								/>
+							) : (
+								<LogOut />
+							)}
 							{t("common.logout")}
 						</DropdownMenuItem>
 					</DropdownMenuContent>
