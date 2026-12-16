@@ -44,6 +44,9 @@ export function useReviewDraft({
 	const [rejectingKey, setRejectingKey] = useState<string | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isReloading, setIsReloading] = useState(false);
+	// The last submit or reload went through, for its button's ✓.
+	const [isSubmitted, setIsSubmitted] = useState(false);
+	const [isReloaded, setIsReloaded] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	/** Another Admin's Review got there first; only a reload can follow. */
 	const [isStale, setIsStale] = useState(false);
@@ -79,6 +82,7 @@ export function useReviewDraft({
 			promptReload();
 			return;
 		}
+		setIsSubmitted(false);
 		setIsSubmitting(true);
 		try {
 			const latest = (await fetchDriver(driverId)).data;
@@ -105,6 +109,7 @@ export function useReviewDraft({
 				setDraft({});
 				onUpdated(result.data);
 			}
+			setIsSubmitted(true);
 		} catch (caught) {
 			if (!isErrorResponse(caught)) {
 				if (caught instanceof Error) {
@@ -132,6 +137,7 @@ export function useReviewDraft({
 
 	/** Fetches the newer Review's outcome; the Admin then decides again. */
 	const reloadStale = async (): Promise<void> => {
+		setIsReloaded(false);
 		setIsReloading(true);
 		try {
 			await reload();
@@ -139,6 +145,7 @@ export function useReviewDraft({
 			setRejectingKey(null);
 			setError(null);
 			setIsStale(false);
+			setIsReloaded(true);
 		} catch {
 			// The prompt stays, so the Admin can try again.
 			setError(t("admin.drivers.detail.loadError"));
@@ -152,6 +159,8 @@ export function useReviewDraft({
 		rejectingKey,
 		isSubmitting,
 		isReloading,
+		isSubmitted,
+		isReloaded,
 		error,
 		isStale,
 		approve: (document: DriverDocument): void => {

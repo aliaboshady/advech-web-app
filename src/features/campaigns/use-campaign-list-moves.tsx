@@ -95,17 +95,22 @@ export function useCampaignListMoves(
 	const { t, i18n } = useTranslation();
 	const { request } = useRequest(requestMove, { showErrorToast: false });
 
-	// ConfirmationDialog awaits this and must never see it reject.
-	const run = async (listMove: ListMove, campaign: Campaign) => {
+	// Resolves to false on failure, so the confirm button shows no ✓.
+	const run = async (
+		listMove: ListMove,
+		campaign: Campaign,
+	): Promise<boolean> => {
 		try {
 			await request({ listMove, campaignId: campaign.id });
 			toast.success(listMove.success(t));
 			reload();
+			return true;
 		} catch (error) {
 			showLifecycleRefusal(error, i18n.language);
 			if (isStaleCampaignRefusal(error)) {
 				reload();
 			}
+			return false;
 		}
 	};
 

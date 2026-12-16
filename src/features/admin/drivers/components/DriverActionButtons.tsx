@@ -114,6 +114,8 @@ export function DriverActionButtons({
 							key={offer.action}
 							type="button"
 							variant={reviewActionVariant(offer.action)}
+							loading={actions.pending === offer.action}
+							success={actions.applied === offer.action}
 							disabled={isBusy || isBlocked}
 							aria-describedby={isBlocked ? blockersId : undefined}
 							onClick={() => {
@@ -121,9 +123,7 @@ export function DriverActionButtons({
 							}}
 						>
 							<Icon aria-hidden="true" />
-							{actions.pending === offer.action
-								? t("admin.drivers.detail.acting")
-								: t(actionLabelKeys[offer.action])}
+							{t(actionLabelKeys[offer.action])}
 						</Button>
 					);
 				})}
@@ -138,11 +138,7 @@ export function DriverActionButtons({
 					}}
 					title={t(confirmKeys[actions.confirming].title)}
 					description={t(confirmKeys[actions.confirming].description)}
-					confirmLabel={
-						actions.pending !== null
-							? t("admin.drivers.detail.acting")
-							: t(actionLabelKeys[actions.confirming])
-					}
+					confirmLabel={t(actionLabelKeys[actions.confirming])}
 					destructive
 					closeOnAction={false}
 					onAction={actions.confirm}

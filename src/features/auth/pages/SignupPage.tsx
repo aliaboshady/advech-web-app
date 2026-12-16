@@ -95,7 +95,9 @@ export function SignupPage() {
 				/>
 
 				<Button
-					disabled={!formik.isValid || isLoading || isSuccess}
+					loading={isLoading}
+					success={isSuccess}
+					disabled={!formik.isValid || isSuccess}
 					type="submit"
 					className="w-full"
 				>

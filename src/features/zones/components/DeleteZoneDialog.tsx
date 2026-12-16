@@ -70,25 +70,27 @@ export function DeleteZoneDialog({
 		}
 	};
 
-	// ConfirmationDialog awaits this and must never see it reject.
-	const confirm = async () => {
+	// Resolves to false on failure, so the confirm button shows no ✓.
+	const confirm = async (): Promise<boolean> => {
 		setDeleting(true);
 		try {
 			await request(zone.id);
 			toast.success(t("zones.delete.success", { name: zone.name }));
 			onDeleted(zone);
 			setOpen(false);
+			return true;
 		} catch (error) {
 			const campaignIds = zoneInUseCampaignIds(error);
 			if (campaignIds.length > 0) {
 				setBlocking(await resolveBlockingCampaigns(campaignIds, getCampaign));
-				return;
+				return false;
 			}
 			showRefusal(error, i18n.language);
 			if (isErrorResponse(error) && error.code === "ZONE_NOT_FOUND") {
 				onNotFound?.(zone);
 			}
 			setOpen(false);
+			return false;
 		} finally {
 			setDeleting(false);
 		}

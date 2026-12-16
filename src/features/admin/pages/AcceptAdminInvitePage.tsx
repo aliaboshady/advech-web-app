@@ -113,11 +113,11 @@ export function AcceptAdminInvitePage() {
 					<Button
 						type="submit"
 						className="w-full"
-						disabled={!formik.isValid || isLoading || isSuccess}
+						loading={isLoading}
+						success={isSuccess}
+						disabled={!formik.isValid || isSuccess}
 					>
-						{isLoading
-							? t("admin.acceptInvite.submitting")
-							: t("admin.acceptInvite.submit")}
+						{t("admin.acceptInvite.submit")}
 					</Button>
 				</form>
 			) : (

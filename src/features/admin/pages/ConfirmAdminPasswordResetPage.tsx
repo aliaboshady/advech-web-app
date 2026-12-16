@@ -100,11 +100,11 @@ export function ConfirmAdminPasswordResetPage() {
 					<Button
 						type="submit"
 						className="w-full"
-						disabled={!formik.isValid || isLoading || isSuccess}
+						loading={isLoading}
+						success={isSuccess}
+						disabled={!formik.isValid || isSuccess}
 					>
-						{isLoading
-							? t("admin.passwordReset.confirm.submitting")
-							: t("admin.passwordReset.confirm.submit")}
+						{t("admin.passwordReset.confirm.submit")}
 					</Button>
 				</form>
 			) : (

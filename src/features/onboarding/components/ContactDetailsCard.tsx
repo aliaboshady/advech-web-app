@@ -67,9 +67,10 @@ export function ContactDetailsCard({
 					type="submit"
 					form="onboarding-contact-form"
 					variant={primary ? "default" : "outline"}
-					disabled={save.isLoading}
+					loading={save.isLoading}
+					success={save.isSuccess}
 				>
-					{save.isLoading ? t("onboarding.saving") : t("onboarding.save")}
+					{t("onboarding.save")}
 				</Button>
 			}
 		>

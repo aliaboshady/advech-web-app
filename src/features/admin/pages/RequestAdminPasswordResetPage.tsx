@@ -23,7 +23,7 @@ import {
 export function RequestAdminPasswordResetPage() {
 	const { t, i18n } = useTranslation();
 	const [hasSent, setHasSent] = useState(false);
-	const { request, isLoading, error } = useRequest<
+	const { request, isLoading, isSuccess, error } = useRequest<
 		RequestAdminPasswordResetPayload,
 		BackendResponse<null>
 	>(requestAdminPasswordReset, {
@@ -80,11 +80,11 @@ export function RequestAdminPasswordResetPage() {
 					<Button
 						type="submit"
 						className="w-full"
-						disabled={!formik.isValid || isLoading}
+						loading={isLoading}
+						success={isSuccess}
+						disabled={!formik.isValid}
 					>
-						{isLoading
-							? t("admin.passwordReset.request.submitting")
-							: t("admin.passwordReset.request.submit")}
+						{t("admin.passwordReset.request.submit")}
 					</Button>
 					<p className="text-center text-body-md text-muted-foreground">
 						<Link to="/auth/admin/login" className={authLinkClass}>

@@ -42,23 +42,31 @@ export function ConfirmPasswordResetPage() {
 	const expiresIn = secondsUntil(state?.expiresAt ?? 0, now);
 	const resendAvailableIn = secondsUntil(state?.resendAvailableAt ?? 0, now);
 
-	const { request: requestReset, isLoading: isLoadingReset } = useRequest<
+	const {
+		request: requestReset,
+		isLoading: isLoadingReset,
+		isSuccess: isResetSent,
+	} = useRequest<
 		RequestPasswordResetPayload,
 		BackendResponse<RequestPasswordResetResponse>
 	>(requestPasswordReset, {});
 
 	// A wrong, expired or exhausted code (`OTP_*`) arrives as an error and stays
 	// on this screen with the same message the verify screen gives.
-	const { request: requestConfirm, isLoading: isLoadingConfirm } = useRequest<
-		ConfirmPasswordResetPayload,
-		BackendResponse<void>
-	>(confirmPasswordReset, {
-		onSuccess: () => {
-			clearOtpState(window.sessionStorage, RESET_STATE_KEY);
-			toast.success(t("passwordReset.confirm.success"));
-			navigate({ to: "/auth/login" });
+	const {
+		request: requestConfirm,
+		isLoading: isLoadingConfirm,
+		isSuccess: isConfirmed,
+	} = useRequest<ConfirmPasswordResetPayload, BackendResponse<void>>(
+		confirmPasswordReset,
+		{
+			onSuccess: () => {
+				clearOtpState(window.sessionStorage, RESET_STATE_KEY);
+				toast.success(t("passwordReset.confirm.success"));
+				navigate({ to: "/auth/login" });
+			},
 		},
-	});
+	);
 
 	const formik = useFormik({
 		initialValues: {
@@ -156,11 +164,11 @@ export function ConfirmPasswordResetPage() {
 				<Button
 					type="submit"
 					className="w-full"
-					disabled={!formik.isValid || isLoadingConfirm || isLoadingReset}
+					loading={isLoadingConfirm}
+					success={isConfirmed}
+					disabled={!formik.isValid || isLoadingReset}
 				>
-					{isLoadingConfirm
-						? t("passwordReset.confirm.submitting")
-						: t("passwordReset.confirm.submit")}
+					{t("passwordReset.confirm.submit")}
 				</Button>
 
 				{resendAvailableIn <= 0 && (
@@ -169,16 +177,13 @@ export function ConfirmPasswordResetPage() {
 						variant="outline"
 						className="w-full"
 						disabled={
-							!formik.values.email ||
-							!!formik.errors.email ||
-							isLoadingConfirm ||
-							isLoadingReset
+							!formik.values.email || !!formik.errors.email || isLoadingConfirm
 						}
+						loading={isLoadingReset}
+						success={isResetSent}
 						onClick={handleResend}
 					>
-						{isLoadingReset
-							? t("passwordReset.confirm.sending")
-							: t("passwordReset.confirm.resend")}
+						{t("passwordReset.confirm.resend")}
 					</Button>
 				)}
 			</form>

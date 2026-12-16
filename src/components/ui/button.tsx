@@ -2,7 +2,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import * as React from "react";
 
+import { useMagnetic } from "@/hooks/use-magnetic";
 import { cn } from "@/lib/utils";
+import { ButtonProgressContent, useButtonProgress } from "./button-progress";
 
 const primaryClasses =
 	"bg-primary text-primary-foreground hover:bg-primary-hover hover:shadow-glow focus-visible:shadow-glow active:bg-primary-hover/90";
@@ -47,23 +49,106 @@ const buttonVariants = cva(
 	},
 );
 
+type ButtonProps = React.ComponentProps<"button"> &
+	VariantProps<typeof buttonVariants> & {
+		asChild?: boolean;
+		/**
+		 * Magnetic button: leans toward a nearby pointer. Only for the single
+		 * main primary button of a page header or empty state (DESIGN.md).
+		 */
+		magnetic?: boolean;
+	};
+
 function Button({
+	loading,
+	success,
+	...props
+}: ButtonProps & {
+	/**
+	 * Button to progress: true while the button's request runs. The button
+	 * narrows to a spinner and disables itself. Pass it from the first render
+	 * (false when idle) on every button that sends a request.
+	 */
+	loading?: boolean;
+	/** Read when `loading` turns off: true shows a brief ✓; otherwise the label returns at once (the request's error toast is the failure signal). */
+	success?: boolean;
+}) {
+	if (loading === undefined || props.asChild) return <BaseButton {...props} />;
+	return <ProgressButton loading={loading} success={success} {...props} />;
+}
+
+function ProgressButton({
+	loading,
+	success = false,
+	ref,
+	disabled,
+	className,
+	children,
+	...props
+}: ButtonProps & { loading: boolean; success?: boolean }) {
+	const ownRef = React.useRef<HTMLButtonElement>(null);
+	const progress = useButtonProgress(ownRef, loading, success);
+	const setRef = React.useCallback(
+		(node: HTMLButtonElement | null) => {
+			ownRef.current = node;
+			if (typeof ref === "function") ref(node);
+			else if (ref) ref.current = node;
+		},
+		[ref],
+	);
+	const busy = loading || progress !== "idle";
+
+	return (
+		<BaseButton
+			ref={setRef}
+			disabled={disabled || busy}
+			aria-busy={progress === "pending" || undefined}
+			data-progress={progress}
+			// Disabled while busy, but the spinner and ✓ stay at full strength.
+			className={cn(busy && "disabled:opacity-100", className)}
+			{...props}
+		>
+			<ButtonProgressContent progress={progress}>
+				{children}
+			</ButtonProgressContent>
+		</BaseButton>
+	);
+}
+
+function BaseButton({
 	className,
 	variant = "default",
 	size = "default",
 	asChild = false,
+	magnetic = false,
+	ref,
 	...props
-}: React.ComponentProps<"button"> &
-	VariantProps<typeof buttonVariants> & {
-		asChild?: boolean;
-	}) {
+}: ButtonProps) {
 	const Comp = asChild ? Slot.Root : "button";
+	const magneticRef = useMagnetic<HTMLButtonElement>(magnetic);
+	const composedRef = React.useCallback(
+		(node: HTMLButtonElement | null) => {
+			const releaseRef = typeof ref === "function" ? ref(node) : undefined;
+			if (ref && typeof ref === "object") ref.current = node;
+			const releaseMagnetic = magneticRef(node);
+			return () => {
+				releaseMagnetic?.();
+				if (typeof ref === "function") {
+					if (typeof releaseRef === "function") releaseRef();
+					else ref(null);
+				} else if (ref) ref.current = null;
+			};
+		},
+		[ref, magneticRef],
+	);
 
 	return (
 		<Comp
 			data-slot="button"
 			data-variant={variant}
 			data-size={size}
+			data-magnetic={magnetic || undefined}
+			ref={composedRef}
 			className={cn(buttonVariants({ variant, size, className }))}
 			{...props}
 		/>

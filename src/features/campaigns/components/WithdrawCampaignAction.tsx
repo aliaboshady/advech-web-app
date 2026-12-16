@@ -27,15 +27,17 @@ export function WithdrawCampaignAction({ campaign }: Props) {
 	const [isConfirming, setIsConfirming] = useState(false);
 	const confirmation = copy.confirmation(t, campaign);
 
-	// ConfirmationDialog awaits this and must never see it reject.
-	const withdraw = async () => {
+	// Resolves to false on failure, so the confirm button shows no ✓.
+	const withdraw = async (): Promise<boolean> => {
 		try {
 			await request(campaign.id);
 			toast.success(copy.success(t));
 			await router.invalidate();
+			return true;
 		} catch (error) {
 			showLifecycleRefusal(error, i18n.language);
 			await recover(error);
+			return false;
 		}
 	};
 

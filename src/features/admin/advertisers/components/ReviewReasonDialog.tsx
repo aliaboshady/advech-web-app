@@ -102,13 +102,11 @@ export function ReviewReasonDialog({
 							type="submit"
 							className="flex-1"
 							variant={isRejection ? "destructive" : "default"}
-							disabled={isSubmitting}
+							loading={isSubmitting}
 						>
-							{isSubmitting
-								? t("admin.advertisers.detail.acting")
-								: isRejection
-									? t("admin.advertisers.detail.reject")
-									: t("admin.advertisers.detail.requestChanges")}
+							{isRejection
+								? t("admin.advertisers.detail.reject")
+								: t("admin.advertisers.detail.requestChanges")}
 						</Button>
 					</DialogFooter>
 				</form>
