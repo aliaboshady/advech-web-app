@@ -17,7 +17,7 @@ type Props = {
 	campaign: Campaign;
 	step: CampaignStep;
 	/** The step body (the step route's outlet). */
-	children: ReactNode;
+	children?: ReactNode;
 };
 
 const ReportGaps = createContext<

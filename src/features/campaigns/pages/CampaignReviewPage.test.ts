@@ -210,14 +210,11 @@ const WITHDRAW_BUTTON_TEXT = ">campaigns.review.withdraw</button>";
 /** The Review step inside the frame the `$id` route renders around it. */
 function renderPage(campaign: Campaign): string {
 	return renderToStaticMarkup(
-		createElement(CampaignStepLayout, {
-			campaign,
-			step: "review",
-			children: createElement(CampaignReviewPage, {
-				id: campaign.id,
-				campaign,
-			}),
-		}),
+		createElement(
+			CampaignStepLayout,
+			{ campaign, step: "review" },
+			createElement(CampaignReviewPage, { id: campaign.id, campaign }),
+		),
 	);
 }
 
