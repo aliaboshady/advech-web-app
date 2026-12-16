@@ -127,6 +127,18 @@ describe("nextHold", () => {
 		]);
 		expect(result.fired).toBe(2);
 	});
+
+	it("does not start a new hold from a key still held after a reset", () => {
+		const result = run([
+			{ type: "press", source: "Enter", at: 0 },
+			{ type: "tick", at: 1000 },
+			{ type: "reset" },
+			{ type: "press", source: "Enter", at: 1500, repeat: true },
+			{ type: "tick", at: 3000 },
+		]);
+		expect(result.fired).toBe(1);
+		expect(result.state.phase).toBe("idle");
+	});
 });
 
 describe("holdFill", () => {

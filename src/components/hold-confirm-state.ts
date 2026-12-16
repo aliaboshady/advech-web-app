@@ -11,7 +11,11 @@ export type HoldState =
 	| { phase: "confirmed" };
 
 export type HoldEvent =
-	| { type: "press"; source: HoldSource; at: number }
+	/**
+	 * `repeat`: an auto-repeat from a key already held down. It never starts a
+	 * hold, so a key still held after a request finishes cannot fire again.
+	 */
+	| { type: "press"; source: HoldSource; at: number; repeat?: boolean }
 	| { type: "release"; source: HoldSource; at: number }
 	/** Time has moved on while holding (the hold timer ran out). */
 	| { type: "tick"; at: number }
@@ -29,7 +33,7 @@ export function nextHold(
 ): HoldStep {
 	switch (event.type) {
 		case "press":
-			if (state.phase !== "idle") return { state, fire: false };
+			if (state.phase !== "idle" || event.repeat) return { state, fire: false };
 			return {
 				state: { phase: "holding", source: event.source, startedAt: event.at },
 				fire: false,

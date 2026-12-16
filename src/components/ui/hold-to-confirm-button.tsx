@@ -18,8 +18,12 @@ type Props = Omit<
 > & {
 	/** The confirm label ("Delete Zone"); the button reads "Hold to delete Zone". */
 	label: string;
-	/** Runs once when the hold completes. */
-	onConfirm: () => void;
+	/**
+	 * Runs once when the hold completes. With `loading` passed, return the
+	 * request's promise; a confirm that returns no promise sent no request, so
+	 * the hold resets at once instead of waiting for `loading`.
+	 */
+	onConfirm: () => unknown;
 };
 
 const KEY_SOURCES: Record<string, HoldSource> = {
@@ -105,19 +109,21 @@ export function HoldToConfirmButton({
 				frame.current = requestAnimationFrame(draw);
 			}
 			if (step.fire) {
-				onConfirmRef.current();
-				if (confirmResets) send({ type: "reset" });
+				const result = onConfirmRef.current();
+				if (confirmResets || !(result instanceof Promise)) {
+					send({ type: "reset" });
+				}
 			}
 		},
 		[stopClock, confirmResets],
 	);
 
-	const press = (source: HoldSource) => {
+	const press = (source: HoldSource, repeat = false) => {
 		if (state.current.phase === "idle") {
 			holdMs.current = durationTokenMs("--duration-hold", 1000);
 			reducedMotion.current = window.matchMedia(REDUCED_MOTION).matches;
 		}
-		send({ type: "press", source, at: performance.now() });
+		send({ type: "press", source, at: performance.now(), repeat });
 	};
 	const release = (source: HoldSource) =>
 		send({ type: "release", source, at: performance.now() });
@@ -168,9 +174,10 @@ export function HoldToConfirmButton({
 					onKeyDown?.(event);
 					const source = KEY_SOURCES[event.key];
 					if (!source) return;
-					// No native click: only the hold confirms. Key repeats are ignored.
+					// No native click: only the hold confirms. Key repeats never start
+					// a hold (a key still held after a request must not fire again).
 					event.preventDefault();
-					press(source);
+					press(source, event.repeat);
 				}}
 				onKeyUp={(event) => {
 					onKeyUp?.(event);

@@ -16,10 +16,13 @@ export function HoldToConfirmDemo() {
 		setConfirms((count) => count + 1);
 		setSuccess(false);
 		setLoading(true);
-		window.setTimeout(() => {
-			setSuccess(true);
-			setLoading(false);
-		}, FAKE_REQUEST_MS);
+		return new Promise<void>((resolve) =>
+			window.setTimeout(() => {
+				setSuccess(true);
+				setLoading(false);
+				resolve();
+			}, FAKE_REQUEST_MS),
+		);
 	};
 
 	return (
