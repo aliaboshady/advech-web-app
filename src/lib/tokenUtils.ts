@@ -1,5 +1,6 @@
 import Cookies from "js-cookie";
 import { jwtDecode } from "jwt-decode";
+import { buildApiUrl } from "./api-url";
 import { ENV_MODES } from "./staticKeys";
 
 export const COOKIES_KEYS = {
@@ -7,7 +8,6 @@ export const COOKIES_KEYS = {
 	refreshToken: "refreshToken",
 };
 
-const API_URL = import.meta.env.VITE_API_URL;
 const ENV = import.meta.env.MODE;
 
 interface JwtPayload {
@@ -82,7 +82,7 @@ async function requestRefresh(): Promise<boolean> {
 			return false;
 		}
 
-		const response = await fetch(`${API_URL}/auth/refresh`, {
+		const response = await fetch(buildApiUrl("auth/refresh"), {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
