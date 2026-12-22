@@ -39,7 +39,7 @@ describe("adminShellNav", () => {
 	it("groups every screen for a super-admin: Home, Review, Lookups, Access", () => {
 		expect(shape(adminShellNav(superAdmin))).toEqual([
 			["home", ["home"]],
-			["review", ["advertisers", "drivers", "live-map"]],
+			["review", ["advertisers", "drivers", "live-map", "past-routes"]],
 			[
 				"lookups",
 				[

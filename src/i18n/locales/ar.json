@@ -654,7 +654,8 @@
 			"invites": "الدعوات",
 			"admins": "المسؤولون",
 			"auditLog": "سجل التدقيق",
-			"liveMap": "الخريطة المباشرة"
+			"liveMap": "الخريطة المباشرة",
+			"pastRoutes": "المسارات السابقة"
 		},
 		"lookups": {
 			"add": "إضافة بند",
@@ -1197,6 +1198,36 @@
 				"seconds": "منذ {{count}} ث",
 				"minutes": "منذ {{count}} د",
 				"hours": "منذ {{count}} س"
+			}
+		},
+		"pastRoutes": {
+			"title": "المسارات السابقة",
+			"description": "استعرض جلسات المسح ومسارات السائق ليوم بتوقيت القاهرة.",
+			"driverLabel": "السائق",
+			"dateLabel": "اليوم (توقيت القاهرة)",
+			"loadingDrivers": "جارٍ تحميل السائقين…",
+			"selectDriverPlaceholder": "اختر سائقًا",
+			"driverIdPlaceholder": "أدخل معرّف ملف السائق",
+			"idleTitle": "اختر سائقًا ويومًا",
+			"idleDescription": "اختر سائقًا أعلاه لعرض جلسات المسح ومساراته.",
+			"emptyTitle": "لا توجد جلسات مسح في هذا اليوم",
+			"emptyDescription": "لا توجد جلسات مسح مسجلة لهذا السائق في {{date}}.",
+			"loadError": "تعذر تحميل جلسات المسح.",
+			"retry": "إعادة المحاولة",
+			"sessionsHeading_one": "جلسة مسح واحدة",
+			"sessionsHeading_other": "{{count}} جلسات مسح",
+			"showAllSessions": "عرض الكل",
+			"ongoing": "جارية",
+			"segmentCount_zero": "لا توجد نقاط مسار",
+			"segmentCount_one": "مقطع مسار واحد",
+			"segmentCount_other": "{{count}} مقاطع مسار",
+			"endReason": {
+				"driver": "أنهاها السائق",
+				"noMovement": "توقف الحركة",
+				"abandoned": "مهجورة",
+				"suspended": "موقوفة",
+				"open": "مفتوحة",
+				"unknown": "منتهية"
 			}
 		},
 		"auditLog": {

@@ -24,6 +24,7 @@ import { Route as PrivateAdminInterestsRouteImport } from './routes/_private/adm
 import { Route as PrivateAdminInvitesRouteImport } from './routes/_private/admin/invites'
 import { Route as PrivateAdminLiveMapRouteImport } from './routes/_private/admin/live-map'
 import { Route as PrivateAdminObjectivesRouteImport } from './routes/_private/admin/objectives'
+import { Route as PrivateAdminPastRoutesRouteImport } from './routes/_private/admin/past-routes'
 import { Route as PrivateAdminRejectionReasonsRouteImport } from './routes/_private/admin/rejection-reasons'
 import { Route as PrivateAdminRolesRouteRouteImport } from './routes/_private/admin/roles/route'
 import { Route as PrivateAdminSchedulePresetsRouteImport } from './routes/_private/admin/schedule-presets'
@@ -127,6 +128,11 @@ const PrivateAdminLiveMapRoute = PrivateAdminLiveMapRouteImport.update({
 const PrivateAdminObjectivesRoute = PrivateAdminObjectivesRouteImport.update({
   id: '/objectives',
   path: '/objectives',
+  getParentRoute: () => PrivateAdminRouteRoute,
+} as any)
+const PrivateAdminPastRoutesRoute = PrivateAdminPastRoutesRouteImport.update({
+  id: '/past-routes',
+  path: '/past-routes',
   getParentRoute: () => PrivateAdminRouteRoute,
 } as any)
 const PrivateAdminRejectionReasonsRoute =
@@ -314,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/admin/invites': typeof PrivateAdminInvitesRoute
   '/admin/live-map': typeof PrivateAdminLiveMapRoute
   '/admin/objectives': typeof PrivateAdminObjectivesRoute
+  '/admin/past-routes': typeof PrivateAdminPastRoutesRoute
   '/admin/rejection-reasons': typeof PrivateAdminRejectionReasonsRoute
   '/admin/schedule-presets': typeof PrivateAdminSchedulePresetsRoute
   '/admin/venue-types': typeof PrivateAdminVenueTypesRoute
@@ -355,6 +362,7 @@ export interface FileRoutesByTo {
   '/admin/invites': typeof PrivateAdminInvitesRoute
   '/admin/live-map': typeof PrivateAdminLiveMapRoute
   '/admin/objectives': typeof PrivateAdminObjectivesRoute
+  '/admin/past-routes': typeof PrivateAdminPastRoutesRoute
   '/admin/rejection-reasons': typeof PrivateAdminRejectionReasonsRoute
   '/admin/schedule-presets': typeof PrivateAdminSchedulePresetsRoute
   '/admin/venue-types': typeof PrivateAdminVenueTypesRoute
@@ -404,6 +412,7 @@ export interface FileRoutesById {
   '/_private/admin/invites': typeof PrivateAdminInvitesRoute
   '/_private/admin/live-map': typeof PrivateAdminLiveMapRoute
   '/_private/admin/objectives': typeof PrivateAdminObjectivesRoute
+  '/_private/admin/past-routes': typeof PrivateAdminPastRoutesRoute
   '/_private/admin/rejection-reasons': typeof PrivateAdminRejectionReasonsRoute
   '/_private/admin/schedule-presets': typeof PrivateAdminSchedulePresetsRoute
   '/_private/admin/venue-types': typeof PrivateAdminVenueTypesRoute
@@ -451,6 +460,7 @@ export interface FileRouteTypes {
     | '/admin/invites'
     | '/admin/live-map'
     | '/admin/objectives'
+    | '/admin/past-routes'
     | '/admin/rejection-reasons'
     | '/admin/schedule-presets'
     | '/admin/venue-types'
@@ -492,6 +502,7 @@ export interface FileRouteTypes {
     | '/admin/invites'
     | '/admin/live-map'
     | '/admin/objectives'
+    | '/admin/past-routes'
     | '/admin/rejection-reasons'
     | '/admin/schedule-presets'
     | '/admin/venue-types'
@@ -540,6 +551,7 @@ export interface FileRouteTypes {
     | '/_private/admin/invites'
     | '/_private/admin/live-map'
     | '/_private/admin/objectives'
+    | '/_private/admin/past-routes'
     | '/_private/admin/rejection-reasons'
     | '/_private/admin/schedule-presets'
     | '/_private/admin/venue-types'
@@ -684,6 +696,13 @@ declare module '@tanstack/react-router' {
       path: '/objectives'
       fullPath: '/admin/objectives'
       preLoaderRoute: typeof PrivateAdminObjectivesRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
+    '/_private/admin/past-routes': {
+      id: '/_private/admin/past-routes'
+      path: '/past-routes'
+      fullPath: '/admin/past-routes'
+      preLoaderRoute: typeof PrivateAdminPastRoutesRouteImport
       parentRoute: typeof PrivateAdminRouteRoute
     }
     '/_private/admin/rejection-reasons': {
@@ -977,6 +996,7 @@ interface PrivateAdminRouteRouteChildren {
   PrivateAdminInvitesRoute: typeof PrivateAdminInvitesRoute
   PrivateAdminLiveMapRoute: typeof PrivateAdminLiveMapRoute
   PrivateAdminObjectivesRoute: typeof PrivateAdminObjectivesRoute
+  PrivateAdminPastRoutesRoute: typeof PrivateAdminPastRoutesRoute
   PrivateAdminRejectionReasonsRoute: typeof PrivateAdminRejectionReasonsRoute
   PrivateAdminSchedulePresetsRoute: typeof PrivateAdminSchedulePresetsRoute
   PrivateAdminVenueTypesRoute: typeof PrivateAdminVenueTypesRoute
@@ -994,6 +1014,7 @@ const PrivateAdminRouteRouteChildren: PrivateAdminRouteRouteChildren = {
   PrivateAdminInvitesRoute: PrivateAdminInvitesRoute,
   PrivateAdminLiveMapRoute: PrivateAdminLiveMapRoute,
   PrivateAdminObjectivesRoute: PrivateAdminObjectivesRoute,
+  PrivateAdminPastRoutesRoute: PrivateAdminPastRoutesRoute,
   PrivateAdminRejectionReasonsRoute: PrivateAdminRejectionReasonsRoute,
   PrivateAdminSchedulePresetsRoute: PrivateAdminSchedulePresetsRoute,
   PrivateAdminVenueTypesRoute: PrivateAdminVenueTypesRoute,
