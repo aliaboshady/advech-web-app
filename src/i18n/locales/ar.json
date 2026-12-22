@@ -653,7 +653,8 @@
 			"roles": "الأدوار",
 			"invites": "الدعوات",
 			"admins": "المسؤولون",
-			"auditLog": "سجل التدقيق"
+			"auditLog": "سجل التدقيق",
+			"liveMap": "الخريطة المباشرة"
 		},
 		"lookups": {
 			"add": "إضافة بند",
@@ -1097,6 +1098,10 @@
 				"auditRead": {
 					"name": "عرض سجل التدقيق",
 					"description": "الاطلاع على ما قام به المسؤولون وتصديره بصيغة CSV."
+				},
+				"locationsRead": {
+					"name": "عرض الخريطة المباشرة",
+					"description": "مشاهدة السائقين ذوي جلسات المسح المفتوحة على الخريطة المباشرة."
 				}
 			}
 		},
@@ -1164,6 +1169,34 @@
 				"removeAllTitle": "إزالة كل الأدوار؟",
 				"removeAllBody": "سيفقد هذا المسؤول الوصول الذي تمنحه أدواره.",
 				"removeAllConfirm": "إزالة الكل"
+			}
+		},
+		"liveMap": {
+			"title": "الخريطة المباشرة",
+			"driverCount_zero": "لا يوجد سائقون نشطون",
+			"driverCount_one": "سائق نشط واحد",
+			"driverCount_other": "{{count}} سائقين نشطين",
+			"refresh": "تحديث",
+			"refreshing": "جارٍ التحديث…",
+			"retry": "إعادة المحاولة",
+			"loadError": "تعذر تحميل مواقع السائقين المباشرة.",
+			"refreshError": "تعذر تحديث المواقع المباشرة. يتم عرض آخر تحديث.",
+			"emptyTitle": "لا يوجد سائقون نشطون الآن",
+			"emptyDescription": "يظهر السائقون هنا عندما تكون لديهم جلسة مسح مفتوحة.",
+			"staleBadge": "قديم",
+			"liveBadge": "مباشر",
+			"staleSummary_one": "{{count}} قديم",
+			"staleSummary_other": "{{count}} قديمة",
+			"noPositionTitle": "بانتظار الموقع",
+			"noPositionDescription": "جلسة مسح مفتوحة ولم يُرسَل موقع بعد.",
+			"accuracy": "الدقة: ±{{meters}} م",
+			"sessionStarted": "بدأت الجلسة {{time}}",
+			"lastUpdated": "آخر تحديث {{time}}",
+			"age": {
+				"justNow": "الآن",
+				"seconds": "منذ {{count}} ث",
+				"minutes": "منذ {{count}} د",
+				"hours": "منذ {{count}} س"
 			}
 		},
 		"auditLog": {

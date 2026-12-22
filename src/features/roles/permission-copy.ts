@@ -12,6 +12,7 @@ export const PERMISSION_COPY = {
 	"lookups:manage": "lookupsManage",
 	"rejection-reasons:manage": "rejectionReasonsManage",
 	"audit:read": "auditRead",
+	"locations:read": "locationsRead",
 } as const satisfies Record<PermissionKey, string>;
 
 export function permissionCopyId(key: string) {
