@@ -146,6 +146,7 @@ describe("visibleAdminSidebarEntries", () => {
 			"home",
 			"advertisers",
 			"drivers",
+			"live-map",
 			"objectives",
 			"interests",
 			"venue-types",

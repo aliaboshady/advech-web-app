@@ -653,7 +653,8 @@
 			"roles": "Roles",
 			"invites": "Invites",
 			"admins": "Admins",
-			"auditLog": "Audit log"
+			"auditLog": "Audit log",
+			"liveMap": "Live map"
 		},
 		"lookups": {
 			"add": "Add entry",
@@ -1097,6 +1098,10 @@
 				"auditRead": {
 					"name": "View Audit log",
 					"description": "See what Admins did, and export it as CSV."
+				},
+				"locationsRead": {
+					"name": "View live map",
+					"description": "See Drivers with an open Scan Session on the live map."
 				}
 			}
 		},
@@ -1164,6 +1169,34 @@
 				"removeAllTitle": "Remove every Role?",
 				"removeAllBody": "This Admin will lose the access their Roles give them.",
 				"removeAllConfirm": "Remove all"
+			}
+		},
+		"liveMap": {
+			"title": "Live map",
+			"driverCount_zero": "No active Drivers",
+			"driverCount_one": "{{count}} active Driver",
+			"driverCount_other": "{{count}} active Drivers",
+			"refresh": "Refresh",
+			"refreshing": "Refreshing…",
+			"retry": "Try again",
+			"loadError": "Live Driver positions could not be loaded.",
+			"refreshError": "Could not refresh live positions. Showing the last update.",
+			"emptyTitle": "No active Drivers right now",
+			"emptyDescription": "Drivers appear here while they have an open Scan Session.",
+			"staleBadge": "Stale",
+			"liveBadge": "Live",
+			"staleSummary_one": "{{count}} stale",
+			"staleSummary_other": "{{count}} stale",
+			"noPositionTitle": "Waiting for position",
+			"noPositionDescription": "Open Scan Session, no position reported yet.",
+			"accuracy": "Accuracy: ±{{meters}} m",
+			"sessionStarted": "Session started {{time}}",
+			"lastUpdated": "Updated {{time}}",
+			"age": {
+				"justNow": "Just now",
+				"seconds": "{{count}}s ago",
+				"minutes": "{{count}}m ago",
+				"hours": "{{count}}h ago"
 			}
 		},
 		"auditLog": {

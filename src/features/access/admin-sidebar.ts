@@ -18,7 +18,8 @@ export type AdminSidebarLabelKey =
 	| "admin.sidebar.admins"
 	| "admin.sidebar.roles"
 	| "admin.sidebar.invites"
-	| "admin.sidebar.auditLog";
+	| "admin.sidebar.auditLog"
+	| "admin.sidebar.liveMap";
 
 export type AdminSidebarEntry = {
 	readonly id: string;
@@ -43,6 +44,12 @@ export const adminSidebarCatalog: readonly AdminSidebarEntry[] = [
 		path: "/admin/drivers",
 		permissionKey: "drivers:read",
 		labelKey: "admin.sidebar.drivers",
+	},
+	{
+		id: "live-map",
+		path: "/admin/live-map",
+		permissionKey: "locations:read",
+		labelKey: "admin.sidebar.liveMap",
 	},
 	...lookupResources.map((resource) => ({
 		id: resource.sidebarId,

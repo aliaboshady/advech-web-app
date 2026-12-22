@@ -27,6 +27,7 @@ describe("resolveBypassMe", () => {
 				"lookups:manage",
 				"rejection-reasons:manage",
 				"audit:read",
+				"locations:read",
 			],
 		});
 	});

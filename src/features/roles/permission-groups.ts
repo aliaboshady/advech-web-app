@@ -5,7 +5,12 @@ import { Permission } from "./types";
 const GROUPS = [
 	{
 		id: "drivers",
-		keys: ["drivers:read", "drivers:approve", "documents:review"],
+		keys: [
+			"drivers:read",
+			"drivers:approve",
+			"documents:review",
+			"locations:read",
+		],
 	},
 	{
 		id: "access",
