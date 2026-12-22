@@ -654,7 +654,8 @@
 			"invites": "Invites",
 			"admins": "Admins",
 			"auditLog": "Audit log",
-			"liveMap": "Live map"
+			"liveMap": "Live map",
+			"pastRoutes": "Past routes"
 		},
 		"lookups": {
 			"add": "Add entry",
@@ -1197,6 +1198,36 @@
 				"seconds": "{{count}}s ago",
 				"minutes": "{{count}}m ago",
 				"hours": "{{count}}h ago"
+			}
+		},
+		"pastRoutes": {
+			"title": "Past routes",
+			"description": "Review a Driver's Scan Sessions and routes for a Cairo day.",
+			"driverLabel": "Driver",
+			"dateLabel": "Day (Cairo time)",
+			"loadingDrivers": "Loading Drivers…",
+			"selectDriverPlaceholder": "Select a Driver",
+			"driverIdPlaceholder": "Enter Driver profile ID",
+			"idleTitle": "Select a Driver and day",
+			"idleDescription": "Choose a Driver above to inspect their Scan Sessions and routes.",
+			"emptyTitle": "No Scan Sessions on this day",
+			"emptyDescription": "This Driver has no recorded Scan Sessions on {{date}}.",
+			"loadError": "Scan Sessions could not be loaded.",
+			"retry": "Try again",
+			"sessionsHeading_one": "{{count}} Scan Session",
+			"sessionsHeading_other": "{{count}} Scan Sessions",
+			"showAllSessions": "Show all",
+			"ongoing": "Ongoing",
+			"segmentCount_zero": "No route points",
+			"segmentCount_one": "{{count}} route segment",
+			"segmentCount_other": "{{count}} route segments",
+			"endReason": {
+				"driver": "Ended by Driver",
+				"noMovement": "No movement",
+				"abandoned": "Abandoned",
+				"suspended": "Suspended",
+				"open": "Open",
+				"unknown": "Ended"
 			}
 		},
 		"auditLog": {

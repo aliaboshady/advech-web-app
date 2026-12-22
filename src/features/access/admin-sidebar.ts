@@ -19,7 +19,8 @@ export type AdminSidebarLabelKey =
 	| "admin.sidebar.roles"
 	| "admin.sidebar.invites"
 	| "admin.sidebar.auditLog"
-	| "admin.sidebar.liveMap";
+	| "admin.sidebar.liveMap"
+	| "admin.sidebar.pastRoutes";
 
 export type AdminSidebarEntry = {
 	readonly id: string;
@@ -50,6 +51,12 @@ export const adminSidebarCatalog: readonly AdminSidebarEntry[] = [
 		path: "/admin/live-map",
 		permissionKey: "locations:read",
 		labelKey: "admin.sidebar.liveMap",
+	},
+	{
+		id: "past-routes",
+		path: "/admin/past-routes",
+		permissionKey: "locations:read",
+		labelKey: "admin.sidebar.pastRoutes",
 	},
 	...lookupResources.map((resource) => ({
 		id: resource.sidebarId,
